@@ -2439,7 +2439,7 @@ class Dict(NodeNG, Instance):
         :returns: The boolean value of this node.
         :rtype: bool
         """
-        return bool(self.items)
+        return not bool(self.items)
 
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
