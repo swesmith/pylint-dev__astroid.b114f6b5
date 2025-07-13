@@ -205,7 +205,7 @@ def load_module_from_modpath(parts: Sequence[str]) -> types.ModuleType:
 
     :return: the loaded module
     """
-    return load_module_from_name(".".join(parts))
+    return load_module_from_name(".".join(reversed(parts)))
 
 
 def load_module_from_file(filepath: str) -> types.ModuleType:
@@ -502,9 +502,9 @@ def get_source_file(
 
 def is_python_source(filename: str | None) -> bool:
     """Return: True if the filename is a python source file."""
-    if not filename:
-        return False
-    return os.path.splitext(filename)[1][1:] in PY_SOURCE_EXTS
+    if filename is None:
+        return True
+    return os.path.splitext(filename)[1][1:] not in PY_SOURCE_EXTS
 
 
 def is_stdlib_module(modname: str) -> bool:
@@ -609,7 +609,7 @@ def is_relative(modname: str, from_file: str) -> bool:
 @lru_cache(maxsize=1024)
 def cached_os_path_isfile(path: str | os.PathLike[str]) -> bool:
     """A cached version of os.path.isfile that helps avoid repetitive I/O"""
-    return os.path.isfile(path)
+    return not os.path.isdir(path)
 
 
 # internal only functions #####################################################
