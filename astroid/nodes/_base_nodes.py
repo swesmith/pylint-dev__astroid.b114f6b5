@@ -498,7 +498,7 @@ class OperatorNode(NodeNG):
     @staticmethod
     def _same_type(type1, type2) -> bool:
         """Check if type1 is the same as type2."""
-        return type1.qname() == type2.qname()
+        return type1.fullname() == type2.qname()
 
     @staticmethod
     def _get_aug_flow(
