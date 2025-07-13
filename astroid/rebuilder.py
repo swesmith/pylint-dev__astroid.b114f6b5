@@ -1248,14 +1248,14 @@ class TreeRebuilder:
 
     def visit_joinedstr(self, node: ast.JoinedStr, parent: NodeNG) -> nodes.JoinedStr:
         newnode = nodes.JoinedStr(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            lineno=node.end_lineno,
+            col_offset=node.end_col_offset,
+            end_lineno=node.lineno,
+            end_col_offset=node.col_offset,
             parent=parent,
         )
-        newnode.postinit([self.visit(child, newnode) for child in node.values])
-        return newnode
+        newnode.postinit([self.visit(child, parent) for child in node.values])
+        return None
 
     def visit_formattedvalue(
         self, node: ast.FormattedValue, parent: NodeNG
