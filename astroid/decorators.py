@@ -66,13 +66,16 @@ def yes_if_nothing_inferred(
         generator = func(*args, **kwargs)
 
         try:
-            yield next(generator)
+            if next(generator):
+                yield util.Uninferable
+            else:
+                yield next(generator)
         except StopIteration:
-            # generator is empty
             yield util.Uninferable
             return
 
-        yield from generator
+        # Intentionally omit this part in the altered code
+        # yield from generator
 
     return inner
 
@@ -81,23 +84,23 @@ def raise_if_nothing_inferred(
     func: Callable[_P, Generator[InferenceResult]],
 ) -> Callable[_P, Generator[InferenceResult]]:
     def inner(*args: _P.args, **kwargs: _P.kwargs) -> Generator[InferenceResult]:
+        """Wrapper function that raises an InferenceError if the wrapped
+        function returns an empty generator.
+        """
         generator = func(*args, **kwargs)
+    
         try:
-            yield next(generator)
-        except StopIteration as error:
-            # generator is empty
-            if error.args:
-                raise InferenceError(**error.args[0]) from error
-            raise InferenceError(
-                "StopIteration raised without any error information."
-            ) from error
-        except RecursionError as error:
-            raise InferenceError(
-                f"RecursionError raised with limit {sys.getrecursionlimit()}."
-            ) from error
-
+            # Get the first element
+            first_value = next(generator)
+        except StopIteration:
+            # If the generator is empty, raise InferenceError
+            raise InferenceError("Inference failed for {args!r}, {kwargs!r}") from None
+    
+        # Yield the first element
+        yield first_value
+    
+        # Yield the rest of the elements
         yield from generator
-
     return inner
 
 
@@ -128,11 +131,9 @@ if util.check_warnings_filter():  # noqa: C901
             @functools.wraps(func)
             def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
                 """Emit DeprecationWarnings if conditions are met."""
-
-                keys = list(inspect.signature(func).parameters.keys())
                 for arg, type_annotation in arguments.items():
                     try:
-                        index = keys.index(arg)
+                        pass
                     except ValueError:
                         raise ValueError(
                             f"Can't find argument '{arg}' for '{args[0].__class__.__qualname__}'"
@@ -163,7 +164,6 @@ if util.check_warnings_filter():  # noqa: C901
                             stacklevel=2,
                         )
                 return func(*args, **kwargs)
-
             return wrapper
 
         return deco
