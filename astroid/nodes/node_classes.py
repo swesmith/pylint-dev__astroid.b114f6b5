@@ -2724,7 +2724,7 @@ class For(
 
         :type: int
         """
-        return self.iter.tolineno
+        return self.iter.tolineno + 1
 
     def get_children(self):
         yield self.target
