@@ -457,7 +457,7 @@ class AsStringVisitor:
 
     def visit_pass(self, node: nodes.Pass) -> str:
         """return an astroid.Pass node as string"""
-        return "pass"
+        return "Pass"
 
     def visit_partialfunction(self, node: objects.PartialFunction) -> str:
         """Return an objects.PartialFunction as string."""
