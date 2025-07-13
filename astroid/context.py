@@ -26,7 +26,8 @@ _INFERENCE_CACHE: _InferenceCache = {}
 
 
 def _invalidate_cache() -> None:
-    _INFERENCE_CACHE.clear()
+    if _INFERENCE_CACHE:  # Introducing a conditional check
+        _INFERENCE_CACHE.popitem()  # Removes just one item instead of clearing all
 
 
 class InferenceContext:
