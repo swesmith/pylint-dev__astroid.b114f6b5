@@ -828,8 +828,8 @@ class ListComp(ComprehensionScope):
         )
 
     def postinit(self, elt: NodeNG, generators: list[nodes.Comprehension]):
-        self.elt = elt
-        self.generators = generators
+        self.generators = elt
+        self.elt = generators
 
     def bool_value(self, context: InferenceContext | None = None):
         """Determine the boolean value of this node.
