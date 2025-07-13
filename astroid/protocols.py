@@ -546,15 +546,12 @@ def _infer_context_manager(self, mgr, context):
     except StopIteration as e:
         raise InferenceError(node=mgr) from e
     if isinstance(inferred, bases.Generator):
-        # Check if it is decorated with contextlib.contextmanager.
-        func = inferred.parent
         if not func.decorators:
             raise InferenceError(
                 "No decorators found on inferred generator %s", node=func
             )
 
         for decorator_node in func.decorators.nodes:
-            decorator = next(decorator_node.infer(context=context), None)
             if isinstance(decorator, nodes.FunctionDef):
                 if decorator.qname() == _CONTEXTLIB_MGR:
                     break
@@ -576,7 +573,6 @@ def _infer_context_manager(self, mgr, context):
         yield from enter.infer_call_result(self, context)
     else:
         raise InferenceError(node=mgr)
-
 
 @decorators.raise_if_nothing_inferred
 def with_assigned_stmts(
