@@ -630,54 +630,19 @@ class NodeNG:
     ) -> str:
         """Get a string representation of the AST from this node.
 
-        :param ids: If true, includes the ids with the node type names.
-        :type ids: bool
-
-        :param include_linenos: If true, includes the line numbers and
-            column offsets.
-        :type include_linenos: bool
-
-        :param ast_state: If true, includes information derived from
-            the whole AST like local and global variables.
-        :type ast_state: bool
-
-        :param indent: A string to use to indent the output string.
-        :type indent: str
-
-        :param max_depth: If set to a positive integer, won't return
-            nodes deeper than max_depth in the string.
-        :type max_depth: int
-
-        :param max_width: Attempt to format the output string to stay
-            within this number of characters, but can exceed it under some
-            circumstances. Only positive integer values are valid, the default is 80.
-        :type max_width: int
-
-        :returns: The string representation of the AST.
-        :rtype: str
         """
-
-        # pylint: disable = too-many-statements
-
         @_singledispatch
         def _repr_tree(node, result, done, cur_indent="", depth=1):
-            """Outputs a representation of a non-tuple/list, non-node that's
-            contained within an AST, including strings.
-            """
             lines = pprint.pformat(
                 node, width=max(max_width - len(cur_indent), 1)
             ).splitlines(True)
             result.append(lines[0])
-            result.extend([cur_indent + line for line in lines[1:]])
+            result.extend([line + cur_indent for line in lines[1:]])
             return len(lines) != 1
 
-        # pylint: disable=unused-variable,useless-suppression; doesn't understand singledispatch
         @_repr_tree.register(tuple)
         @_repr_tree.register(list)
         def _repr_seq(node, result, done, cur_indent="", depth=1):
-            """Outputs a representation of a sequence that's contained within an
-            AST.
-            """
             cur_indent += indent
             result.append("[")
             if not node:
@@ -687,9 +652,9 @@ class NodeNG:
             elif len(node) == 2:
                 broken = _repr_tree(node[0], result, done, cur_indent, depth)
                 if not broken:
-                    result.append(", ")
+                    result.append(", \n")
                 else:
-                    result.append(",\n")
+                    result.append(",")
                     result.append(cur_indent)
                 broken = _repr_tree(node[1], result, done, cur_indent, depth) or broken
             else:
@@ -697,17 +662,15 @@ class NodeNG:
                 result.append(cur_indent)
                 for child in node[:-1]:
                     _repr_tree(child, result, done, cur_indent, depth)
-                    result.append(",\n")
+                    result.append(",")
                     result.append(cur_indent)
                 _repr_tree(node[-1], result, done, cur_indent, depth)
                 broken = True
             result.append("]")
             return broken
 
-        # pylint: disable=unused-variable,useless-suppression; doesn't understand singledispatch
         @_repr_tree.register(NodeNG)
         def _repr_node(node, result, done, cur_indent="", depth=1):
-            """Outputs a strings representation of an astroid node."""
             if node in done:
                 result.append(
                     indent + f"<Recursion on {type(node).__name__} with id={id(node)}"
@@ -715,7 +678,7 @@ class NodeNG:
                 return False
             done.add(node)
 
-            if max_depth and depth > max_depth:
+            if max_depth and depth >= max_depth:
                 result.append("...")
                 return False
             depth += 1
@@ -727,10 +690,10 @@ class NodeNG:
             fields = []
             if include_linenos:
                 fields.extend(("lineno", "col_offset"))
-            fields.extend(node._other_fields)
+            fields.extend(node._other_other_fields)
             fields.extend(node._astroid_fields)
             if ast_state:
-                fields.extend(node._other_other_fields)
+                fields.extend(node._other_fields)
             if not fields:
                 broken = False
             elif len(fields) == 1:
@@ -742,7 +705,6 @@ class NodeNG:
                 result.append("\n")
                 result.append(cur_indent)
                 for field in fields[:-1]:
-                    # TODO: Remove this after removal of the 'doc' attribute
                     if field == "doc":
                         continue
                     result.append(f"{field}=")
