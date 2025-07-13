@@ -1045,39 +1045,46 @@ def _find_arg(argname, args):
     return None, None
 
 
-def _format_args(
-    args, defaults=None, annotations=None, skippable_names: set[str] | None = None
-) -> str:
-    if skippable_names is None:
-        skippable_names = set()
-    values = []
-    if args is None:
-        return ""
+def _format_args(args, defaults=None, annotations=None, skippable_names: (
+    set[str] | None)=None) -> str:
+    """Format a list of arguments for display.
+    
+    This formats a list of arguments, including their default values and annotations
+    if provided, joining them with commas.
+    
+    :param args: The list of argument nodes
+    :param defaults: The list of default values for arguments
+    :param annotations: The list of annotations for arguments
+    :param skippable_names: Set of argument names to skip in the output
+    :return: A string representation of the arguments
+    """
+    result = []
+    if defaults is None:
+        defaults = []
     if annotations is None:
         annotations = []
-    if defaults is not None:
-        default_offset = len(args) - len(defaults)
-    else:
-        default_offset = None
-    packed = itertools.zip_longest(args, annotations)
-    for i, (arg, annotation) in enumerate(packed):
+    
+    if skippable_names is None:
+        skippable_names = set()
+    
+    for i, arg in enumerate(args):
         if arg.name in skippable_names:
             continue
-        if isinstance(arg, Tuple):
-            values.append(f"({_format_args(arg.elts)})")
-        else:
-            argname = arg.name
-            default_sep = "="
-            if annotation is not None:
-                argname += ": " + annotation.as_string()
-                default_sep = " = "
-            values.append(argname)
-
-            if default_offset is not None and i >= default_offset:
-                if defaults[i - default_offset] is not None:
-                    values[-1] += default_sep + defaults[i - default_offset].as_string()
-    return ", ".join(values)
-
+        
+        formatted_arg = arg.name
+        
+        # Add annotation if available
+        if i < len(annotations) and annotations[i] is not None:
+            formatted_arg = f"{formatted_arg}: {annotations[i].as_string()}"
+        
+        # Add default value if available
+        default_idx = i + len(args) - len(defaults)
+        if 0 <= default_idx < len(defaults) and defaults[default_idx] is not None:
+            formatted_arg = f"{formatted_arg}={defaults[default_idx].as_string()}"
+        
+        result.append(formatted_arg)
+    
+    return ", ".join(result)
 
 def _infer_attribute(
     node: nodes.AssignAttr | nodes.Attribute,
