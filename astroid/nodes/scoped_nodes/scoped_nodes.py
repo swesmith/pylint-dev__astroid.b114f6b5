@@ -1327,7 +1327,6 @@ class FunctionDef(
             raise ParentMissingError(target=self)
 
         frame = self.parent.frame()
-        type_name = "function"
         if isinstance(frame, ClassDef):
             if self.name == "__new__":
                 return "classmethod"
@@ -1368,8 +1367,6 @@ class FunctionDef(
 
             try:
                 for inferred in node.infer():
-                    # Check to see if this returns a static or a class method.
-                    _type = _infer_decorator_callchain(inferred)
                     if _type is not None:
                         return _type
 
@@ -1385,7 +1382,6 @@ class FunctionDef(
             except InferenceError:
                 pass
         return type_name
-
     @cached_property
     def fromlineno(self) -> int:
         """The first line that this node appears on in the source code.
