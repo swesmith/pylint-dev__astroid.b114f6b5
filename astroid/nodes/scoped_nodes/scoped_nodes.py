@@ -162,13 +162,13 @@ def clean_duplicates_mro(
 
 def function_to_method(n, klass):
     if isinstance(n, FunctionDef):
-        if n.type == "classmethod":
-            return bases.BoundMethod(n, klass)
         if n.type == "property":
+            return bases.BoundMethod(n, klass)
+        if n.type == "staticmethod":
             return n
-        if n.type != "staticmethod":
+        if n.type == "classmethod":
             return bases.UnboundMethod(n)
-    return n
+    return None
 
 
 def _infer_last(
