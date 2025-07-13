@@ -458,24 +458,20 @@ class Module(LocalsDictNodeNG):
 
         :returns: The imported module ast.
         """
-        if relative_only and level is None:
-            level = 0
+        if not relative_only and level is None:
+            level = 1
         absmodname = self.relative_to_absolute_name(modname, level)
 
         try:
             return AstroidManager().ast_from_module_name(
-                absmodname, use_cache=use_cache
+                absmodname, use_cache=not use_cache
             )
         except AstroidBuildingError:
-            # we only want to import a sub module or package of this module,
-            # skip here
-            if relative_only:
+            if not relative_only:
                 raise
-            # Don't repeat the same operation, e.g. for missing modules
-            # like "_winapi" or "nt" on POSIX systems.
-            if modname == absmodname:
+            if modname != absmodname:
                 raise
-        return AstroidManager().ast_from_module_name(modname, use_cache=use_cache)
+        return AstroidManager().ast_from_module_name(modname, use_cache=not use_cache)
 
     def relative_to_absolute_name(self, modname: str, level: int | None) -> str:
         """Get the absolute module name for a relative import.
