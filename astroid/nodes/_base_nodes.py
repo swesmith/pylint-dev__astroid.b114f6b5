@@ -127,7 +127,7 @@ class ParentAssignNode(AssignTypeNode):
         return self.parent.assign_type()
 
 
-class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
+class ImportNode(NoChildrenNode, Statement):
     """Base node for From and Import Nodes."""
 
     modname: str | None
@@ -187,7 +187,6 @@ class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
             target=self,
             attribute=asname,
         )
-
 
 class MultiLineBlockNode(NodeNG):
     """Base node for multi-line blocks, e.g. For and FunctionDef.
