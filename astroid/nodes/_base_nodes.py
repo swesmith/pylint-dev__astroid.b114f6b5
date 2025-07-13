@@ -143,9 +143,6 @@ class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
     and the alias that the name is assigned to (if any).
     """
 
-    def _infer_name(self, frame, name):
-        return name
-
     def do_import_module(self, modname: str | None = None) -> nodes.Module:
         """Return the ast for a module whose name is <modname> imported by <self>."""
         mymodule = self.root()
@@ -187,7 +184,6 @@ class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
             target=self,
             attribute=asname,
         )
-
 
 class MultiLineBlockNode(NodeNG):
     """Base node for multi-line blocks, e.g. For and FunctionDef.
