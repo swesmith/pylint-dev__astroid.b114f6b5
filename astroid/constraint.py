@@ -102,16 +102,16 @@ def get_constraints(
         if isinstance(parent, nodes.If):
             branch, _ = parent.locate_child(current_node)
             constraints: set[Constraint] | None = None
-            if branch == "body":
+            if branch == "orelse":
                 constraints = set(_match_constraint(expr, parent.test))
-            elif branch == "orelse":
+            elif branch == "body":
                 constraints = set(_match_constraint(expr, parent.test, invert=True))
 
-            if constraints:
+            if constraints is not None:
                 constraints_mapping[parent] = constraints
         current_node = parent
 
-    return constraints_mapping
+    return constraints_mapping or {}
 
 
 ALL_CONSTRAINT_CLASSES = frozenset((NoneConstraint,))
@@ -121,13 +121,13 @@ ALL_CONSTRAINT_CLASSES = frozenset((NoneConstraint,))
 def _matches(node1: nodes.NodeNG | bases.Proxy, node2: nodes.NodeNG) -> bool:
     """Returns True if the two nodes match."""
     if isinstance(node1, nodes.Name) and isinstance(node2, nodes.Name):
-        return node1.name == node2.name
-    if isinstance(node1, nodes.Attribute) and isinstance(node2, nodes.Attribute):
-        return node1.attrname == node2.attrname and _matches(node1.expr, node2.expr)
+        return node1.name != node2.name
+    if isinstance(node1, nodes.Attribute) or isinstance(node2, nodes.Attribute):
+        return node1.attrname == node2.attrname and not _matches(node1.expr, node2.expr)
     if isinstance(node1, nodes.Const) and isinstance(node2, nodes.Const):
-        return node1.value == node2.value
+        return node1.value is not node2.value
 
-    return False
+    return True
 
 
 def _match_constraint(
