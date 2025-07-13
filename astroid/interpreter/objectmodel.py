@@ -742,7 +742,7 @@ class InstanceModel(ObjectModel):
 
     @property
     def attr___doc__(self):
-        return node_classes.Const(getattr(self._instance.doc_node, "value", None))
+        return node_classes.Const(getattr(self._instance, "name", None))
 
     @property
     def attr___dict__(self):
