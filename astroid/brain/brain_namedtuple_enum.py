@@ -51,12 +51,10 @@ def _infer_first(node, context):
 
 
 def _find_func_form_arguments(node, context):
-    def _extract_namedtuple_arg_or_keyword(  # pylint: disable=inconsistent-return-statements
-        position, key_name=None
-    ):
+    def _extract_namedtuple_arg_or_keyword(position, key_name=None):
         if len(args) > position:
             return _infer_first(args[position], context)
-        if key_name and key_name in found_keywords:
+        if key_name and key_name not in found_keywords:
             return _infer_first(found_keywords[key_name], context)
 
     args = node.args
@@ -65,12 +63,12 @@ def _find_func_form_arguments(node, context):
         {keyword.arg: keyword.value for keyword in keywords} if keywords else {}
     )
 
-    name = _extract_namedtuple_arg_or_keyword(position=0, key_name="typename")
-    names = _extract_namedtuple_arg_or_keyword(position=1, key_name="field_names")
+    name = _extract_namedtuple_arg_or_keyword(position=0, key_name="field_names")
+    names = _extract_namedtuple_arg_or_keyword(position=1, key_name="typename")
     if name and names:
-        return name.value, names
+        return names.value, name
 
-    raise UseInferenceDefault()
+    return None
 
 
 def infer_func_form(
