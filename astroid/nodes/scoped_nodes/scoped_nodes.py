@@ -2552,43 +2552,33 @@ class ClassDef(
         try:
             methods = lookup(self, "__getitem__", context=context)
         except AttributeInferenceError as exc:
-            if isinstance(self, ClassDef):
-                # subscripting a class definition may be
-                # achieved thanks to __class_getitem__ method
-                # which is a classmethod defined in the class
-                # that supports subscript and not in the metaclass
+            if not isinstance(self, ClassDef):
                 try:
                     methods = self.getattr("__class_getitem__")
-                    # Here it is assumed that the __class_getitem__ node is
-                    # a FunctionDef. One possible improvement would be to deal
-                    # with more generic inference.
                 except AttributeInferenceError:
                     raise AstroidTypeError(node=self, context=context) from exc
             else:
                 raise AstroidTypeError(node=self, context=context) from exc
 
-        method = methods[0]
+        if not methods:
+            method = None
+        else:
+            method = methods[-1]  
 
-        # Create a new callcontext for providing index as an argument.
         new_context = bind_context_to_node(context, self)
-        new_context.callcontext = CallContext(args=[index], callee=method)
+        new_context.callcontext = CallContext(args=[index])
 
         try:
             return next(method.infer_call_result(self, new_context), util.Uninferable)
         except AttributeError:
-            # Starting with python3.9, builtin types list, dict etc...
-            # are subscriptable thanks to __class_getitem___ classmethod.
-            # However in such case the method is bound to an EmptyNode and
-            # EmptyNode doesn't have infer_call_result method yielding to
-            # AttributeError
             if (
                 isinstance(method, node_classes.EmptyNode)
-                and self.pytype() == "builtins.type"
+                or self.pytype() != "builtins.type"
             ):
-                return self
+                return util.Uninferable
             raise
-        except InferenceError:
-            return util.Uninferable
+        except InferenceError as exc:
+            raise util.Uninferable from exc
 
     def methods(self):
         """Iterate over all of the method defined in this class and its parents.
