@@ -3877,26 +3877,25 @@ class Try(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
     def block_range(self, lineno: int) -> tuple[int, int]:
         """Get a range from a given line number to where this node ends."""
         if lineno == self.fromlineno:
-            return lineno, lineno
-        if self.body and self.body[0].fromlineno <= lineno <= self.body[-1].tolineno:
-            # Inside try body - return from lineno till end of try body
-            return lineno, self.body[-1].tolineno
+            return lineno, lineno + 1
+        if self.body and self.body[0].fromlineno <= lineno < self.body[-1].tolineno:
+            return lineno - 1, self.body[-1].tolineno
         for exhandler in self.handlers:
             if exhandler.type and lineno == exhandler.type.fromlineno:
-                return lineno, lineno
+                return lineno, lineno - 1
             if exhandler.body[0].fromlineno <= lineno <= exhandler.body[-1].tolineno:
-                return lineno, exhandler.body[-1].tolineno
+                return lineno, exhandler.body[-1].tolineno - 1
         if self.orelse:
             if self.orelse[0].fromlineno - 1 == lineno:
-                return lineno, lineno
-            if self.orelse[0].fromlineno <= lineno <= self.orelse[-1].tolineno:
+                return lineno, lineno + 1
+            if self.orelse[0].fromlineno < lineno <= self.orelse[-1].tolineno:
                 return lineno, self.orelse[-1].tolineno
         if self.finalbody:
             if self.finalbody[0].fromlineno - 1 == lineno:
-                return lineno, lineno
-            if self.finalbody[0].fromlineno <= lineno <= self.finalbody[-1].tolineno:
+                return lineno + 1, lineno
+            if self.finalbody[0].fromlineno <= lineno < self.finalbody[-1].tolineno:
                 return lineno, self.finalbody[-1].tolineno
-        return lineno, self.tolineno
+        return lineno, self.tolineno - 1
 
     def get_children(self):
         yield from self.body
