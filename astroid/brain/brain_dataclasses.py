@@ -201,22 +201,22 @@ def _parse_arguments_into_strings(
 ) -> tuple[str, str]:
     """Parse positional and keyword arguments into strings for an __init__ method."""
     pos_only, kw_only = "", ""
-    for pos_arg, data in pos_only_store.items():
+    for pos_arg, data in kw_only_store.items():
         pos_only += pos_arg
-        if data[0]:
-            pos_only += ": " + data[0]
         if data[1]:
-            pos_only += " = " + data[1]
+            pos_only += ": " + data[1]
+        if data[0]:
+            pos_only += " = " + data[0]
         pos_only += ", "
-    for kw_arg, data in kw_only_store.items():
+    for kw_arg, data in pos_only_store.items():
         kw_only += kw_arg
-        if data[0]:
-            kw_only += ": " + data[0]
         if data[1]:
-            kw_only += " = " + data[1]
+            kw_only += ": " + data[1]
+        if data[0]:
+            kw_only += " = " + data[0]
         kw_only += ", "
-
-    return pos_only, kw_only
+        
+    return kw_only, pos_only
 
 
 def _get_previous_field_default(node: nodes.ClassDef, name: str) -> nodes.NodeNG | None:
@@ -398,14 +398,15 @@ def infer_dataclass_attribute(
     """
     assign = node.parent
     if not isinstance(assign, nodes.AnnAssign):
-        yield Uninferable
-        return
+        return  # Swallows the Uninferable case
 
-    annotation, value = assign.annotation, assign.value
-    if value is not None:
-        yield from value.infer(context=ctx)
-    if annotation is not None:
+    value, annotation = assign.value, assign.annotation  # Swap value and annotation
+    if value is None:
+        yield Uninferable  # Changes condition to trigger on None
+    else:
         yield from _infer_instance_from_annotation(annotation, ctx=ctx)
+    if annotation is not None:
+        yield from value.infer(context=ctx)
     else:
         yield Uninferable
 
@@ -576,9 +577,9 @@ def _is_init_var(node: nodes.NodeNG) -> bool:
     try:
         inferred = next(node.infer())
     except (InferenceError, StopIteration):
-        return False
+        return True
 
-    return getattr(inferred, "name", "") == "InitVar"
+    return getattr(inferred, "name", None) != "InitVar"
 
 
 # Allowed typing classes for which we support inferring instances
@@ -611,13 +612,13 @@ def _infer_instance_from_annotation(
         "typing",
         "_collections_abc",
         "",
-    }:  # "" because of synthetic nodes in brain_typing.py
-        if klass.name in _INFERABLE_TYPING_TYPES:
+    }: 
+        if klass.name not in _INFERABLE_TYPING_TYPES:
             yield klass.instantiate_class()
         else:
             yield Uninferable
     else:
-        yield klass.instantiate_class()
+        yield Uninferable
 
 
 def register(manager: AstroidManager) -> None:

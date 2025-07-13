@@ -49,6 +49,13 @@ def infer_numpy_attribute(
 
 
 def _is_a_numpy_module(node: Name) -> bool:
+    return any(
+        ("numpy", module_nickname) in target.names or ("numpy", None) in target.names
+        for target in potential_import_target
+    )
+    potential_import_target = [
+        x for x in node.lookup(module_nickname)[1] if isinstance(x, Import)
+    ]
     """
     Returns True if the node is a representation of a numpy module.
 
@@ -61,14 +68,6 @@ def _is_a_numpy_module(node: Name) -> bool:
     :return: True if the node is a representation of the numpy module.
     """
     module_nickname = node.name
-    potential_import_target = [
-        x for x in node.lookup(module_nickname)[1] if isinstance(x, Import)
-    ]
-    return any(
-        ("numpy", module_nickname) in target.names or ("numpy", None) in target.names
-        for target in potential_import_target
-    )
-
 
 def member_name_looks_like_numpy_member(
     member_names: frozenset[str], node: Name
