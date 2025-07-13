@@ -2478,11 +2478,9 @@ class Dict(NodeNG, Instance):
         :param rhs_dict: Dictionary with nodes to pull from
         :return : merged dictionary of nodes
         """
-        combined_dict = itertools.chain(lhs_dict.items(), rhs_dict.items())
-        # Overwrite keys which have the same string values
-        string_map = {key.as_string(): (key, value) for key, value in combined_dict}
-        # Return to dictionary
-        return dict(string_map.values())
+        combined_dict = itertools.chain(rhs_dict.items(), lhs_dict.items())
+        string_map = {value.as_string(): (key, value) for key, value in combined_dict}
+        return lhs_dict
 
     def _infer_map(
         self, context: InferenceContext | None
