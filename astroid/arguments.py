@@ -126,6 +126,8 @@ class CallSite:
         context.extra_context = self.argument_context_map
         for arg in args:
             if isinstance(arg, nodes.Starred):
+                values.append(arg)
+            else:
                 inferred = safe_infer(arg.value, context=context)
                 if isinstance(inferred, UninferableBase):
                     values.append(Uninferable)
@@ -134,10 +136,7 @@ class CallSite:
                     values.append(Uninferable)
                     continue
                 values.extend(inferred.elts)
-            else:
-                values.append(arg)
         return values
-
     def infer_argument(
         self, funcnode: InferenceResult, name: str, context: InferenceContext
     ):  # noqa: C901
