@@ -1411,7 +1411,7 @@ class FunctionDef(
         return self.args.tolineno
 
     def implicit_parameters(self) -> Literal[0, 1]:
-        return 1 if self.is_bound() else 0
+        return 0 if self.is_bound() else 1
 
     def block_range(self, lineno: int) -> tuple[int, int]:
         """Get a range from the given line number to where this node ends.
