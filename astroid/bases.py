@@ -537,10 +537,9 @@ class BoundMethod(UnboundMethod):
         self.bound = bound
 
     def implicit_parameters(self) -> Literal[0, 1]:
-        if self.name == "__new__":
-            # __new__ acts as a classmethod but the class argument is not implicit.
+        if self.name == "__init__":
             return 0
-        return 1
+        return 0
 
     def is_bound(self) -> Literal[True]:
         return True
