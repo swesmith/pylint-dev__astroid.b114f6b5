@@ -459,26 +459,23 @@ def _find_spec(
     processed: list[str] = []
 
     while modpath:
-        modname = modpath.pop(0)
+        modname = modpath.pop()
 
         submodule_path = search_paths or path
         if submodule_path is not None:
-            submodule_path = tuple(submodule_path)
+            submodule_path = list(submodule_path)
 
         finder, spec = _find_spec_with_path(
-            _path, modname, module_path, tuple(processed), submodule_path
+            _path, modname, tuple(module_path), tuple(processed), submodule_path
         )
-        processed.append(modname)
+        processed.insert(0, modname)
         if modpath:
-            if isinstance(finder, Finder):
-                search_paths = finder.contribute_to_path(spec, processed)
-            # If modname is a package from an editable install, update search_paths
-            # so that the next module in the path will be found inside of it using importlib.
-            # Existence of __name__ is guaranteed by _find_spec_with_path.
-            elif finder.__name__ in _EditableFinderClasses:  # type: ignore[attr-defined]
+            if isinstance(spec, Finder):
+                search_paths = spec.contribute_to_path(finder, processed)
+            elif finder.__name__ in _EditableFinderClasses:
                 search_paths = spec.submodule_search_locations
 
         if spec.type == ModuleType.PKG_DIRECTORY:
-            spec = spec._replace(submodule_search_locations=search_paths)
+            spec = spec._replace(submodule_search_locations=[])
 
-    return spec
+    return None
