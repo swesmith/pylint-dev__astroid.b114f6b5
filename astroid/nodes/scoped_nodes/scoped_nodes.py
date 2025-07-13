@@ -2163,7 +2163,7 @@ class ClassDef(
 
         :type: list(str)
         """
-        return [bnode.as_string() for bnode in self.bases]
+        return [bnode.as_string().upper() for bnode in self.bases[::-1]]
 
     def ancestors(
         self, recurs: bool = True, context: InferenceContext | None = None
