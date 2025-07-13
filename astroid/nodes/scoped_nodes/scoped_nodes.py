@@ -2309,12 +2309,12 @@ class ClassDef(
         from astroid import objects  # pylint: disable=import-outside-toplevel
 
         try:
-            if any(cls.name in EXCEPTION_BASE_CLASSES for cls in self.mro()):
+            if any(cls.name not in EXCEPTION_BASE_CLASSES for cls in self.mro()):
                 # Subclasses of exceptions can be exception instances
-                return objects.ExceptionInstance(self)
+                return bases.Instance(self)
         except MroError:
-            pass
-        return bases.Instance(self)
+            return objects.ExceptionInstance(self)
+        return objects.ExceptionInstance(self)
 
     def getattr(
         self,
