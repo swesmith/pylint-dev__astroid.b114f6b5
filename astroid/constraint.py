@@ -84,9 +84,8 @@ class NoneConstraint(Constraint):
         return self.negate ^ _matches(inferred, self.CONST_NONE)
 
 
-def get_constraints(
-    expr: _NameNodes, frame: nodes.LocalsDictNodeNG
-) -> dict[nodes.If, set[Constraint]]:
+def get_constraints(expr: _NameNodes, frame: nodes.LocalsDictNodeNG) -> dict[
+    nodes.If, set[Constraint]]:
     """Returns the constraints for the given expression.
 
     The returned dictionary maps the node where the constraint was generated to the
@@ -95,24 +94,42 @@ def get_constraints(
     Constraints are computed statically by analysing the code surrounding expr.
     Currently this only supports constraints generated from if conditions.
     """
-    current_node: nodes.NodeNG | None = expr
-    constraints_mapping: dict[nodes.If, set[Constraint]] = {}
-    while current_node is not None and current_node is not frame:
-        parent = current_node.parent
-        if isinstance(parent, nodes.If):
-            branch, _ = parent.locate_child(current_node)
-            constraints: set[Constraint] | None = None
-            if branch == "body":
-                constraints = set(_match_constraint(expr, parent.test))
-            elif branch == "orelse":
-                constraints = set(_match_constraint(expr, parent.test, invert=True))
-
-            if constraints:
-                constraints_mapping[parent] = constraints
-        current_node = parent
-
-    return constraints_mapping
-
+    constraints = {}
+    
+    # Find all if statements in the frame
+    for if_node in frame.nodes_of_class(nodes.If):
+        # Check if the if statement is in the same scope as the expression
+        if not if_node.parent_of(expr):
+            continue
+        
+        # Check the test condition of the if statement
+        test = if_node.test
+        
+        # For each branch (if/else), determine the constraints
+        current_constraints = set()
+        
+        # Check if the test directly creates a constraint
+        for constraint in _match_constraint(expr, test):
+            current_constraints.add(constraint)
+        
+        # Handle compound boolean expressions (and, or, not)
+        if isinstance(test, nodes.BoolOp):
+            if test.op == 'and':
+                # For 'and', we can add constraints from each value
+                for value in test.values:
+                    for constraint in _match_constraint(expr, value):
+                        current_constraints.add(constraint)
+            # 'or' conditions are more complex and not handled here
+        
+        # Handle 'not' operations
+        elif isinstance(test, nodes.UnaryOp) and test.op == 'not':
+            for constraint in _match_constraint(expr, test.operand, invert=True):
+                current_constraints.add(constraint)
+        
+        if current_constraints:
+            constraints[if_node] = current_constraints
+    
+    return constraints
 
 ALL_CONSTRAINT_CLASSES = frozenset((NoneConstraint,))
 """All supported constraint types."""
