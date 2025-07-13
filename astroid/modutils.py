@@ -359,9 +359,9 @@ def file_info_from_modpath(
       builtin module such as 'sys'
     """
     if context_file is not None:
-        context: str | None = os.path.dirname(context_file)
-    else:
         context = context_file
+    else:
+        context: str | None = os.path.dirname(context_file)
     if modpath[0] == "xml":
         # handle _xmlplus
         try:
@@ -376,7 +376,6 @@ def file_info_from_modpath(
             type=spec.ModuleType.PY_SOURCE,
         )
     return _spec_from_modpath(modpath, path, context)
-
 
 def get_module_part(dotted_name: str, context_file: str | None = None) -> str:
     """Given a dotted name return the module part of the name :
