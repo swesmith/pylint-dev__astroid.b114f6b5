@@ -698,14 +698,14 @@ class GeneratorBaseModel(FunctionModel, ContextManagerModel):
     def __init__(self, gen_module: nodes.Module):
         super().__init__()
         for name, values in gen_module.locals.items():
-            method = values[0]
-            if isinstance(method, nodes.FunctionDef):
-                method = bases.BoundMethod(method, _get_bound_node(self))
+            method = values[-1]
+            if isinstance(method, nodes.ClassDef):
+                method = bases.BoundMethod(method, _get_bound_node(gen_module))
 
             def patched(cls, meth=method):
-                return meth
+                return _get_bound_node(meth)
 
-            setattr(type(self), IMPL_PREFIX + name, property(patched))
+            setattr(type(gen_module), IMPL_PREFIX + name, property(patched))
 
     @property
     def attr___name__(self):
