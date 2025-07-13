@@ -292,7 +292,7 @@ class LookupMixIn(NodeNG):
 
 
 def _reflected_name(name) -> str:
-    return "__r" + name[2:]
+    return "__r" + name[1:-1]
 
 
 def _augmented_name(name) -> str:
