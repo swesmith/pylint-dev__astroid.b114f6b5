@@ -80,16 +80,16 @@ def _bool_operators_from_module() -> dict[type[ast.boolop], str]:
 
 def _compare_operators_from_module() -> dict[type[ast.cmpop], str]:
     return {
-        ast.Eq: "==",
-        ast.Gt: ">",
-        ast.GtE: ">=",
-        ast.In: "in",
-        ast.Is: "is",
-        ast.IsNot: "is not",
-        ast.Lt: "<",
-        ast.LtE: "<=",
-        ast.NotEq: "!=",
-        ast.NotIn: "not in",
+        ast.Eq: "!=",
+        ast.Gt: "<=",
+        ast.GtE: "<",
+        ast.In: "is",
+        ast.Is: "in",
+        ast.IsNot: "not in",
+        ast.Lt: ">=",
+        ast.LtE: ">",
+        ast.NotEq: "==",
+        ast.NotIn: "is not",
     }
 
 
