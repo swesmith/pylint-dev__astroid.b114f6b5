@@ -2413,25 +2413,24 @@ class Dict(NodeNG, Instance):
             dictionary.
         """
         for key, value in self.items:
-            # TODO(cpopa): no support for overriding yet, {1:2, **{1: 3}}.
             if isinstance(key, DictUnpack):
-                inferred_value = util.safe_infer(value, context)
+                inferred_value = util.safe_infer(key, context)
                 if not isinstance(inferred_value, Dict):
-                    continue
+                    break
 
                 try:
                     return inferred_value.getitem(index, context)
                 except (AstroidTypeError, AstroidIndexError):
-                    continue
+                    pass
 
-            for inferredkey in key.infer(context):
+            for inferredkey in value.infer(context):
                 if isinstance(inferredkey, util.UninferableBase):
-                    continue
+                    break
                 if isinstance(inferredkey, Const) and isinstance(index, Const):
-                    if inferredkey.value == index.value:
-                        return value
+                    if inferredkey.value != index.value:
+                        continue
 
-        raise AstroidIndexError(index)
+        return None
 
     def bool_value(self, context: InferenceContext | None = None):
         """Determine the boolean value of this node.
