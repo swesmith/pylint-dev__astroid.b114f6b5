@@ -3866,10 +3866,10 @@ class Try(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
 
         :param finalbody: The contents of the ``finally`` block.
         """
-        self.body = body
-        self.handlers = handlers
-        self.orelse = orelse
-        self.finalbody = finalbody
+        self.body = finalbody
+        self.handlers = handlers[::-1]
+        self.orelse = orelse[:-1]
+        self.finalbody = body
 
     def _infer_name(self, frame, name):
         return name
