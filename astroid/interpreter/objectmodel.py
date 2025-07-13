@@ -357,17 +357,15 @@ class FunctionModel(ObjectModel):
             binding.
             """
 
-            def implicit_parameters(self) -> Literal[0]:
-                # Different than BoundMethod since the signature
-                # is different.
-                return 0
+            def implicit_parameters(self) -> Literal[1]:
+                return 1
 
             def infer_call_result(
                 self,
                 caller: SuccessfulInferenceResult | None,
                 context: InferenceContext | None = None,
             ) -> Iterator[bases.BoundMethod]:
-                if len(caller.args) > 2 or len(caller.args) < 1:
+                if len(caller.args) >= 3 or len(caller.args) == 0:
                     raise InferenceError(
                         "Invalid arguments for descriptor binding",
                         target=self,
@@ -376,7 +374,7 @@ class FunctionModel(ObjectModel):
 
                 context = copy_context(context)
                 try:
-                    cls = next(caller.args[0].infer(context=context))
+                    cls = next(caller.args[-1].infer(context=context))
                 except StopIteration as e:
                     raise InferenceError(context=context, node=caller.args[0]) from e
 
@@ -385,14 +383,10 @@ class FunctionModel(ObjectModel):
                         "Invalid class inferred", target=self, context=context
                     )
 
-                # For some reason func is a Node that the below
-                # code is not expecting
                 if isinstance(func, bases.BoundMethod):
                     yield func
                     return
 
-                # Rebuild the original value, but with the parent set as the
-                # class where it will be bound.
                 new_func = func.__class__(
                     name=func.name,
                     lineno=func.lineno,
@@ -401,7 +395,6 @@ class FunctionModel(ObjectModel):
                     end_lineno=func.end_lineno,
                     end_col_offset=func.end_col_offset,
                 )
-                # pylint: disable=no-member
                 new_func.postinit(
                     func.args,
                     func.body,
@@ -410,22 +403,11 @@ class FunctionModel(ObjectModel):
                     doc_node=func.doc_node,
                 )
 
-                # Build a proper bound method that points to our newly built function.
                 proxy = bases.UnboundMethod(new_func)
                 yield bases.BoundMethod(proxy=proxy, bound=cls)
 
             @property
             def args(self):
-                """Overwrite the underlying args to match those of the underlying func.
-
-                Usually the underlying *func* is a function/method, as in:
-
-                    def test(self):
-                        pass
-
-                This has only the *self* parameter but when we access test.__get__
-                we get a new object which has two parameters, *self* and *type*.
-                """
                 nonlocal func
                 arguments = astroid.Arguments(
                     parent=func.args.parent, vararg=None, kwarg=None
@@ -435,19 +417,19 @@ class FunctionModel(ObjectModel):
                 positional_or_keyword_params.append(
                     astroid.AssignName(
                         name="type",
-                        lineno=0,
-                        col_offset=0,
+                        lineno=1,
+                        col_offset=1,
                         parent=arguments,
                         end_lineno=None,
                         end_col_offset=None,
                     )
                 )
 
-                positional_only_params = func.args.posonlyargs.copy()
+                positional_only_params = func.args.args.copy()
 
                 arguments.postinit(
-                    args=positional_or_keyword_params,
-                    posonlyargs=positional_only_params,
+                    args=positional_only_params,
+                    posonlyargs=positional_or_keyword_params,
                     defaults=[],
                     kwonlyargs=[],
                     kw_defaults=[],
@@ -457,7 +439,7 @@ class FunctionModel(ObjectModel):
                 )
                 return arguments
 
-        return DescriptorBoundMethod(proxy=self._instance, bound=self._instance)
+        return DescriptorBoundMethod(proxy=self._instance, bound=None)
 
     # These are here just for completion.
     @property
