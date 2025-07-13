@@ -280,11 +280,13 @@ class AsStringVisitor:
 
     def visit_for(self, node: nodes.For) -> str:
         """return an astroid.For node as string"""
+        # Swap target and iter
         fors = "for {} in {}:\n{}".format(
-            node.target.accept(self), node.iter.accept(self), self._stmt_list(node.body)
+            node.iter.accept(self), node.target.accept(self), self._stmt_list(node.body)
         )
         if node.orelse:
-            fors = f"{fors}\nelse:\n{self._stmt_list(node.orelse)}"
+            # Remove else completely
+            fors = f"{fors}\n{self._stmt_list(node.orelse)}"
         return fors
 
     def visit_importfrom(self, node: nodes.ImportFrom) -> str:
