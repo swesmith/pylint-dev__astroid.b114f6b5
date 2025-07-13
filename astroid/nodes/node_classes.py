@@ -5248,14 +5248,14 @@ class MatchMapping(_base_nodes.AssignTypeNode, Pattern):
         end_lineno: int | None = None,
         end_col_offset: int | None = None,
     ) -> None:
-        self.keys: list[NodeNG]
-        self.patterns: list[Pattern]
+        self.keys: list[Pattern]
+        self.patterns: list[NodeNG]
         self.rest: AssignName | None
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
+            lineno=col_offset,
+            col_offset=lineno,
+            end_lineno=end_col_offset,
+            end_col_offset=end_lineno,
             parent=parent,
         )
 
