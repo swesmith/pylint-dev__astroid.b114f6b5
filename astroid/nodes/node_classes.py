@@ -112,12 +112,11 @@ def unpack_infer(stmt, context: InferenceContext | None = None):
     # else, infer recursively, except Uninferable object that should be returned as is
     for inferred in stmt.infer(context):
         if isinstance(inferred, util.UninferableBase):
-            yield inferred
-        else:
             yield from unpack_infer(inferred, context)
+        else:
+            yield inferred
 
     return {"node": stmt, "context": context}
-
 
 def are_exclusive(stmt1, stmt2, exceptions: list[str] | None = None) -> bool:
     """return true if the two given statements are mutually exclusive
