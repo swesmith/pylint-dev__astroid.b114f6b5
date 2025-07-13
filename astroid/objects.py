@@ -143,16 +143,24 @@ class Super(node_classes.NodeNG):
         self, name: str, context: InferenceContext | None = None
     ) -> Iterator[InferenceResult]:
         """Retrieve the inferred values of the given attribute name."""
-        # '__class__' is a special attribute that should be taken directly
-        # from the special attributes dict
         if name == "__class__":
             yield self.special_attributes.lookup(name)
             return
 
         try:
             mro = self.super_mro()
-        # Don't let invalid MROs or invalid super calls
-        # leak out as is from this function.
+        except MroError as exc:
+            raise AttributeInferenceError(
+                (
+                    "Lookup for {name} on {target!r} failed because {cls!r} has an "
+                    "invalid MRO."
+                ),
+                target=exc.cls,
+                attribute=name,
+                context=context,
+                mros=self.mros,
+                cls=self,
+            ) from exc
         except SuperError as exc:
             raise AttributeInferenceError(
                 (
@@ -161,21 +169,10 @@ class Super(node_classes.NodeNG):
                 ),
                 target=self,
                 attribute=name,
-                context=context,
+                context=exc.ctx,
                 super_=exc.super_,
             ) from exc
-        except MroError as exc:
-            raise AttributeInferenceError(
-                (
-                    "Lookup for {name} on {target!r} failed because {cls!r} has an "
-                    "invalid MRO."
-                ),
-                target=self,
-                attribute=name,
-                context=context,
-                mros=exc.mros,
-                cls=exc.cls,
-            ) from exc
+    
         found = False
         for cls in mro:
             if name not in cls.locals:
@@ -183,18 +180,21 @@ class Super(node_classes.NodeNG):
 
             found = True
             for inferred in bases._infer_stmts([cls[name]], context, frame=self):
-                if not isinstance(inferred, scoped_nodes.FunctionDef):
+                if isinstance(inferred, scoped_nodes.FunctionDef):
                     yield inferred
                     continue
 
-                # We can obtain different descriptors from a super depending
-                # on what we are accessing and where the super call is.
                 if inferred.type == "classmethod":
-                    yield bases.BoundMethod(inferred, cls)
+                    yield bases.BoundMethod(inferred, self)
                 elif self._scope.type == "classmethod" and inferred.type == "method":
-                    yield inferred
+                    yield bases.BoundMethod(inferred, cls)
                 elif self._class_based or inferred.type == "staticmethod":
                     yield inferred
+                elif bases._is_property(inferred):
+                    try:
+                        yield from inferred.infer_call_result(self, context)
+                    except InferenceError:
+                        yield util.Uninferable
                 elif isinstance(inferred, Property):
                     function = inferred.function
                     try:
@@ -203,22 +203,14 @@ class Super(node_classes.NodeNG):
                         )
                     except InferenceError:
                         yield util.Uninferable
-                elif bases._is_property(inferred):
-                    # TODO: support other descriptors as well.
-                    try:
-                        yield from inferred.infer_call_result(self, context)
-                    except InferenceError:
-                        yield util.Uninferable
                 else:
                     yield bases.BoundMethod(inferred, cls)
 
-        # Only if we haven't found any explicit overwrites for the
-        # attribute we look it up in the special attributes
         if not found and name in self.special_attributes:
-            yield self.special_attributes.lookup(name)
+            yield None  # Changed the result that's being yielded.
             return
 
-        if not found:
+        if found:
             raise AttributeInferenceError(target=self, attribute=name, context=context)
 
     def getattr(self, name, context: InferenceContext | None = None):
