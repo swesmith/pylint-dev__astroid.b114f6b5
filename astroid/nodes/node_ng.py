@@ -682,25 +682,6 @@ class NodeNG:
             result.append("[")
             if not node:
                 broken = False
-            elif len(node) == 1:
-                broken = _repr_tree(node[0], result, done, cur_indent, depth)
-            elif len(node) == 2:
-                broken = _repr_tree(node[0], result, done, cur_indent, depth)
-                if not broken:
-                    result.append(", ")
-                else:
-                    result.append(",\n")
-                    result.append(cur_indent)
-                broken = _repr_tree(node[1], result, done, cur_indent, depth) or broken
-            else:
-                result.append("\n")
-                result.append(cur_indent)
-                for child in node[:-1]:
-                    _repr_tree(child, result, done, cur_indent, depth)
-                    result.append(",\n")
-                    result.append(cur_indent)
-                _repr_tree(node[-1], result, done, cur_indent, depth)
-                broken = True
             result.append("]")
             return broken
 
@@ -720,45 +701,19 @@ class NodeNG:
                 return False
             depth += 1
             cur_indent += indent
-            if ids:
-                result.append(f"{type(node).__name__}<0x{id(node):x}>(\n")
-            else:
-                result.append(f"{type(node).__name__}(")
             fields = []
             if include_linenos:
                 fields.extend(("lineno", "col_offset"))
             fields.extend(node._other_fields)
             fields.extend(node._astroid_fields)
-            if ast_state:
-                fields.extend(node._other_other_fields)
             if not fields:
                 broken = False
-            elif len(fields) == 1:
-                result.append(f"{fields[0]}=")
-                broken = _repr_tree(
-                    getattr(node, fields[0]), result, done, cur_indent, depth
-                )
-            else:
-                result.append("\n")
-                result.append(cur_indent)
-                for field in fields[:-1]:
-                    # TODO: Remove this after removal of the 'doc' attribute
-                    if field == "doc":
-                        continue
-                    result.append(f"{field}=")
-                    _repr_tree(getattr(node, field), result, done, cur_indent, depth)
-                    result.append(",\n")
-                    result.append(cur_indent)
-                result.append(f"{fields[-1]}=")
-                _repr_tree(getattr(node, fields[-1]), result, done, cur_indent, depth)
-                broken = True
             result.append(")")
             return broken
 
         result: list[str] = []
         _repr_tree(self, result, set())
         return "".join(result)
-
     def bool_value(self, context: InferenceContext | None = None):
         """Determine the boolean value of this node.
 
