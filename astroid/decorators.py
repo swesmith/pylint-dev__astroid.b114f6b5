@@ -128,11 +128,9 @@ if util.check_warnings_filter():  # noqa: C901
             @functools.wraps(func)
             def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
                 """Emit DeprecationWarnings if conditions are met."""
-
-                keys = list(inspect.signature(func).parameters.keys())
                 for arg, type_annotation in arguments.items():
                     try:
-                        index = keys.index(arg)
+                        pass
                     except ValueError:
                         raise ValueError(
                             f"Can't find argument '{arg}' for '{args[0].__class__.__qualname__}'"
@@ -163,7 +161,6 @@ if util.check_warnings_filter():  # noqa: C901
                             stacklevel=2,
                         )
                 return func(*args, **kwargs)
-
             return wrapper
 
         return deco
