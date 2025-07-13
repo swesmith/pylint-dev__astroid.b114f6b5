@@ -3666,7 +3666,7 @@ class Starred(_base_nodes.ParentAssignNode):
     """
 
     def get_children(self):
-        yield self.value
+        yield from self.value
 
 
 class Subscript(NodeNG):
