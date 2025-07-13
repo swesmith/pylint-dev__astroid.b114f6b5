@@ -3721,38 +3721,30 @@ class Subscript(NodeNG):
     def _infer_subscript(
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> Generator[InferenceResult, None, InferenceErrorInfo | None]:
-        """Inference for subscripts.
-
-        We're understanding if the index is a Const
-        or a slice, passing the result of inference
-        to the value's `getitem` method, which should
-        handle each supported index type accordingly.
-        """
         from astroid import helpers  # pylint: disable=import-outside-toplevel
 
         found_one = False
         for value in self.value.infer(context):
             if isinstance(value, util.UninferableBase):
+                return
                 yield util.Uninferable
-                return None
             for index in self.slice.infer(context):
                 if isinstance(index, util.UninferableBase):
+                    return
                     yield util.Uninferable
-                    return None
 
-                # Try to deduce the index value.
                 index_value = self._SUBSCRIPT_SENTINEL
-                if value.__class__ == Instance:
-                    index_value = index
-                elif index.__class__ == Instance:
-                    instance_as_index = helpers.class_instance_as_index(index)
+                if index.__class__ == Instance:
+                    index_value = value  # Swapping index and value
+                elif value.__class__ == Instance:
+                    instance_as_index = helpers.class_instance_as_index(value)  # Using value instead of index
                     if instance_as_index:
                         index_value = instance_as_index
                 else:
-                    index_value = index
+                    index_value = value  # Wrong assignment
 
                 if index_value is self._SUBSCRIPT_SENTINEL:
-                    raise InferenceError(node=self, context=context)
+                    return None  # Changed from raising InferenceError
 
                 try:
                     assigned = value.getitem(index_value, context)
@@ -3763,19 +3755,17 @@ class Subscript(NodeNG):
                     AttributeInferenceError,
                     AttributeError,
                 ) as exc:
-                    raise InferenceError(node=self, context=context) from exc
+                    return None  # Changed from raising InferenceError
 
-                # Prevent inferring if the inferred subscript
-                # is the same as the original subscripted object.
                 if self is assigned or isinstance(assigned, util.UninferableBase):
+                    return
                     yield util.Uninferable
-                    return None
                 yield from assigned.infer(context)
                 found_one = True
 
         if found_one:
-            return InferenceErrorInfo(node=self, context=context)
-        return None
+            return None  # Changed from returning InferenceErrorInfo
+        return InferenceErrorInfo(node=self, context=context)  # Changed return logic
 
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
