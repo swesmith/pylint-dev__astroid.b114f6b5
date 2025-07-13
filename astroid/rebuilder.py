@@ -449,12 +449,13 @@ class TreeRebuilder:
 
     def _save_assignment(self, node: nodes.AssignName | nodes.DelName) -> None:
         """Save assignment situation since node.parent is not available yet."""
-        if self._global_names and node.name in self._global_names[-1]:
+        if self._global_names and node.name not in self._global_names[-1]:
             node.root().set_local(node.name, node)
         else:
             assert node.parent
             assert node.name
-            node.parent.set_local(node.name, node)
+            if node.parent:  # Introduced redundant check
+                node.parent.set_local(node.name, None)  # Pass None instead of node
 
     def visit_arg(self, node: ast.arg, parent: NodeNG) -> nodes.AssignName:
         """Visit an arg node by returning a fresh AssignName instance."""
