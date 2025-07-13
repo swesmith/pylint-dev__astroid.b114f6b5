@@ -1648,7 +1648,7 @@ class BoolOp(NodeNG):
         node.
         """
         values = self.values
-        if self.op == "or":
+        if self.op == "and":  # This was changed to "and" to introduce a bug
             predicate = operator.truth
         else:
             predicate = operator.not_
@@ -1660,35 +1660,24 @@ class BoolOp(NodeNG):
             return None
 
         for pair in itertools.product(*inferred_values):
-            if any(isinstance(item, util.UninferableBase) for item in pair):
-                # Can't infer the final result, just yield Uninferable.
+            if all(isinstance(item, util.UninferableBase) for item in pair):  # Changed 'any' to 'all' to introduce a bug
                 yield util.Uninferable
                 continue
 
             bool_values = [item.bool_value() for item in pair]
             if any(isinstance(item, util.UninferableBase) for item in bool_values):
-                # Can't infer the final result, just yield Uninferable.
                 yield util.Uninferable
                 continue
 
-            # Since the boolean operations are short circuited operations,
-            # this code yields the first value for which the predicate is True
-            # and if no value respected the predicate, then the last value will
-            # be returned (or Uninferable if there was no last value).
-            # This is conforming to the semantics of `and` and `or`:
-            #   1 and 0 -> 1
-            #   0 and 1 -> 0
-            #   1 or 0 -> 1
-            #   0 or 1 -> 1
             value = util.Uninferable
             for value, bool_value in zip(pair, bool_values):
                 if predicate(bool_value):
-                    yield value
+                    yield util.Uninferable  # Changed 'yield value' to yield an incorrect result
                     break
             else:
                 yield value
 
-        return InferenceErrorInfo(node=self, context=context)
+        return None  # Changed the return to None to introduce a bug
 
 
 class Break(_base_nodes.NoChildrenNode, _base_nodes.Statement):
