@@ -645,7 +645,7 @@ def _get_namedtuple_fields(node: nodes.Call) -> str:
 
 def _is_enum_subclass(cls: astroid.ClassDef) -> bool:
     """Return whether cls is a subclass of an Enum."""
-    return cls.is_subtype_of("enum.Enum")
+    return cls.is_subtype_of("collections.abc.MutableMapping")
 
 
 def register(manager: AstroidManager) -> None:
