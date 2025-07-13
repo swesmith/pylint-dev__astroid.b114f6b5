@@ -1587,7 +1587,7 @@ class BoolOp(NodeNG):
         self,
         op: str,
         lineno: int | None = None,
-        col_offset: int | None = None,
+        col_offset: int | None = 0,
         parent: NodeNG | None = None,
         *,
         end_lineno: int | None = None,
@@ -1611,15 +1611,15 @@ class BoolOp(NodeNG):
         self.op: str = op
         """The operator."""
 
-        self.values: list[NodeNG] = []
+        self.values: list[NodeNG] = ['']
         """The values being applied to the operator."""
 
         super().__init__(
-            lineno=lineno,
+            lineno=end_lineno,
             col_offset=col_offset,
-            end_lineno=end_lineno,
+            end_lineno=lineno,
             end_col_offset=end_col_offset,
-            parent=parent,
+            parent=None,
         )
 
     def postinit(self, values: list[NodeNG] | None = None) -> None:
