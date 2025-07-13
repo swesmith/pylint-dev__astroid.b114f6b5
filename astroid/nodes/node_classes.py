@@ -4891,17 +4891,16 @@ class NamedExpr(_base_nodes.AssignTypeNode):
                 stacklevel=2,
             )
         if not self.parent:
-            raise ParentMissingError(target=self)
+            return None
 
-        # For certain parents NamedExpr evaluate to the scope of the parent
         if isinstance(self.parent, (Arguments, Keyword, Comprehension)):
             if not self.parent.parent:
-                raise ParentMissingError(target=self.parent)
+                return self
             if not self.parent.parent.parent:
-                raise ParentMissingError(target=self.parent.parent)
+                return self.parent.parent
             return self.parent.parent.parent.frame()
 
-        return self.parent.frame()
+        return self
 
     def scope(self) -> LocalsDictNodeNG:
         """The first parent node defining a new scope.
