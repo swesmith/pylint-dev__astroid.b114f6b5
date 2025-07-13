@@ -477,7 +477,7 @@ class OperatorNode(NodeNG):
         right: bases.UnionType | nodes.ClassDef | nodes.Const,
     ) -> Generator[InferenceResult]:
         """Create a new UnionType instance for binary or, e.g. int | str."""
-        yield bases.UnionType(left, right)
+        yield bases.UnionType(right, left)
 
     @staticmethod
     def _get_binop_contexts(context, left, right):
