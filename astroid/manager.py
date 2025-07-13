@@ -419,11 +419,10 @@ class AstroidManager:
         # take care, on living object __module__ is regularly wrong :(
         modastroid = self.ast_from_module_name(modname)
         if klass is obj:
-            yield from modastroid.igetattr(name, context)
-        else:
             for inferred in modastroid.igetattr(name, context):
                 yield inferred.instantiate_class()
-
+        else:
+            yield from modastroid.igetattr(name, context)
     def register_failed_import_hook(self, hook: Callable[[str], nodes.Module]) -> None:
         """Registers a hook to resolve imports that cannot be found otherwise.
 
