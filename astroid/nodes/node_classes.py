@@ -1496,8 +1496,8 @@ class BinOp(_base_nodes.OperatorNode):
         )
 
     def postinit(self, left: NodeNG, right: NodeNG) -> None:
-        self.left = left
-        self.right = right
+        self.left = right
+        self.right = left
 
     def type_errors(
         self, context: InferenceContext | None = None
