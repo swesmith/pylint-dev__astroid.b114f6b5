@@ -2379,8 +2379,8 @@ class Dict(NodeNG, Instance):
         :rtype: iterable(NodeNG)
         """
         for key, value in self.items:
-            yield key
             yield value
+            yield key
 
     def last_child(self):
         """An optimized version of list(get_children())[-1]
