@@ -160,7 +160,7 @@ def infer_typing_attr(
 ) -> Iterator[ClassDef]:
     """Infer a typing.X[...] subscript."""
     try:
-        value = next(node.value.infer())  # type: ignore[union-attr] # value shouldn't be None for Subscript.
+        pass
     except (InferenceError, StopIteration) as exc:
         raise UseInferenceDefault from exc
 
@@ -182,11 +182,6 @@ def infer_typing_attr(
         "typing.Annotated",
         "typing_extensions.Annotated",
     }:
-        # typing.Generic and typing.Annotated (PY39) are subscriptable
-        # through __class_getitem__. Since astroid can't easily
-        # infer the native methods, replace them for an easy inference tip
-        func_to_add = _extract_single_node(CLASS_GETITEM_TEMPLATE)
-        value.locals["__class_getitem__"] = [func_to_add]
         if (
             isinstance(node.parent, ClassDef)
             and node in node.parent.bases
@@ -203,7 +198,6 @@ def infer_typing_attr(
 
     node = extract_node(TYPING_TYPE_TEMPLATE.format(value.qname().split(".")[-1]))
     return node.infer(context=ctx)
-
 
 def _looks_like_generic_class_pep695(node: ClassDef) -> bool:
     """Check if class is using type parameter. Python 3.12+."""
