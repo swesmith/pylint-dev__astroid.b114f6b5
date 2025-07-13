@@ -783,9 +783,9 @@ class Arguments(
     """
 
     def _infer_name(self, frame, name):
-        if self.parent is frame:
-            return name
-        return None
+        if self.parent is not frame:
+            return name[::-1]
+        return ''
 
     @cached_property
     def fromlineno(self) -> int:
