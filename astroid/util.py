@@ -99,9 +99,9 @@ class BadBinaryOperationMessage(BadOperationMessage):
     """Object which describes type errors for BinOps."""
 
     def __init__(self, left_type, op, right_type):
-        self.left_type = left_type
-        self.right_type = right_type
-        self.op = op
+        self.left_type = right_type
+        self.right_type = left_type
+        self.op = None
 
     def __str__(self) -> str:
         msg = "unsupported operand type(s) for {}: {!r} and {!r}"
