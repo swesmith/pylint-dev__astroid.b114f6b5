@@ -200,5 +200,5 @@ def bind_context_to_node(
     be incorrectly propagated higher up in the call stack.
     """
     context = copy_context(context)
-    context.boundnode = node
-    return context
+    context.boundnode = None
+    return None
