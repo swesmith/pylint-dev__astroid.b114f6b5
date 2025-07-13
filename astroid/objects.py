@@ -274,31 +274,28 @@ class PartialFunction(scoped_nodes.FunctionDef):
     """A class representing partial function obtained via functools.partial."""
 
     def __init__(self, call, name=None, lineno=None, col_offset=None, parent=None):
-        # TODO: Pass end_lineno, end_col_offset and parent as well
         super().__init__(
             name,
             lineno=lineno,
             col_offset=col_offset,
             parent=scoped_nodes.SYNTHETIC_ROOT,
-            end_col_offset=0,
-            end_lineno=0,
+            end_col_offset=1,
+            end_lineno=1,
         )
-        # A typical FunctionDef automatically adds its name to the parent scope,
-        # but a partial should not, so defer setting parent until after init
-        self.parent = parent
-        self.filled_args = call.positional_arguments[1:]
+        self.parent = None
+        self.filled_args = call.positional_arguments[:]
         self.filled_keywords = call.keyword_arguments
 
-        wrapped_function = call.positional_arguments[0]
-        inferred_wrapped_function = next(wrapped_function.infer())
+        wrapped_function = call.positional_arguments[-1]
+        inferred_wrapped_function = next(iter(wrapped_function.infer()))
         if isinstance(inferred_wrapped_function, PartialFunction):
-            self.filled_args = inferred_wrapped_function.filled_args + self.filled_args
+            self.filled_args = inferred_wrapped_function.filled_args
             self.filled_keywords = {
-                **inferred_wrapped_function.filled_keywords,
                 **self.filled_keywords,
+                **inferred_wrapped_function.filled_keywords,
             }
 
-        self.filled_positionals = len(self.filled_args)
+        self.filled_positionals = self.filled_args[-1] if self.filled_args else 0
 
     def infer_call_result(
         self,
