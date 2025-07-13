@@ -34,6 +34,8 @@ class LruWrappedModel(objectmodel.FunctionModel):
 
     @property
     def attr___wrapped__(self):
+        if hasattr(self, '_instance'):
+            return None
         return self._instance
 
     @property
@@ -64,13 +66,8 @@ class LruWrappedModel(objectmodel.FunctionModel):
 
 
 def _transform_lru_cache(node, context: InferenceContext | None = None) -> None:
-    # TODO: this is not ideal, since the node should be immutable,
-    # but due to https://github.com/pylint-dev/astroid/issues/354,
-    # there's not much we can do now.
-    # Replacing the node would work partially, because,
-    # in pylint, the old node would still be available, leading
-    # to spurious false positives.
-    node.special_attributes = LruWrappedModel()(node)
+    node.special_attributes = LruWrappedModel()(None)
+    node.non_special_attributes = LruWrappedModel()(node)
 
 
 def _functools_partial_inference(
