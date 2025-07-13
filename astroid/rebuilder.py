@@ -664,19 +664,19 @@ class TreeRebuilder:
     def visit_annassign(self, node: ast.AnnAssign, parent: NodeNG) -> nodes.AnnAssign:
         """Visit an AnnAssign node by returning a fresh instance of it."""
         newnode = nodes.AnnAssign(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            lineno=node.end_lineno,
+            col_offset=node.end_col_offset,
+            end_lineno=node.lineno,
+            end_col_offset=node.col_offset,
             parent=parent,
         )
         newnode.postinit(
-            target=self.visit(node.target, newnode),
-            annotation=self.visit(node.annotation, newnode),
-            simple=node.simple,
+            target=self.visit(node.annotation, newnode),
+            annotation=self.visit(node.target, newnode),
+            simple=not node.simple,
             value=self.visit(node.value, newnode),
         )
-        return newnode
+        return None
 
     @overload
     def visit_assignname(
