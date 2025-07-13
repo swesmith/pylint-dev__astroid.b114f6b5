@@ -814,56 +814,86 @@ class Arguments(
 
         return retval
 
-    def format_args(self, *, skippable_names: set[str] | None = None) -> str:
+    def format_args(self, *, skippable_names: (set[str] | None)=None) ->str:
         """Get the arguments formatted as string.
 
         :returns: The formatted arguments.
         :rtype: str
         """
+        if skippable_names is None:
+            skippable_names = set()
+    
+        pos_only, kw_only = self._get_arguments_data()
         result = []
-        positional_only_defaults = []
-        positional_or_keyword_defaults = self.defaults
-        if self.defaults:
-            args = self.args or []
-            positional_or_keyword_defaults = self.defaults[-len(args) :]
-            positional_only_defaults = self.defaults[: len(self.defaults) - len(args)]
-
-        if self.posonlyargs:
-            result.append(
-                _format_args(
-                    self.posonlyargs,
-                    positional_only_defaults,
-                    self.posonlyargs_annotations,
-                    skippable_names=skippable_names,
-                )
-            )
+    
+        # Format positional-only arguments
+        pos_only_args = []
+        for name, (annotation, default) in pos_only.items():
+            if name in skippable_names:
+                continue
+            arg = name
+            if annotation:
+                arg += f": {annotation}"
+            if default:
+                arg += f" = {default}"
+            pos_only_args.append(arg)
+    
+        if pos_only_args:
+            result.extend(pos_only_args)
             result.append("/")
+    
+        # Format regular positional arguments
+        regular_args = []
         if self.args:
-            result.append(
-                _format_args(
-                    self.args,
-                    positional_or_keyword_defaults,
-                    getattr(self, "annotations", None),
-                    skippable_names=skippable_names,
-                )
-            )
+            for i, arg in enumerate(self.args):
+                if arg.name in skippable_names:
+                    continue
+                formatted_arg = arg.name
+                if i < len(self.annotations) and self.annotations[i]:
+                    formatted_arg += f": {self.annotations[i].as_string()}"
+            
+                # Check for default value
+                if self.defaults:
+                    default_index = i - (len(self.args) - len(self.defaults))
+                    if default_index >= 0 and self.defaults[default_index]:
+                        formatted_arg += f" = {self.defaults[default_index].as_string()}"
+            
+                regular_args.append(formatted_arg)
+    
+        result.extend(regular_args)
+    
+        # Add variable arguments (*args)
         if self.vararg:
-            result.append(f"*{self.vararg}")
-        if self.kwonlyargs:
-            if not self.vararg:
-                result.append("*")
-            result.append(
-                _format_args(
-                    self.kwonlyargs,
-                    self.kw_defaults,
-                    self.kwonlyargs_annotations,
-                    skippable_names=skippable_names,
-                )
-            )
+            vararg_str = f"*{self.vararg}"
+            if self.varargannotation:
+                vararg_str += f": {self.varargannotation.as_string()}"
+            result.append(vararg_str)
+        elif self.kwonlyargs:
+            # If we have keyword-only arguments but no vararg, we need a * separator
+            result.append("*")
+    
+        # Format keyword-only arguments
+        for i, arg in enumerate(self.kwonlyargs):
+            if arg.name in skippable_names:
+                continue
+        
+            formatted_arg = arg.name
+            if i < len(self.kwonlyargs_annotations) and self.kwonlyargs_annotations[i]:
+                formatted_arg += f": {self.kwonlyargs_annotations[i].as_string()}"
+        
+            if self.kw_defaults and i < len(self.kw_defaults) and self.kw_defaults[i]:
+                formatted_arg += f" = {self.kw_defaults[i].as_string()}"
+        
+            result.append(formatted_arg)
+    
+        # Add variable keyword arguments (**kwargs)
         if self.kwarg:
-            result.append(f"**{self.kwarg}")
+            kwarg_str = f"**{self.kwarg}"
+            if self.kwargannotation:
+                kwarg_str += f": {self.kwargannotation.as_string()}"
+            result.append(kwarg_str)
+    
         return ", ".join(result)
-
     def _get_arguments_data(
         self,
     ) -> tuple[
