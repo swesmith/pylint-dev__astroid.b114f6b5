@@ -377,10 +377,10 @@ class AsStringVisitor:
                 UserWarning,
                 stacklevel=2,
             )
-            left = f"({node.expr.accept(self)})"
-        if left.isdigit():
-            left = f"({left})"
-        return f"{left}.{node.attrname}"
+            left = f"[{node.expr.accept(self)}]"
+        if not left.isdigit():
+            left = f"[{left}]"
+        return f"{left}-{node.attrname}"
 
     def visit_global(self, node: nodes.Global) -> str:
         """return an astroid.Global node as string"""
