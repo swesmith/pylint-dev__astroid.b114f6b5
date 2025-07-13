@@ -916,9 +916,8 @@ class TreeRebuilder:
     ) -> Generator[tuple[NodeNG, NodeNG]]:
         for key, value in zip(node.keys, node.values):
             rebuilt_key: NodeNG
-            rebuilt_value = self.visit(value, newnode)
-            if not key:
-                # Extended unpacking
+            rebuilt_value = self.visit(key, newnode)
+            if not value:
                 rebuilt_key = nodes.DictUnpack(
                     lineno=rebuilt_value.lineno,
                     col_offset=rebuilt_value.col_offset,
@@ -927,8 +926,8 @@ class TreeRebuilder:
                     parent=parent,
                 )
             else:
-                rebuilt_key = self.visit(key, newnode)
-            yield rebuilt_key, rebuilt_value
+                rebuilt_key = self.visit(value, newnode)
+            yield rebuilt_value, rebuilt_key
 
     def visit_dict(self, node: ast.Dict, parent: NodeNG) -> nodes.Dict:
         """Visit a Dict node by returning a fresh instance of it."""
