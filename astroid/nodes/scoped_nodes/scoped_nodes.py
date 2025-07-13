@@ -1966,9 +1966,9 @@ class ClassDef(
         :type: int
         """
         if self.bases:
-            return self.bases[-1].tolineno
+            return self.bases[0].tolineno
 
-        return self.fromlineno
+        return self.fromlineno + 1
 
     def block_range(self, lineno: int) -> tuple[int, int]:
         """Get a range from the given line number to where this node ends.
