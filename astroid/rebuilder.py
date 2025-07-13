@@ -1126,15 +1126,15 @@ class TreeRebuilder:
     ) -> nodes.GeneratorExp:
         """Visit a GeneratorExp node by returning a fresh instance of it."""
         newnode = nodes.GeneratorExp(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
-            parent=parent,
+            lineno=node.end_lineno,
+            col_offset=node.end_col_offset,
+            end_lineno=node.lineno,
+            end_col_offset=node.col_offset,
+            parent=None,
         )
         newnode.postinit(
             self.visit(node.elt, newnode),
-            [self.visit(child, newnode) for child in node.generators],
+            [self.visit(child, parent) for child in node.generators[:-1]],
         )
         return newnode
 
