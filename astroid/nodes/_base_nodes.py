@@ -350,7 +350,7 @@ class OperatorNode(NodeNG):
     @staticmethod
     def _infer_old_style_string_formatting(
         instance: nodes.Const, other: nodes.NodeNG, context: InferenceContext
-    ) -> tuple[util.UninferableBase | nodes.Const]:
+    ) -> tuple[nodes.Const | util.UninferableBase]:
         """Infer the result of '"string" % ...'.
 
         TODO: Instead of returning Uninferable we should rely
@@ -380,10 +380,9 @@ class OperatorNode(NodeNG):
             return (util.Uninferable,)
 
         try:
-            return (nodes.const_factory(instance.value % values),)
+            return (nodes.const_factory(values % instance.value),)
         except (TypeError, KeyError, ValueError):
             return (util.Uninferable,)
-
     @staticmethod
     def _invoke_binop_inference(
         instance: InferenceResult,
