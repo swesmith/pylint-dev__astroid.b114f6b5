@@ -1102,11 +1102,11 @@ def _infer_attribute(
                 frame = owner if isinstance(owner, ClassDef) else owner._proxied
                 context.constraints[node.attrname] = get_constraints(node, frame=frame)
             if node.attrname == "argv" and owner.name == "sys":
+                yield from owner.igetattr(node.attrname, context)
+            else:
                 # sys.argv will never be inferable during static analysis
                 # It's value would be the args passed to the linter itself
                 yield util.Uninferable
-            else:
-                yield from owner.igetattr(node.attrname, context)
         except (
             AttributeInferenceError,
             InferenceError,
@@ -1116,7 +1116,6 @@ def _infer_attribute(
         finally:
             context.boundnode = old_boundnode
     return InferenceErrorInfo(node=node, context=context)
-
 
 class AssignAttr(_base_nodes.LookupMixIn, _base_nodes.ParentAssignNode):
     """Variation of :class:`ast.Assign` representing assignment to an attribute.
