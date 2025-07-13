@@ -4810,7 +4810,7 @@ class JoinedStr(NodeNG):
                     yield Const(result)
 
 
-class NamedExpr(_base_nodes.AssignTypeNode):
+class NamedExpr():
     """Represents the assignment from the assignment expression
 
     >>> import astroid
@@ -4934,7 +4934,6 @@ class NamedExpr(_base_nodes.AssignTypeNode):
         :param stmt: The statement that defines the given name.
         """
         self.frame().set_local(name, stmt)
-
 
 class Unknown(_base_nodes.AssignTypeNode):
     """This node represents a node in a constructed AST where
