@@ -61,7 +61,6 @@ class AstroidManager:
         "optimize_ast": False,
         "max_inferable_values": 100,
         "extension_package_whitelist": set(),
-        "module_denylist": set(),
         "_transform": TransformVisitor(),
         "prefer_stubs": False,
     }
@@ -74,7 +73,6 @@ class AstroidManager:
         self.extension_package_whitelist = AstroidManager.brain[
             "extension_package_whitelist"
         ]
-        self.module_denylist = AstroidManager.brain["module_denylist"]
         self._transform = AstroidManager.brain["_transform"]
         self.prefer_stubs = AstroidManager.brain["prefer_stubs"]
 
@@ -216,8 +214,6 @@ class AstroidManager:
         # importing a module with the same name as the file that is importing
         # we want to fallback on the import system to make sure we get the correct
         # module.
-        if modname in self.module_denylist:
-            raise AstroidImportError(f"Skipping ignored module {modname!r}")
         if modname in self.astroid_cache and use_cache:
             return self.astroid_cache[modname]
         if modname == "__main__":
