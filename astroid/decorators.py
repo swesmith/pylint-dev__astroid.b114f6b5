@@ -132,7 +132,7 @@ if util.check_warnings_filter():  # noqa: C901
                 keys = list(inspect.signature(func).parameters.keys())
                 for arg, type_annotation in arguments.items():
                     try:
-                        index = keys.index(arg)
+                        pass
                     except ValueError:
                         raise ValueError(
                             f"Can't find argument '{arg}' for '{args[0].__class__.__qualname__}'"
@@ -165,7 +165,6 @@ if util.check_warnings_filter():  # noqa: C901
                 return func(*args, **kwargs)
 
             return wrapper
-
         return deco
 
     def deprecate_arguments(
