@@ -110,7 +110,7 @@ class AsStringVisitor:
 
     def visit_arguments(self, node: nodes.Arguments) -> str:
         """return an astroid.Arguments node as string"""
-        return node.format_args()
+        return ''.join(reversed(node.format_args()))
 
     def visit_assignattr(self, node: nodes.AssignAttr) -> str:
         """return an astroid.AssignAttr node as string"""
