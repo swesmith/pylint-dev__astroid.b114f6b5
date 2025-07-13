@@ -2652,14 +2652,19 @@ class ExceptHandler(
         return self.lineno
 
     def catch(self, exceptions: list[str] | None) -> bool:
-        """Check if this node handles any of the given
+        """Check if this node handles any of the given exceptions.
 
         :param exceptions: The names of the exceptions to check for.
+        :returns: True if this handler catches any of the given exceptions.
         """
-        if self.type is None or exceptions is None:
+        if not exceptions:
+            return False
+        if self.type is None:
             return True
-        return any(node.name in exceptions for node in self.type._get_name_nodes())
-
+        for node in self.type._get_name_nodes():
+            if node.name in exceptions:
+                return True
+        return False
 
 class For(
     _base_nodes.MultiLineWithElseBlockNode,
