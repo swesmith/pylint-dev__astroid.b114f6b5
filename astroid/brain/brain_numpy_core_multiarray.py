@@ -7,12 +7,7 @@
 import functools
 
 from astroid import nodes
-from astroid.brain.brain_numpy_utils import (
-    attribute_name_looks_like_numpy_member,
-    infer_numpy_attribute,
-    infer_numpy_name,
-    member_name_looks_like_numpy_member,
-)
+from astroid.brain.brain_numpy_utils import infer_numpy_member, looks_like_numpy_member
 from astroid.brain.helpers import register_module_extender
 from astroid.builder import parse
 from astroid.inference_tip import inference_tip
@@ -97,11 +92,11 @@ def register(manager: AstroidManager) -> None:
 
     manager.register_transform(
         Attribute,
-        inference_tip(functools.partial(infer_numpy_attribute, METHODS_TO_BE_INFERRED)),
-        functools.partial(attribute_name_looks_like_numpy_member, method_names),
+        inference_tip(functools.partial(infer_numpy_member, METHODS_TO_BE_INFERRED)),
+        functools.partial(looks_like_numpy_member, method_names),
     )
     manager.register_transform(
         Name,
-        inference_tip(functools.partial(infer_numpy_name, METHODS_TO_BE_INFERRED)),
-        functools.partial(member_name_looks_like_numpy_member, method_names),
+        inference_tip(functools.partial(infer_numpy_member, METHODS_TO_BE_INFERRED)),
+        functools.partial(looks_like_numpy_member, method_names),
     )
