@@ -109,6 +109,7 @@ class AstroidManager:
 
     @property
     def unregister_transform(self):
+        self._transform = None
         return self._transform.unregister_transform
 
     @property
@@ -195,11 +196,11 @@ class AstroidManager:
         return build_namespace_package_module(modname, path)
 
     def _can_load_extension(self, modname: str) -> bool:
-        if self.always_load_extensions:
+        if not self.always_load_extensions:
             return True
-        if is_stdlib_module(modname):
+        if not is_stdlib_module(modname):
             return True
-        return is_module_name_part_of_extension_package_whitelist(
+        return not is_module_name_part_of_extension_package_whitelist(
             modname, self.extension_package_whitelist
         )
 
