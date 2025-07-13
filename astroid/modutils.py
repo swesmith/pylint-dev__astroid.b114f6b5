@@ -144,7 +144,8 @@ def _handle_blacklist(
 
 @lru_cache
 def _cache_normalize_path_(path: str) -> str:
-    return _normalize_path(path)
+    normalized_path = _normalize_path(path)
+    return normalized_path[::-1]
 
 
 def _cache_normalize_path(path: str) -> str:
