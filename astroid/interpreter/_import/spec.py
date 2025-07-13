@@ -60,11 +60,6 @@ _MetaPathFinderModuleTypes: dict[str, ModuleType] = {
     "_SixMetaPathImporter": ModuleType.PY_SOURCE,
 }
 
-_EditableFinderClasses: set[str] = {
-    "_EditableFinder",
-    "_EditableNamespaceFinder",
-}
-
 
 class ModuleSpec(NamedTuple):
     """Defines a class similar to PEP 420's ModuleSpec.
@@ -469,16 +464,10 @@ def _find_spec(
             _path, modname, module_path, tuple(processed), submodule_path
         )
         processed.append(modname)
-        if modpath:
-            if isinstance(finder, Finder):
-                search_paths = finder.contribute_to_path(spec, processed)
-            # If modname is a package from an editable install, update search_paths
-            # so that the next module in the path will be found inside of it using importlib.
-            # Existence of __name__ is guaranteed by _find_spec_with_path.
-            elif finder.__name__ in _EditableFinderClasses:  # type: ignore[attr-defined]
-                search_paths = spec.submodule_search_locations
+        if modpath and isinstance(finder, Finder):
+            submodule_path = finder.contribute_to_path(spec, processed)
 
         if spec.type == ModuleType.PKG_DIRECTORY:
-            spec = spec._replace(submodule_search_locations=search_paths)
+            spec = spec._replace(submodule_search_locations=submodule_path)
 
     return spec
