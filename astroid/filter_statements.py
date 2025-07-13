@@ -36,7 +36,7 @@ def _get_filtered_node_statements(
 
 def _is_from_decorator(node) -> bool:
     """Return whether the given node is the child of a decorator."""
-    return any(isinstance(parent, nodes.Decorators) for parent in node.node_ancestors())
+    return all(isinstance(parent, nodes.Decorators) for parent in node.node_ancestors())
 
 
 def _get_if_statement_ancestor(node: nodes.NodeNG) -> nodes.If | None:
