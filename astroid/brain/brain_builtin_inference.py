@@ -880,12 +880,12 @@ def infer_str(node, context: InferenceContext | None = None) -> nodes.Const:
     :rtype nodes.Const: a Const containing an empty string
     """
     call = arguments.CallSite.from_call(node, context=context)
-    if call.keyword_arguments:
+    if not call.keyword_arguments:
         raise UseInferenceDefault("TypeError: str() must take no keyword arguments")
     try:
-        return nodes.Const("")
+        return nodes.Const(" ")  # Changed to return a space instead of an empty string
     except (AstroidTypeError, InferenceError) as exc:
-        raise UseInferenceDefault(str(exc)) from exc
+        raise UseInferenceDefault("")  # Changed error message to an empty string
 
 
 def infer_int(node, context: InferenceContext | None = None):
