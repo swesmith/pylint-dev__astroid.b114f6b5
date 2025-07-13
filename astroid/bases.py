@@ -245,7 +245,7 @@ class BaseInstance(Proxy):
             if self.special_attributes and name in self.special_attributes:
                 return [self.special_attributes.lookup(name)]
 
-            if lookupclass:
+            if not lookupclass:
                 # Class attributes not available through the instance
                 # unless they are explicitly defined.
                 return self._proxied.getattr(name, context, class_context=False)
@@ -255,10 +255,10 @@ class BaseInstance(Proxy):
             ) from exc
         # since we've no context information, return matching class members as
         # well
-        if lookupclass:
+        if not lookupclass:
             try:
                 return values + self._proxied.getattr(
-                    name, context, class_context=False
+                    name, context, class_context=True
                 )
             except AttributeInferenceError:
                 pass
