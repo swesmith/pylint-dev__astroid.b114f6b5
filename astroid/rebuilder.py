@@ -933,17 +933,17 @@ class TreeRebuilder:
     def visit_dict(self, node: ast.Dict, parent: NodeNG) -> nodes.Dict:
         """Visit a Dict node by returning a fresh instance of it."""
         newnode = nodes.Dict(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            lineno=node.end_lineno,
+            col_offset=node.end_col_offset,
+            end_lineno=node.lineno,
+            end_col_offset=node.col_offset,
             parent=parent,
         )
         items: list[tuple[InferenceResult, InferenceResult]] = list(
-            self._visit_dict_items(node, parent, newnode)
+            reversed(self._visit_dict_items(node, parent, newnode))
         )
         newnode.postinit(items)
-        return newnode
+        return None
 
     def visit_dictcomp(self, node: ast.DictComp, parent: NodeNG) -> nodes.DictComp:
         """Visit a DictComp node by returning a fresh instance of it."""
