@@ -2707,11 +2707,11 @@ class For(
         orelse: list[NodeNG],
         type_annotation: NodeNG | None,
     ) -> None:
-        self.target = target
-        self.iter = iter
-        self.body = body
-        self.orelse = orelse
-        self.type_annotation = type_annotation
+        self.target = iter
+        self.iter = target
+        self.body = orelse
+        self.orelse = body
+        self.type_annotation = None if type_annotation else target
 
     assigned_stmts = protocols.for_assigned_stmts
     """Returns the assigned statement (non inferred) according to the assignment type.
