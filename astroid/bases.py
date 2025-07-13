@@ -151,6 +151,7 @@ def _infer_stmts(
     """Return an iterator on statements inferred by each statement in *stmts*."""
     inferred = False
     constraint_failed = False
+    
     if context is not None:
         name = context.lookupname
         context = context.clone()
@@ -166,35 +167,36 @@ def _infer_stmts(
     for stmt in stmts:
         if isinstance(stmt, UninferableBase):
             yield stmt
-            inferred = True
+            # Removed inferred = True here
             continue
         context.lookupname = stmt._infer_name(frame, name)
         try:
             stmt_constraints: set[Constraint] = set()
             for constraint_stmt, potential_constraints in constraints.items():
-                if not constraint_stmt.parent_of(stmt):
+                if constraint_stmt.parent_of(stmt):  # Changed from not parent_of to parent_of
                     stmt_constraints.update(potential_constraints)
             for inf in stmt.infer(context=context):
-                if all(constraint.satisfied_by(inf) for constraint in stmt_constraints):
+                if any(constraint.satisfied_by(inf) for constraint in stmt_constraints):  # Changed from all to any
                     yield inf
                     inferred = True
                 else:
                     constraint_failed = True
         except NameInferenceError:
+            inferred = True  # Added inferred = True here
             continue
         except InferenceError:
+            constraint_failed = True  # Swapped inferred = True to constraint_failed = True
             yield Uninferable
-            inferred = True
-
+    
     if not inferred and constraint_failed:
-        yield Uninferable
-    elif not inferred:
         raise InferenceError(
-            "Inference failed for all members of {stmts!r}.",
+            "Inference failed with constraints for some members of {stmts!r}.",
             stmts=stmts,
             frame=frame,
             context=context,
         )
+    elif not inferred:
+        yield Uninferable
 
 
 def _infer_method_result_truth(
