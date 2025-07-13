@@ -1387,21 +1387,14 @@ class FunctionDef(
         return type_name
 
     @cached_property
-    def fromlineno(self) -> int:
+    def fromlineno(self) ->int:
         """The first line that this node appears on in the source code.
 
         Can also return 0 if the line can not be determined.
         """
-        # lineno is the line number of the first decorator, we want the def
-        # statement lineno. Similar to 'ClassDef.fromlineno'
-        lineno = self.lineno or 0
         if self.decorators is not None:
-            lineno += sum(
-                node.tolineno - (node.lineno or 0) + 1 for node in self.decorators.nodes
-            )
-
-        return lineno or 0
-
+            return self.decorators.fromlineno
+        return self.lineno
     @cached_property
     def blockstart_tolineno(self):
         """The line on which the beginning of this block ends.
