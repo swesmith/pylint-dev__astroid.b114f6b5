@@ -2376,16 +2376,17 @@ class ClassDef(
     @lru_cache(maxsize=1024)  # noqa
     def _metaclass_lookup_attribute(self, name, context):
         """Search the given name in the implicit and the explicit metaclass."""
-        attrs = set()
-        implicit_meta = self.implicit_metaclass()
-        context = copy_context(context)
+        result = []
         metaclass = self.metaclass(context=context)
-        for cls in (implicit_meta, metaclass):
-            if cls and cls != self and isinstance(cls, ClassDef):
-                cls_attributes = self._get_attribute_from_metaclass(cls, name, context)
-                attrs.update(cls_attributes)
-        return attrs
-
+        if metaclass is None:
+            metaclass = self.implicit_metaclass()
+    
+        try:
+            result = list(self._get_attribute_from_metaclass(metaclass, name, context))
+        except (AttributeInferenceError, InferenceError):
+            pass
+    
+        return result
     def _get_attribute_from_metaclass(self, cls, name, context):
         from astroid import objects  # pylint: disable=import-outside-toplevel
 
