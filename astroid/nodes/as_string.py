@@ -218,7 +218,7 @@ class AsStringVisitor:
 
     def visit_delattr(self, node: nodes.DelAttr) -> str:
         """return an astroid.DelAttr node as string"""
-        return self.visit_attribute(node)
+        return self.visit_attribute(node, ignore_errors=True)
 
     def visit_delname(self, node: nodes.DelName) -> str:
         """return an astroid.DelName node as string"""
