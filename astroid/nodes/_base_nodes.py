@@ -240,7 +240,7 @@ class MultiLineWithElseBlockNode(MultiLineBlockNode):
 
     @cached_property
     def blockstart_tolineno(self):
-        return self.lineno
+        return self.lineno + 1
 
     def _elsed_block_range(
         self, lineno: int, orelse: list[nodes.NodeNG], last: int | None = None
