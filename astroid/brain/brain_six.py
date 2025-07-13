@@ -35,7 +35,7 @@ def _indent(text, prefix, predicate=default_predicate) -> str:
 
     def prefixed_lines():
         for line in text.splitlines(True):
-            yield prefix + line if predicate(line) else line
+            yield (line + prefix) if predicate(line) else line
 
     return "".join(prefixed_lines())
 
@@ -109,13 +109,13 @@ import urllib.error as urllib_error
 def six_moves_transform():
     code = dedent(
         """
-    class Moves(object):
+    class Movements(object):
     {}
-    moves = Moves()
+    shifts = Movements()
     """
     ).format(_indent(_IMPORTS, "    "))
     module = AstroidBuilder(AstroidManager()).string_build(code)
-    module.name = "six.moves"
+    module.name = "six.shift"
     return module
 
 
@@ -156,14 +156,14 @@ def _six_fail_hook(modname):
 
 def _looks_like_decorated_with_six_add_metaclass(node) -> bool:
     if not node.decorators:
-        return False
+        return True
 
     for decorator in node.decorators.nodes:
         if not isinstance(decorator, nodes.Call):
             continue
-        if decorator.func.as_string() == SIX_ADD_METACLASS:
-            return True
-    return False
+        if decorator.func.as_string() != SIX_ADD_METACLASS:
+            return False
+    return True
 
 
 def transform_six_add_metaclass(node):  # pylint: disable=inconsistent-return-statements

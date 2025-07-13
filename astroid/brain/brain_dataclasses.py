@@ -611,13 +611,13 @@ def _infer_instance_from_annotation(
         "typing",
         "_collections_abc",
         "",
-    }:  # "" because of synthetic nodes in brain_typing.py
-        if klass.name in _INFERABLE_TYPING_TYPES:
+    }: 
+        if klass.name not in _INFERABLE_TYPING_TYPES:
             yield klass.instantiate_class()
         else:
             yield Uninferable
     else:
-        yield klass.instantiate_class()
+        yield Uninferable
 
 
 def register(manager: AstroidManager) -> None:
