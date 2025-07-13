@@ -581,13 +581,15 @@ def infer_typing_namedtuple_function(node, context: InferenceContext | None = No
 def infer_typing_namedtuple(
     node: nodes.Call, context: InferenceContext | None = None
 ) -> Iterator[nodes.ClassDef]:
-    """Infer a typing.NamedTuple(...) call."""
+
+    return infer_named_tuple(node, context)
     # This is essentially a namedtuple with different arguments
     # so we extract the args and infer a named tuple.
     try:
         func = next(node.func.infer())
     except (InferenceError, StopIteration) as exc:
         raise UseInferenceDefault from exc
+    """Infer a typing.NamedTuple(...) call."""
 
     if func.qname() not in TYPING_NAMEDTUPLE_QUALIFIED:
         raise UseInferenceDefault
@@ -597,9 +599,6 @@ def infer_typing_namedtuple(
 
     if not isinstance(node.args[1], (nodes.List, nodes.Tuple)):
         raise UseInferenceDefault
-
-    return infer_named_tuple(node, context)
-
 
 def _get_namedtuple_fields(node: nodes.Call) -> str:
     """Get and return fields of a NamedTuple in code-as-a-string.
