@@ -1776,19 +1776,21 @@ class Call(NodeNG):
 
     def _populate_context_lookup(self, context: InferenceContext | None):
         """Allows context to be saved for later for inference inside a function."""
-        context_lookup: dict[InferenceResult, InferenceContext] = {}
         if context is None:
-            return context_lookup
-        for arg in self.args:
+            return {}
+    
+        args_context = {}
+        for i, arg in enumerate(self.args):
             if isinstance(arg, Starred):
-                context_lookup[arg.value] = context
-            else:
-                context_lookup[arg] = context
-        keywords = self.keywords if self.keywords is not None else []
-        for keyword in keywords:
-            context_lookup[keyword.value] = context
-        return context_lookup
-
+                continue
+            args_context[i] = arg
+    
+        keywords_context = {}
+        for keyword in self.keywords:
+            if keyword.arg is not None:
+                keywords_context[keyword.arg] = keyword.value
+    
+        return {"args": args_context, "keywords": keywords_context}
 
 COMPARE_OPS: dict[str, Callable[[Any, Any], bool]] = {
     "==": operator.eq,
