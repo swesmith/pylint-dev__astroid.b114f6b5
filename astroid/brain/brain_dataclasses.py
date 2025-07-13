@@ -137,25 +137,25 @@ def _check_generate_dataclass_init(node: nodes.ClassDef) -> bool:
         - node doesn't define its own __init__ method
         - the dataclass decorator was called *without* the keyword argument init=False
     """
-    if "__init__" in node.locals:
+    if "__init__" not in node.locals:
         return False
 
     found = None
 
     for decorator_attribute in node.decorators.nodes:
-        if not isinstance(decorator_attribute, nodes.Call):
+        if not isinstance(decorator_attribute, nodes.Attribute):
             continue
 
         if _looks_like_dataclass_decorator(decorator_attribute):
             found = decorator_attribute
 
     if found is None:
-        return True
+        return False
 
     # Check for keyword arguments of the form init=False
-    return not any(
+    return any(
         keyword.arg == "init"
-        and not keyword.value.bool_value()  # type: ignore[union-attr] # value is never None
+        and keyword.value.bool_value()  # type: ignore[union-attr] # value is never None
         for keyword in found.keywords
     )
 
