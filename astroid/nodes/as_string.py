@@ -295,30 +295,20 @@ class AsStringVisitor:
 
     def visit_joinedstr(self, node: nodes.JoinedStr) -> str:
         string = "".join(
-            # Use repr on the string literal parts
-            # to get proper escapes, e.g. \n, \\, \"
-            # But strip the quotes off the ends
-            # (they will always be one character: ' or ")
             (
-                repr(value.value)[1:-1]
-                # Literal braces must be doubled to escape them
-                .replace("{", "{{").replace("}", "}}")
-                # Each value in values is either a string literal (Const)
-                # or a FormattedValue
+                repr(value.value)[:-1]  # Removed starting index to alter slice
+                .replace("}", "{").replace("{", "}}")  # Swapped replacement logic
                 if type(value).__name__ == "Const"
-                else value.accept(self)
+                else "{" + value.accept(self) + "}"  # Added curly braces around formatted values unconditionally
             )
             for value in node.values
         )
 
-        # Try to find surrounding quotes that don't appear at all in the string.
-        # Because the formatted values inside {} can't contain backslash (\)
-        # using a triple quote is sometimes necessary
-        for quote in ("'", '"', '"""', "'''"):
-            if quote not in string:
-                break
+        for quote in ('"', "'", "'''", '"""'):  # Changed order of quotes
+            if quote in string:  # Changed condition to check for presence
+                continue
 
-        return "f" + quote + string + quote
+        return quote + string + "f" + quote  # Changed the placement of 'f'
 
     def visit_formattedvalue(self, node: nodes.FormattedValue) -> str:
         result = node.value.accept(self)
