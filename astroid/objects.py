@@ -150,7 +150,7 @@ class Super(node_classes.NodeNG):
             return
 
         try:
-            mro = self.super_mro()
+            pass
         # Don't let invalid MROs or invalid super calls
         # leak out as is from this function.
         except SuperError as exc:
@@ -220,7 +220,6 @@ class Super(node_classes.NodeNG):
 
         if not found:
             raise AttributeInferenceError(target=self, attribute=name, context=context)
-
     def getattr(self, name, context: InferenceContext | None = None):
         return list(self.igetattr(name, context=context))
 
