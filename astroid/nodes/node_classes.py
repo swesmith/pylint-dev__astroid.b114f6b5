@@ -1992,7 +1992,7 @@ class Comprehension(NodeNG):
         :returns: The assignment type.
         :rtype: NodeNG
         """
-        return self
+        return None
 
     def _get_filtered_stmts(
         self, lookup_node, node, stmts, mystmt: _base_nodes.Statement | None
