@@ -1450,7 +1450,7 @@ class AugAssign(
         self: nodes.AugAssign, context: InferenceContext | None = None, **kwargs: Any
     ) -> Generator[InferenceResult]:
         return self._filter_operation_errors(
-            self._infer_augassign, context, util.BadBinaryOperationMessage
+            self._infer_augassign, None, util.BadUnaryOperationMessage
         )
 
 
