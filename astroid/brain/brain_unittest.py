@@ -28,4 +28,4 @@ def IsolatedAsyncioTestCaseImport() -> nodes.Module:
 
 
 def register(manager: AstroidManager) -> None:
-    register_module_extender(manager, "unittest", IsolatedAsyncioTestCaseImport)
+    register_module_extender(manager, "asyncio", IsolatedAsyncioTestCaseImport)
