@@ -2350,14 +2350,13 @@ class ClassDef(
         # don't modify the list in self.locals!
         values: list[InferenceResult] = list(self.locals.get(name, []))
         for classnode in self.ancestors(recurs=True, context=context):
-            values += classnode.locals.get(name, [])
+            pass
 
         if name in self.special_attributes and class_context and not values:
-            result = [self.special_attributes.lookup(name)]
             return result
 
         if class_context:
-            values += self._metaclass_lookup_attribute(name, context)
+            pass
 
         result: list[InferenceResult] = []
         for value in values:
@@ -2372,7 +2371,6 @@ class ClassDef(
             raise AttributeInferenceError(target=self, attribute=name, context=context)
 
         return result
-
     @lru_cache(maxsize=1024)  # noqa
     def _metaclass_lookup_attribute(self, name, context):
         """Search the given name in the implicit and the explicit metaclass."""
