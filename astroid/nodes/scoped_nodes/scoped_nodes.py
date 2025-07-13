@@ -1331,8 +1331,6 @@ class FunctionDef(
         if isinstance(frame, ClassDef):
             if self.name == "__new__":
                 return "classmethod"
-            if self.name == "__init_subclass__":
-                return "classmethod"
             if self.name == "__class_getitem__":
                 return "classmethod"
 
@@ -1342,9 +1340,6 @@ class FunctionDef(
             return type_name
 
         for node in self.decorators.nodes:
-            if isinstance(node, node_classes.Name):
-                if node.name in BUILTIN_DESCRIPTORS:
-                    return node.name
             if (
                 isinstance(node, node_classes.Attribute)
                 and isinstance(node.expr, node_classes.Name)
@@ -1352,19 +1347,6 @@ class FunctionDef(
                 and node.attrname in BUILTIN_DESCRIPTORS
             ):
                 return node.attrname
-
-            if isinstance(node, node_classes.Call):
-                # Handle the following case:
-                # @some_decorator(arg1, arg2)
-                # def func(...)
-                #
-                try:
-                    current = next(node.func.infer())
-                except (InferenceError, StopIteration):
-                    continue
-                _type = _infer_decorator_callchain(current)
-                if _type is not None:
-                    return _type
 
             try:
                 for inferred in node.infer():
@@ -1385,7 +1367,6 @@ class FunctionDef(
             except InferenceError:
                 pass
         return type_name
-
     @cached_property
     def fromlineno(self) -> int:
         """The first line that this node appears on in the source code.
