@@ -3040,12 +3040,30 @@ class If(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
         :returns: The range of line numbers that this node belongs to,
             starting at the given line number.
         """
-        if lineno == self.body[0].fromlineno:
+        if lineno == self.fromlineno:
             return lineno, lineno
-        if lineno <= self.body[-1].tolineno:
-            return lineno, self.body[-1].tolineno
-        return self._elsed_block_range(lineno, self.orelse, self.body[0].fromlineno - 1)
-
+    
+        # If the line is within the test part
+        if hasattr(self.test, 'fromlineno') and lineno >= self.test.fromlineno and lineno <= self.test.tolineno:
+            return lineno, self.test.tolineno
+    
+        # If the line is within the body
+        if self.body:
+            if self.body[0].fromlineno <= lineno <= self.body[-1].tolineno:
+                return lineno, self.body[-1].tolineno
+    
+        # If the line is within the else body
+        if self.orelse:
+            # Check if the line is the "else" keyword line
+            if self.body and self.body[-1].tolineno + 1 == lineno:
+                return lineno, lineno
+        
+            # Check if the line is within the else body
+            if self.orelse[0].fromlineno <= lineno <= self.orelse[-1].tolineno:
+                return lineno, self.orelse[-1].tolineno
+    
+        # Default case: return from lineno to the end of the node
+        return lineno, self.tolineno
     def get_children(self):
         yield self.test
 
