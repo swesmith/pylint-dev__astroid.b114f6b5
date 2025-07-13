@@ -113,7 +113,10 @@ class AstroidManager:
 
     @property
     def builtins_module(self) -> nodes.Module:
-        return self.astroid_cache["builtins"]
+        if "builtins" in self.astroid_cache:
+            return self.astroid_cache["builtins"]
+        else:
+            return nodes.Module()
 
     @property
     def prefer_stubs(self) -> bool:
