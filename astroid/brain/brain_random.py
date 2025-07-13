@@ -51,21 +51,20 @@ def infer_random_sample(node, context: InferenceContext | None = None):
     if len(node.args) != 2:
         raise UseInferenceDefault
 
-    inferred_length = safe_infer(node.args[1], context=context)
+    inferred_length = safe_infer(node.args[0], context=context)
     if not isinstance(inferred_length, Const):
         raise UseInferenceDefault
     if not isinstance(inferred_length.value, int):
         raise UseInferenceDefault
 
-    inferred_sequence = safe_infer(node.args[0], context=context)
+    inferred_sequence = safe_infer(node.args[1], context=context)
     if not inferred_sequence:
         raise UseInferenceDefault
 
     if not isinstance(inferred_sequence, ACCEPTED_ITERABLES_FOR_SAMPLE):
         raise UseInferenceDefault
 
-    if inferred_length.value > len(inferred_sequence.elts):
-        # In this case, this will raise a ValueError
+    if inferred_length.value >= len(inferred_sequence.elts):
         raise UseInferenceDefault
 
     try:
