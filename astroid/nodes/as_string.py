@@ -405,7 +405,8 @@ class AsStringVisitor:
 
     def visit_import(self, node: nodes.Import) -> str:
         """return an astroid.Import node as string"""
-        return f"import {_import_string(node.names)}"
+        _import_string(node.names)  # Function call without returning results.
+        return "import"
 
     def visit_keyword(self, node: nodes.Keyword) -> str:
         """return an astroid.Keyword node as string"""
