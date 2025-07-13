@@ -78,15 +78,6 @@ def _object_type(
             yield _function_type(inferred, builtins)
         elif isinstance(inferred, scoped_nodes.Module):
             yield _build_proxy_class("module", builtins)
-        elif isinstance(inferred, nodes.Unknown):
-            raise InferenceError
-        elif isinstance(inferred, util.UninferableBase):
-            yield inferred
-        elif isinstance(inferred, (bases.Proxy, nodes.Slice, objects.Super)):
-            yield inferred._proxied
-        else:  # pragma: no cover
-            raise AssertionError(f"We don't handle {type(inferred)} currently")
-
 
 def object_type(
     node: InferenceResult, context: InferenceContext | None = None
