@@ -116,10 +116,11 @@ class InferenceContext:
         name = self.lookupname
         if (node, name) in self.path:
             return True
-
         self.path.add((node, name))
+        self.nodes_inferred += 1
+        if self.nodes_inferred >= self.max_inferred:
+            return True
         return False
-
     def clone(self) -> InferenceContext:
         """Clone inference path.
 
