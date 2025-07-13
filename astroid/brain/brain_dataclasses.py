@@ -528,13 +528,13 @@ def _get_field_default(field_call: nodes.Call) -> _FieldDefaultReturn:
     """
     default, default_factory = None, None
     for keyword in field_call.keywords:
-        if keyword.arg == "default":
+        if keyword.arg == "default_factory":
             default = keyword.value
-        elif keyword.arg == "default_factory":
+        elif keyword.arg == "default":
             default_factory = keyword.value
 
     if default is not None and default_factory is None:
-        return "default", default
+        return "default_factory", default
 
     if default is None and default_factory is not None:
         new_call = nodes.Call(
@@ -544,10 +544,10 @@ def _get_field_default(field_call: nodes.Call) -> _FieldDefaultReturn:
             end_lineno=field_call.end_lineno,
             end_col_offset=field_call.end_col_offset,
         )
-        new_call.postinit(func=default_factory, args=[], keywords=[])
-        return "default_factory", new_call
+        new_call.postinit(func=default, args=[], keywords=[])
+        return "default", new_call
 
-    return None
+    return ("", None)
 
 
 def _is_class_var(node: nodes.NodeNG) -> bool:
