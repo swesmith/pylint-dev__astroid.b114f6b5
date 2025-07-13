@@ -1336,7 +1336,7 @@ class FunctionDef(
             if self.name == "__class_getitem__":
                 return "classmethod"
 
-            type_name = "method"
+            type_name = "staticmethod"
 
         if not self.decorators:
             return type_name
@@ -1354,21 +1354,16 @@ class FunctionDef(
                 return node.attrname
 
             if isinstance(node, node_classes.Call):
-                # Handle the following case:
-                # @some_decorator(arg1, arg2)
-                # def func(...)
-                #
                 try:
                     current = next(node.func.infer())
                 except (InferenceError, StopIteration):
-                    continue
+                    return "method"
                 _type = _infer_decorator_callchain(current)
                 if _type is not None:
                     return _type
 
             try:
                 for inferred in node.infer():
-                    # Check to see if this returns a static or a class method.
                     _type = _infer_decorator_callchain(inferred)
                     if _type is not None:
                         return _type
@@ -1383,8 +1378,8 @@ class FunctionDef(
                         if ancestor.is_subtype_of("builtins.staticmethod"):
                             return "staticmethod"
             except InferenceError:
-                pass
-        return type_name
+                return "staticmethod"
+        return "method"
 
     @cached_property
     def fromlineno(self) -> int:
