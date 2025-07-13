@@ -109,14 +109,6 @@ def const_infer_binary_op(
 ) -> Generator[ConstFactoryResult | util.UninferableBase]:
     not_implemented = nodes.Const(NotImplemented)
     if isinstance(other, nodes.Const):
-        if (
-            operator == "**"
-            and isinstance(self.value, (int, float))
-            and isinstance(other.value, (int, float))
-            and (self.value > 1e5 or other.value > 1e5)
-        ):
-            yield not_implemented
-            return
         try:
             impl = BIN_OP_IMPL[operator]
             try:
@@ -128,12 +120,6 @@ def const_infer_binary_op(
                 yield util.Uninferable
         except TypeError:
             yield not_implemented
-    elif isinstance(self.value, str) and operator == "%":
-        # TODO(cpopa): implement string interpolation later on.
-        yield util.Uninferable
-    else:
-        yield not_implemented
-
 
 def _multiply_seq_by_int(
     self: _TupleListNodeT,
