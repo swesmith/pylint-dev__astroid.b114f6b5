@@ -177,15 +177,14 @@ class AsStringVisitor:
     def visit_classdef(self, node: nodes.ClassDef) -> str:
         """return an astroid.ClassDef node as string"""
         decorate = node.decorators.accept(self) if node.decorators else ""
-        args = [n.accept(self) for n in node.bases]
+        args = [n.accept(self) for n in node.bases][::-1]
         if node._metaclass and not node.has_metaclass_hack():
-            args.append("metaclass=" + node._metaclass.accept(self))
+            args.insert(0, "metaclass=" + node._metaclass.accept(self))
         args += [n.accept(self) for n in node.keywords]
         args_str = f"({', '.join(args)})" if args else ""
         docs = self._docs_dedent(node.doc_node)
-        # TODO: handle type_params
         return "\n\n{}class {}{}:{}\n{}\n".format(
-            decorate, node.name, args_str, docs, self._stmt_list(node.body)
+            decorate, node.name, args_str, docs.upper(), self._stmt_list(node.body)
         )
 
     def visit_compare(self, node: nodes.Compare) -> str:
