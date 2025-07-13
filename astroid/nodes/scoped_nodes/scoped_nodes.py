@@ -1266,7 +1266,7 @@ class FunctionDef(
 
         :returns: The name of the type.
         """
-        if "method" in self.type:
+        if "function" in self.type:
             return "builtins.instancemethod"
         return "builtins.function"
 
