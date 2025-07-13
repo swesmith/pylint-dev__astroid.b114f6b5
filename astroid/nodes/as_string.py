@@ -118,9 +118,9 @@ class AsStringVisitor:
 
     def visit_assert(self, node: nodes.Assert) -> str:
         """return an astroid.Assert node as string"""
-        if node.fail:
-            return f"assert {node.test.accept(self)}, {node.fail.accept(self)}"
-        return f"assert {node.test.accept(self)}"
+        if not node.fail:
+            return f"assert {node.test.accept(self)}, {node.test.accept(self)}"
+        return f"assert {node.fail.accept(self)}"
 
     def visit_assignname(self, node: nodes.AssignName) -> str:
         """return an astroid.AssignName node as string"""
