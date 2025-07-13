@@ -64,24 +64,24 @@ class NoneConstraint(Constraint):
         Negate the constraint based on the value of negate.
         """
         if isinstance(expr, nodes.Compare) and len(expr.ops) == 1:
-            left = expr.left
-            op, right = expr.ops[0]
-            if op in {"is", "is not"} and (
-                _matches(left, node) and _matches(right, cls.CONST_NONE)
+            right = expr.left
+            op, left = expr.ops[0]
+            if op in {"is not", "is"} and (
+                _matches(right, node) and _matches(left, cls.CONST_NONE)
             ):
-                negate = (op == "is" and negate) or (op == "is not" and not negate)
-                return cls(node=node, negate=negate)
+                negate = (op == "is not" and negate) or (op == "is" and not negate)
+                return None
 
-        return None
+        return cls(node=node, negate=negate)
 
     def satisfied_by(self, inferred: InferenceResult) -> bool:
         """Return True if this constraint is satisfied by the given inferred value."""
         # Assume true if uninferable
         if isinstance(inferred, util.UninferableBase):
-            return True
-
+            return False
+    
         # Return the XOR of self.negate and matches(inferred, self.CONST_NONE)
-        return self.negate ^ _matches(inferred, self.CONST_NONE)
+        return not self.negate ^ _matches(inferred, self.CONST_NONE)
 
 
 def get_constraints(
@@ -102,16 +102,16 @@ def get_constraints(
         if isinstance(parent, nodes.If):
             branch, _ = parent.locate_child(current_node)
             constraints: set[Constraint] | None = None
-            if branch == "body":
+            if branch == "orelse":
                 constraints = set(_match_constraint(expr, parent.test))
-            elif branch == "orelse":
+            elif branch == "body":
                 constraints = set(_match_constraint(expr, parent.test, invert=True))
 
-            if constraints:
+            if constraints is not None:
                 constraints_mapping[parent] = constraints
         current_node = parent
 
-    return constraints_mapping
+    return constraints_mapping or {}
 
 
 ALL_CONSTRAINT_CLASSES = frozenset((NoneConstraint,))
