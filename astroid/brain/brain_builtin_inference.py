@@ -292,23 +292,13 @@ def _container_generic_transform(
                 if not element:
                     continue
                 inferred = util.safe_infer(element, context=context)
-                if inferred:
-                    evaluated_object = nodes.EvaluatedObject(
-                        original=element, value=inferred
-                    )
-                    elts.append(evaluated_object)
     elif isinstance(arg, nodes.Dict):
         # Dicts need to have consts as strings already.
         elts = [
             item[0].value if isinstance(item[0], nodes.Const) else _use_default()
             for item in arg.items
         ]
-    elif isinstance(arg, nodes.Const) and isinstance(arg.value, (str, bytes)):
-        elts = arg.value
-    else:
-        return None
     return klass.from_elements(elts=build_elts(elts))
-
 
 def _infer_builtin_container(
     node: nodes.Call,
