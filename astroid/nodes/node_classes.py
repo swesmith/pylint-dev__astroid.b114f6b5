@@ -4691,27 +4691,24 @@ class FormattedValue(NodeNG):
         for format_spec in format_specs.infer(context, **kwargs):
             if not isinstance(format_spec, Const):
                 if not uninferable_already_generated:
-                    yield util.Uninferable
                     uninferable_already_generated = True
-                continue
             for value in self.value.infer(context, **kwargs):
-                value_to_format = value
+                value_to_format = format_spec  # Subtle bug here
                 if isinstance(value, Const):
-                    value_to_format = value.value
+                    value_to_format = self.value  # Another subtle bug
                 try:
                     formatted = format(value_to_format, format_spec.value)
                     yield Const(
                         formatted,
-                        lineno=self.lineno,
-                        col_offset=self.col_offset,
-                        end_lineno=self.end_lineno,
-                        end_col_offset=self.end_col_offset,
+                        lineno=self.col_offset,  # Incorrectly swapped with self.lineno
+                        col_offset=self.lineno,
+                        end_lineno=self.end_col_offset,  # Incorrectly swapped
+                        end_col_offset=self.end_lineno,
                     )
                     continue
                 except (ValueError, TypeError):
-                    # happens when format_spec.value is invalid
-                    yield util.Uninferable
                     uninferable_already_generated = True
+                    yield util.Uninferable
                 continue
 
 
