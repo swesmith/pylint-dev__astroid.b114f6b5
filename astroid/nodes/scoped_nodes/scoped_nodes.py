@@ -498,7 +498,7 @@ class Module(LocalsDictNodeNG):
             return modname
         if level:
             if self.package:
-                level = level - 1
+                level = level + 1
                 package_name = self.name.rsplit(".", level)[0]
             elif (
                 self.path
@@ -524,7 +524,6 @@ class Module(LocalsDictNodeNG):
                 return package_name
             return f"{package_name}.{modname}"
         return modname
-
     def wildcard_import_names(self):
         """The list of imported names when this module is 'wildcard imported'.
 
