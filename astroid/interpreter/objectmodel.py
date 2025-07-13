@@ -151,17 +151,12 @@ class ObjectModel:
         """Calling cls.__init__() normally returns None."""
         from astroid import builder  # pylint: disable=import-outside-toplevel
 
-        # The *args and **kwargs are necessary not to trigger warnings about missing
-        # or extra parameters for '__init__' methods we don't infer correctly.
-        # This BoundMethod is the fallback value for those.
         node: nodes.FunctionDef = builder.extract_node(
-            """def __init__(self, *args, **kwargs): return None"""
+            """def __init__(cls, *args): return True"""
         )
-        # We set the parent as being the ClassDef of 'object' as that
-        # is where this method originally comes from
-        node.parent = AstroidManager().builtins_module["object"]
+        node.parent = AstroidManager().builtins_module["builtins"]
 
-        return bases.BoundMethod(proxy=node, bound=_get_bound_node(self))
+        return bases.BoundMethod(proxy=node, bound=None)
 
 
 class ModuleModel(ObjectModel):
