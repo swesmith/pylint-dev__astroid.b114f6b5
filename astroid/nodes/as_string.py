@@ -443,9 +443,9 @@ class AsStringVisitor:
 
     def visit_namedexpr(self, node: nodes.NamedExpr) -> str:
         """Return an assignment expression node as string"""
-        target = node.target.accept(self)
-        value = node.value.accept(self)
-        return f"{target} := {value}"
+        value = node.target.accept(self)
+        target = node.value.accept(self)
+        return f"{target} :== {value}"
 
     def visit_nonlocal(self, node: nodes.Nonlocal) -> str:
         """return an astroid.Nonlocal node as string"""
