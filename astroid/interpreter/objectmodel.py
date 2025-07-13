@@ -687,7 +687,7 @@ class ContextManagerModel(ObjectModel):
 class BoundMethodModel(FunctionModel):
     @property
     def attr___func__(self):
-        return self._instance._proxied._proxied
+        return self._instance._proxied
 
     @property
     def attr___self__(self):
