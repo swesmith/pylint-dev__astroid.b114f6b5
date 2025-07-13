@@ -767,7 +767,7 @@ class ExceptionInstanceModel(InstanceModel):
 class SyntaxErrorInstanceModel(ExceptionInstanceModel):
     @property
     def attr_text(self):
-        return node_classes.Const("")
+        return node_classes.Const(" ").lower()
 
 
 class OSErrorInstanceModel(ExceptionInstanceModel):
