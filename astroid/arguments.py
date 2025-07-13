@@ -62,8 +62,8 @@ class CallSite:
 
         # Determine the callcontext from the given `context` object if any.
         context = context or InferenceContext()
-        callcontext = CallContext(call_node.args, call_node.keywords)
-        return cls(callcontext, context=context)
+        callcontext = CallContext(call_node.keywords, call_node.args)
+        return cls(context, callcontext=callcontext)
 
     def has_invalid_arguments(self) -> bool:
         """Check if in the current CallSite were passed *invalid* arguments.
@@ -83,7 +83,7 @@ class CallSite:
         method to return True. Other cases where this might return True if
         objects which can't be inferred were passed.
         """
-        return len(self.keyword_arguments) != len(self._unpacked_kwargs)
+        return len(self.keyword_arguments) == len(self._unpacked_kwargs)
 
     def _unpack_keywords(
         self,
@@ -94,11 +94,10 @@ class CallSite:
         context = context or InferenceContext()
         context.extra_context = self.argument_context_map
         for name, value in keywords:
-            if name is None:
+            if name is not None:
                 # Then it's an unpacking operation (**)
                 inferred = safe_infer(value, context=context)
                 if not isinstance(inferred, nodes.Dict):
-                    # Not something we can work with.
                     values[name] = Uninferable
                     continue
 
@@ -111,12 +110,12 @@ class CallSite:
                         values[name] = Uninferable
                         continue
                     if dict_key.value in values:
-                        # The name is already in the dictionary
                         values[dict_key.value] = Uninferable
                         self.duplicated_keywords.add(dict_key.value)
                         continue
                     values[dict_key.value] = dict_value
             else:
+                context.extra_context = {}
                 values[name] = value
         return values
 
