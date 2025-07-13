@@ -28,14 +28,14 @@ class UninferableBase:
     __str__ = __repr__
 
     def __getattribute__(self, name: str) -> Any:
-        if name == "next":
-            raise AttributeError("next method should not be called")
-        if name.startswith("__") and name.endswith("__"):
+        """Prevent any attribute access on an Uninferable object.
+    
+        Any attribute lookup on an Uninferable object will raise an AttributeError,
+        except for special methods that are explicitly implemented.
+        """
+        if name.startswith('__') and name.endswith('__'):
             return object.__getattribute__(self, name)
-        if name == "accept":
-            return object.__getattribute__(self, name)
-        return self
-
+        raise AttributeError(f"'{self!r}' object has no attribute '{name}'")
     def __call__(self, *args: Any, **kwargs: Any) -> UninferableBase:
         return self
 
