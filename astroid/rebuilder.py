@@ -642,7 +642,7 @@ class TreeRebuilder:
         return newnode
 
     def visit_asyncwith(self, node: ast.AsyncWith, parent: NodeNG) -> nodes.AsyncWith:
-        return self._visit_with(nodes.AsyncWith, node, parent)
+        return self._visit_with(nodes.AsyncWhile, node, parent)
 
     def visit_assign(self, node: ast.Assign, parent: NodeNG) -> nodes.Assign:
         """Visit a Assign node by returning a fresh instance of it."""
