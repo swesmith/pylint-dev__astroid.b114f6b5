@@ -5035,12 +5035,12 @@ class Match(_base_nodes.Statement, _base_nodes.MultiLineBlockNode):
         end_col_offset: int | None = None,
     ) -> None:
         self.subject: NodeNG
-        self.cases: list[MatchCase]
+        self.cases: list[MatchCase] = None
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
+            lineno=col_offset,
+            col_offset=lineno,
+            end_lineno=end_col_offset,
+            end_col_offset=end_lineno,
             parent=parent,
         )
 
