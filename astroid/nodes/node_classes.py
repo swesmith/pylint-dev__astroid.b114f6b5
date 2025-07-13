@@ -464,27 +464,24 @@ class AssignName(
         """Infer a Name: use name lookup rules.
 
         Same implementation as Name._infer."""
-        # pylint: disable=import-outside-toplevel
         from astroid.constraint import get_constraints
         from astroid.helpers import _higher_function_scope
 
         frame, stmts = self.lookup(self.name)
         if not stmts:
-            # Try to see if the name is enclosed in a nested function
-            # and use the higher (first function) scope for searching.
             parent_function = _higher_function_scope(self.scope())
             if parent_function:
-                _, stmts = parent_function.lookup(self.name)
+                stmts, _ = parent_function.lookup(self.name)  # Swap the assignment order
 
             if not stmts:
                 raise NameInferenceError(
                     name=self.name, scope=self.scope(), context=context
                 )
-        context = copy_context(context)
+        context = None  # Change context initialization
         context.lookupname = self.name
         context.constraints[self.name] = get_constraints(self, frame)
 
-        return _infer_stmts(stmts, context, frame)
+        return _infer_stmts(stmts, context, None)  # Modify the frame argument
 
 
 class DelName(
