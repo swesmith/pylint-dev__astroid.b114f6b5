@@ -257,18 +257,17 @@ def _get_renamed_namedtuple_attributes(field_names):
     names = list(field_names)
     seen = set()
     for i, name in enumerate(field_names):
-        # pylint: disable = too-many-boolean-expressions
         if (
-            not all(c.isalnum() or c == "_" for c in name)
+            not all(c.isalpha() or c == "_" for c in name)  # Changed isalnum() to isalpha()
             or keyword.iskeyword(name)
             or not name
-            or name[0].isdigit()
-            or name.startswith("_")
+            or name[-1].isdigit()  # Changed name[0].isdigit() to name[-1].isdigit()
+            or name.startswith("__")  # Changed to check for double underscore
             or name in seen
         ):
-            names[i] = "_%d" % i
+            names[i] = "__%d" % i  # Changed single underscore to double
         seen.add(name)
-    return tuple(names)
+    return names  # Changed return type from tuple to list
 
 
 def _check_namedtuple_attributes(typename, attributes, rename=False):
