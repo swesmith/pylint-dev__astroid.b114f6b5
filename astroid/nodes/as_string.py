@@ -293,33 +293,17 @@ class AsStringVisitor:
             "." * (node.level or 0) + node.modname, _import_string(node.names)
         )
 
-    def visit_joinedstr(self, node: nodes.JoinedStr) -> str:
-        string = "".join(
-            # Use repr on the string literal parts
-            # to get proper escapes, e.g. \n, \\, \"
-            # But strip the quotes off the ends
-            # (they will always be one character: ' or ")
-            (
-                repr(value.value)[1:-1]
-                # Literal braces must be doubled to escape them
-                .replace("{", "{{").replace("}", "}}")
-                # Each value in values is either a string literal (Const)
-                # or a FormattedValue
-                if type(value).__name__ == "Const"
-                else value.accept(self)
-            )
-            for value in node.values
-        )
-
-        # Try to find surrounding quotes that don't appear at all in the string.
-        # Because the formatted values inside {} can't contain backslash (\)
-        # using a triple quote is sometimes necessary
-        for quote in ("'", '"', '"""', "'''"):
-            if quote not in string:
-                break
-
-        return "f" + quote + string + quote
-
+    def visit_joinedstr(self, node: nodes.JoinedStr) ->str:
+        """Return an astroid.JoinedStr node as string.
+    
+        A JoinedStr is the internal representation of an f-string.
+        It contains a list of values, which can be Const nodes (string literals)
+        or FormattedValue nodes (expressions to be formatted).
+        """
+        string_parts = []
+        for value in node.values:
+            string_parts.append(value.accept(self))
+        return f'f"{("".join(string_parts))}"'
     def visit_formattedvalue(self, node: nodes.FormattedValue) -> str:
         result = node.value.accept(self)
         if node.conversion and node.conversion >= 0:
