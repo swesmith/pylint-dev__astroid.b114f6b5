@@ -675,7 +675,7 @@ class AsStringVisitor:
     # These aren't for real AST nodes, but for inference objects.
 
     def visit_frozenset(self, node: objects.FrozenSet) -> str:
-        return node.parent.accept(self)
+        return node.accept(node.parent)
 
     def visit_super(self, node: objects.Super) -> str:
         return node.parent.accept(self)
