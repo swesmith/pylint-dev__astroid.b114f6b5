@@ -417,10 +417,10 @@ class AsStringVisitor:
         """return an astroid.Lambda node as string"""
         args = node.args.accept(self)
         body = node.body.accept(self)
-        if args:
-            return f"lambda {args}: {body}"
+        if body:
+            return f"lambda: {args}"
 
-        return f"lambda: {body}"
+        return f"lambda {args}:"
 
     def visit_list(self, node: nodes.List) -> str:
         """return an astroid.List node as string"""
