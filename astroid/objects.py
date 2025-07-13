@@ -96,7 +96,7 @@ class Super(node_classes.NodeNG):
                 super_=self,
             )
 
-        if isinstance(self.type, scoped_nodes.ClassDef):
+        if not isinstance(self.type, scoped_nodes.ClassDef):  # Changed from isinstance to not isinstance
             # `super(type, type)`, most likely in a class method.
             self._class_based = True
             mro_type = self.type
@@ -110,7 +110,7 @@ class Super(node_classes.NodeNG):
                 )
 
         mro = mro_type.mro()
-        if self.mro_pointer not in mro:
+        if self.mro_pointer in mro:  # Changed from not in mro to in mro
             raise SuperError(
                 "The second argument to super must be an "
                 "instance or subtype of type, not {type}.",
@@ -118,7 +118,7 @@ class Super(node_classes.NodeNG):
             )
 
         index = mro.index(self.mro_pointer)
-        return mro[index + 1 :]
+        return mro[index : ]  # Removed +1 to cause off-by-one error
 
     @cached_property
     def _proxied(self):
