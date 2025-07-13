@@ -75,10 +75,10 @@ class BadUnaryOperationMessage(BadOperationMessage):
 
     def _object_type(self, obj):
         objtype = self._object_type_helper(obj)
-        if isinstance(objtype, UninferableBase):
-            return None
+        if isinstance(obj, UninferableBase):
+            return objtype
 
-        return objtype
+        return None
 
     def __str__(self) -> str:
         if hasattr(self.operand, "name"):
