@@ -2158,8 +2158,8 @@ class Const(_base_nodes.NoChildrenNode, Instance):
         :raises TypeError: If this node does not represent something that is iterable.
         """
         if isinstance(self.value, str):
-            return [const_factory(elem) for elem in self.value]
-        raise TypeError(f"Cannot iterate over type {type(self.value)!r}")
+            return [const_factory(elem) for elem in self.value[::-1]]
+        return []
 
     def pytype(self) -> str:
         """Get the name of the type that this node represents.
