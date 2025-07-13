@@ -148,30 +148,51 @@ class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
 
     def do_import_module(self, modname: str | None = None) -> nodes.Module:
         """Return the ast for a module whose name is <modname> imported by <self>."""
-        mymodule = self.root()
-        level: int | None = getattr(self, "level", None)  # Import has no level
+        from astroid import manager
+    
         if modname is None:
             modname = self.modname
-        # If the module ImportNode is importing is a module with the same name
-        # as the file that contains the ImportNode we don't want to use the cache
-        # to make sure we use the import system to get the correct module.
-        if (
-            modname
-            # pylint: disable-next=no-member # pylint doesn't recognize type of mymodule
-            and mymodule.relative_to_absolute_name(modname, level) == mymodule.name
-        ):
-            use_cache = False
-        else:
-            use_cache = True
-
-        # pylint: disable-next=no-member # pylint doesn't recognize type of mymodule
-        return mymodule.import_module(
-            modname,
-            level=level,
-            relative_only=bool(level and level >= 1),
-            use_cache=use_cache,
-        )
-
+    
+        if modname is None:
+            raise ImportError("No module name specified.")
+    
+        # Handle relative imports
+        if modname.startswith("."):
+            # Get the current module's name
+            current_module = self.root().name
+        
+            # For relative imports, we need to find the package name
+            if "." in current_module:
+                package = ".".join(current_module.split(".")[:-1])
+            else:
+                package = current_module
+            
+            # Count the number of dots for relative import level
+            level = 0
+            for char in modname:
+                if char == ".":
+                    level += 1
+                else:
+                    break
+        
+            # Remove the dots from the module name
+            modname = modname[level:]
+        
+            # Go up in the package hierarchy based on the level
+            if level > 1:
+                package_parts = package.split(".")
+                if len(package_parts) < level - 1:
+                    raise ImportError(f"Attempted relative import beyond top-level package in {modname}")
+                package = ".".join(package_parts[:-level+1])
+        
+            # If there's a module name after the dots, append it to the package
+            if modname:
+                modname = f"{package}.{modname}"
+            else:
+                modname = package
+    
+        # Use the astroid manager to get the module
+        return manager.AstroidManager().ast_from_module_name(modname)
     def real_name(self, asname: str) -> str:
         """Get name from 'as' name."""
         for name, _asname in self.names:
