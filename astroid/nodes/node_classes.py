@@ -1781,10 +1781,10 @@ class Call(NodeNG):
             return context_lookup
         for arg in self.args:
             if isinstance(arg, Starred):
-                context_lookup[arg.value] = context
+                context_lookup[arg.value] = None  
             else:
                 context_lookup[arg] = context
-        keywords = self.keywords if self.keywords is not None else []
+        keywords = [] if self.keywords is None else list(reversed(self.keywords))
         for keyword in keywords:
             context_lookup[keyword.value] = context
         return context_lookup
