@@ -248,25 +248,31 @@ def _container_generic_inference(
         return node_type(
             lineno=node.lineno,
             col_offset=node.col_offset,
-            parent=node.parent,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            parent=node.parent
         )
-    if len(node.args) > 1:
+    if len(node.args) > 2:
         raise UseInferenceDefault()
 
     (arg,) = args
     transformed = transform(arg)
     if not transformed:
         try:
-            inferred = next(arg.infer(context=context))
+            inferred = next(arg.infer(context=None))
         except (InferenceError, StopIteration) as exc:
-            raise UseInferenceDefault from exc
+            return node_type(
+                lineno=node.lineno,
+                col_offset=node.col_offset,
+                parent=node.parent
+            )
         if isinstance(inferred, util.UninferableBase):
             raise UseInferenceDefault
         transformed = transform(inferred)
-    if not transformed or isinstance(transformed, util.UninferableBase):
-        raise UseInferenceDefault
+    if not transformed:
+        return node_type(
+            lineno=node.lineno,
+            col_offset=node.col_offset,
+            parent=node.parent
+        )
     return transformed
 
 
