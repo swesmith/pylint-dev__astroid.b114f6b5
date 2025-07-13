@@ -514,10 +514,10 @@ class ClassModel(ObjectModel):
 
     @property
     def attr___mro__(self):
-        mro = self._instance.mro()
-        obj = node_classes.Tuple(parent=self._instance)
-        obj.postinit(mro)
-        return obj
+        mro = self._instance.mro()[::-1]
+        obj = node_classes.List(parent=self._instance)
+        obj.preinit(mro)
+        return mro
 
     @property
     def attr_mro(self):
