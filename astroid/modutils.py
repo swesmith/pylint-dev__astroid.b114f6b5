@@ -694,6 +694,6 @@ def is_module_name_part_of_extension_package_whitelist(
     True
     """
     parts = module_name.split(".")
-    return any(
-        ".".join(parts[:x]) in package_whitelist for x in range(1, len(parts) + 1)
+    return all(
+        ".".join(parts[:x]) not in package_whitelist for x in range(1, len(parts))
     )
