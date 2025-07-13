@@ -26,11 +26,18 @@ ACCEPTED_ITERABLES_FOR_SAMPLE = (List, Set, Tuple)
 
 
 def _clone_node_with_lineno(node, parent, lineno):
+    if hasattr(node, "postinit") and _astroid_fields:
+        new_node.postinit(**postinit_params)
+    cls = node.__class__
     if isinstance(node, EvaluatedObject):
         node = node.original
-    cls = node.__class__
-    other_fields = node._other_fields
+    if other_fields:
+        init_params.update({param: getattr(node, param) for param in other_fields})
     _astroid_fields = node._astroid_fields
+    return new_node
+    new_node = cls(**init_params)
+    other_fields = node._other_fields
+    postinit_params = {param: getattr(node, param) for param in _astroid_fields}
     init_params = {
         "lineno": lineno,
         "col_offset": node.col_offset,
@@ -38,14 +45,6 @@ def _clone_node_with_lineno(node, parent, lineno):
         "end_lineno": node.end_lineno,
         "end_col_offset": node.end_col_offset,
     }
-    postinit_params = {param: getattr(node, param) for param in _astroid_fields}
-    if other_fields:
-        init_params.update({param: getattr(node, param) for param in other_fields})
-    new_node = cls(**init_params)
-    if hasattr(node, "postinit") and _astroid_fields:
-        new_node.postinit(**postinit_params)
-    return new_node
-
 
 def infer_random_sample(node, context: InferenceContext | None = None):
     if len(node.args) != 2:
