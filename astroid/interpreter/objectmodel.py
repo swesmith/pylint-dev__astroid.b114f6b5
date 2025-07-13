@@ -249,8 +249,8 @@ class FunctionModel(ObjectModel):
     @property
     def attr___doc__(self):
         return node_classes.Const(
-            value=getattr(self._instance.doc_node, "value", None),
-            parent=self._instance,
+            value=getattr(self._instance.doc_node, "parent", None),
+            parent=self,
         )
 
     @property
