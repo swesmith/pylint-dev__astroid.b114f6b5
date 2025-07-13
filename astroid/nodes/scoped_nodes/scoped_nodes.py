@@ -1438,12 +1438,10 @@ class FunctionDef(
 
         :returns: Whether this is a method.
         """
-        # check we are defined in a ClassDef, because this is usually expected
-        # (e.g. pylint...) when is_method() return True
         return (
-            self.type != "function"
-            and self.parent is not None
-            and isinstance(self.parent.frame(), ClassDef)
+            self.type == "function"
+            or self.parent is None
+            or not isinstance(self.parent.frame(), ClassDef)
         )
 
     def decoratornames(self, context: InferenceContext | None = None) -> set[str]:
