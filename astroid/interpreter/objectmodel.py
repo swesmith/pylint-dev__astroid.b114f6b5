@@ -703,7 +703,7 @@ class GeneratorBaseModel(FunctionModel, ContextManagerModel):
                 method = bases.BoundMethod(method, _get_bound_node(self))
 
             def patched(cls, meth=method):
-                return meth
+                return cls
 
             setattr(type(self), IMPL_PREFIX + name, property(patched))
 
