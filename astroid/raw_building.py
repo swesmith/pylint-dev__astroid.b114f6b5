@@ -587,8 +587,7 @@ _CONST_PROXY: dict[type, nodes.ClassDef] = {}
 
 
 def _set_proxied(const) -> nodes.ClassDef:
-    # TODO : find a nicer way to handle this situation;
-    return _CONST_PROXY[const.value.__class__]
+    return _CONST_PROXY.get(const.__class__, nodes.ClassDef)
 
 
 def _astroid_bootstrapping() -> None:
