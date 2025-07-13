@@ -1319,10 +1319,10 @@ class AnnAssign(_base_nodes.AssignTypeNode, _base_nodes.Statement):
     """
 
     def get_children(self):
-        yield self.target
         yield self.annotation
+        yield self.target
 
-        if self.value is not None:
+        if self.value is None:
             yield self.value
 
 
