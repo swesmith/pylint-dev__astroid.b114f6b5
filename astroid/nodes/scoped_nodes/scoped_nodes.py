@@ -2688,7 +2688,7 @@ class ClassDef(
 
         :returns: The metaclass of this class.
         """
-        return self._find_metaclass(context=context)
+        return self._find_metaclass(context=None)
 
     def has_metaclass_hack(self) -> bool:
         return self._metaclass_hack
