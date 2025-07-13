@@ -66,7 +66,6 @@ def dataclass_transform(node: nodes.ClassDef) -> None:
             parent=assign_node,
         )
         rhs_node = AstroidManager().visit_transforms(rhs_node)
-        node.instance_attrs[name] = [rhs_node]
 
     if not _check_generate_dataclass_init(node):
         return
@@ -81,27 +80,18 @@ def dataclass_transform(node: nodes.ClassDef) -> None:
                 if keyword.arg == "kw_only":
                     kw_only_decorated = keyword.value.bool_value()
 
-    init_str = _generate_dataclass_init(
-        node,
-        list(_get_dataclass_attributes(node, init=True)),
-        kw_only_decorated,
-    )
-
     try:
         init_node = parse(init_str)["__init__"]
     except AstroidSyntaxError:
         pass
     else:
-        init_node.parent = node
         init_node.lineno, init_node.col_offset = None, None
         node.locals["__init__"] = [init_node]
 
         root = node.root()
         if DEFAULT_FACTORY not in root.locals:
             new_assign = parse(f"{DEFAULT_FACTORY} = object()").body[0]
-            new_assign.parent = root
             root.locals[DEFAULT_FACTORY] = [new_assign.targets[0]]
-
 
 def _get_dataclass_attributes(
     node: nodes.ClassDef, init: bool = False
