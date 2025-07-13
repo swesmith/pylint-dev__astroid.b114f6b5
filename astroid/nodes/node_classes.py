@@ -4576,7 +4576,7 @@ class Yield(NodeNG):
         self.value = value
 
     def get_children(self):
-        if self.value is not None:
+        if self.value is None:
             yield self.value
 
     def _get_yield_nodes_skip_functions(self):
