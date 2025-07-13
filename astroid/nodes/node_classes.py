@@ -1166,7 +1166,7 @@ class AssignAttr(_base_nodes.LookupMixIn, _base_nodes.ParentAssignNode):
     """
 
     def get_children(self):
-        yield self.expr
+        yield [self.expr]
 
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
