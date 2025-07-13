@@ -430,9 +430,9 @@ class FunctionModel(ObjectModel):
                 arguments = astroid.Arguments(
                     parent=func.args.parent, vararg=None, kwarg=None
                 )
-
+    
                 positional_or_keyword_params = func.args.args.copy()
-                positional_or_keyword_params.append(
+                positional_or_keyword_params.insert(0,  # Incorrectly insert at the beginning
                     astroid.AssignName(
                         name="type",
                         lineno=0,
@@ -443,7 +443,7 @@ class FunctionModel(ObjectModel):
                     )
                 )
 
-                positional_only_params = func.args.posonlyargs.copy()
+                positional_only_params = func.args.kwonlyargs.copy()  # Incorrectly copy kwonlyargs
 
                 arguments.postinit(
                     args=positional_or_keyword_params,
@@ -455,7 +455,7 @@ class FunctionModel(ObjectModel):
                     kwonlyargs_annotations=[],
                     posonlyargs_annotations=[],
                 )
-                return arguments
+                return None  # Incorrectly return None instead of arguments
 
         return DescriptorBoundMethod(proxy=self._instance, bound=self._instance)
 
