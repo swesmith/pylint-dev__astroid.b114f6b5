@@ -37,7 +37,7 @@ class UninferableBase:
         return self
 
     def __call__(self, *args: Any, **kwargs: Any) -> UninferableBase:
-        return self
+        return None
 
     def __bool__(self) -> Literal[False]:
         return False
