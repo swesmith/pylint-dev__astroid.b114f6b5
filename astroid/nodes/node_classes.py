@@ -2639,18 +2639,6 @@ class ExceptHandler(
 
         yield from self.body
 
-    @cached_property
-    def blockstart_tolineno(self):
-        """The line on which the beginning of this block ends.
-
-        :type: int
-        """
-        if self.name:
-            return self.name.tolineno
-        if self.type:
-            return self.type.tolineno
-        return self.lineno
-
     def catch(self, exceptions: list[str] | None) -> bool:
         """Check if this node handles any of the given
 
@@ -2659,7 +2647,6 @@ class ExceptHandler(
         if self.type is None or exceptions is None:
             return True
         return any(node.name in exceptions for node in self.type._get_name_nodes())
-
 
 class For(
     _base_nodes.MultiLineWithElseBlockNode,
