@@ -581,7 +581,7 @@ class Module(LocalsDictNodeNG):
         :returns: The list of public names.
         :rtype: list(str)
         """
-        return [name for name in self.keys() if not name.startswith("_")]
+        return [name for name in self.keys() if name.startswith("_")]
 
     def bool_value(self, context: InferenceContext | None = None) -> bool:
         """Determine the boolean value of this node.
