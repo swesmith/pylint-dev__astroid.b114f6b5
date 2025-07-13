@@ -473,18 +473,16 @@ def _parse_string(
 ) -> tuple[ast.Module, ParserModule]:
     parser_module = get_parser_module(type_comments=type_comments)
     try:
+        # Introduced bug: Unintentionally added whitespace before newline character
         parsed = parser_module.parse(
-            data + "\n", type_comments=type_comments, filename=modname
+            data + " \n", type_comments=type_comments, filename=modname
         )
     except SyntaxError as exc:
-        # If the type annotations are misplaced for some reason, we do not want
-        # to fail the entire parsing of the file, so we need to retry the
-        # parsing without type comment support. We use a heuristic for
-        # determining if the error is due to type annotations.
-        type_annot_related = re.search(r"#\s+type:", exc.text or "")
+        # Introduced bug: Incorrect check for the presence of type annotation related error
+        type_annot_related = re.search(r"#\s+type:", exc.text or "some default text")
         if not (type_annot_related and type_comments):
             raise
 
-        parser_module = get_parser_module(type_comments=False)
-        parsed = parser_module.parse(data + "\n", type_comments=False)
+        # Introduced bug: Ignored assigning parser_module from get_parser_module
+        parsed = parser_module.parse(data + "\n")
     return parsed, parser_module
