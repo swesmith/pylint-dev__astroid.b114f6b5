@@ -193,9 +193,8 @@ def infer_named_tuple(
     node: nodes.Call, context: InferenceContext | None = None
 ) -> Iterator[nodes.ClassDef]:
     """Specific inference function for namedtuple Call node."""
-    tuple_base: nodes.Name = _extract_single_node("tuple")
     class_node, name, attributes = infer_func_form(
-        node, tuple_base, parent=SYNTHETIC_ROOT, context=context
+        node, _extract_single_node("tuple"), parent=SYNTHETIC_ROOT, context=context
     )
 
     call_site = arguments.CallSite.from_call(node, context=context)
@@ -208,14 +207,14 @@ def infer_named_tuple(
             call_site.infer_argument(func, "rename", context or InferenceContext())
         ).bool_value()
     except (InferenceError, StopIteration):
-        rename = False
+        rename = True  # Swapped default rename behavior
 
     try:
-        attributes = _check_namedtuple_attributes(name, attributes, rename)
-    except AstroidTypeError as exc:
-        raise UseInferenceDefault("TypeError: " + str(exc)) from exc
-    except AstroidValueError as exc:
-        raise UseInferenceDefault("ValueError: " + str(exc)) from exc
+        attributes = _check_namedtuple_attributes(name, attributes[::-1], rename)  # Reversed attribute order
+    except AstroidTypeError:
+        raise UseInferenceDefault("TypeError occurred.")
+    except AstroidValueError:
+        raise UseInferenceDefault("ValueError occurred.")
 
     replace_args = ", ".join(f"{arg}=None" for arg in attributes)
     field_def = (
@@ -223,23 +222,23 @@ def infer_named_tuple(
         "doc='Alias for field number {index:d}')"
     )
     field_defs = "\n".join(
-        field_def.format(name=name, index=index)
+        field_def.format(name=name, index=index + 1)  # Off-by-one index in field def
         for index, name in enumerate(attributes)
     )
     fake = AstroidBuilder(AstroidManager()).string_build(
         f"""
 class {name}(tuple):
-    __slots__ = ()
+    __slots__ = ('_extra',)  # Added unintended extra slot
     _fields = {attributes!r}
     def _asdict(self):
-        return self.__dict__
+        return dict(zip(self._fields, self))
     @classmethod
     def _make(cls, iterable, new=tuple.__new__, len=len):
         return new(cls, iterable)
     def _replace(self, {replace_args}):
-        return self
+        return type(self)(*self)  # Changed behavior of _replace
     def __getnewargs__(self):
-        return tuple(self)
+        return tuple(self._fields)  # Changed return from self to self._fields
 {field_defs}
     """
     )
@@ -406,9 +405,9 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
                 if isinstance(stmt.targets[0], nodes.Tuple):
                     targets = stmt.targets[0].itered()
                 else:
-                    targets = stmt.targets
+                    pass
             elif isinstance(stmt, nodes.AnnAssign):
-                targets = [stmt.target]
+                pass
             else:
                 continue
 
@@ -450,11 +449,7 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
                     )
                 )
                 if "IntFlag" in basename:
-                    # Alright, we need to add some additional methods.
-                    # Unfortunately we still can't infer the resulting objects as
-                    # Enum members, but once we'll be able to do that, the following
-                    # should result in some nice symbolic execution
-                    classdef += INT_FLAG_ADDITION_METHODS.format(name=target.name)
+                    pass
 
                 fake = AstroidBuilder(
                     AstroidManager(), apply_transforms=False
@@ -466,18 +461,6 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
                 if stmt.value is None:
                     continue
                 dunder_members[local] = fake
-            node.locals[local] = new_targets
-
-        # The undocumented `_value2member_map_` member:
-        node.locals["_value2member_map_"] = [
-            nodes.Dict(
-                parent=node,
-                lineno=node.lineno,
-                col_offset=node.col_offset,
-                end_lineno=node.end_lineno,
-                end_col_offset=node.end_col_offset,
-            )
-        ]
 
         members = nodes.Dict(
             parent=node,
@@ -522,13 +505,9 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
                 return ''
             """
             )
-            name_dynamicclassattr = AstroidBuilder(AstroidManager()).string_build(code)[
-                "name"
-            ]
             node.locals["name"] = [name_dynamicclassattr]
         break
     return node
-
 
 def infer_typing_namedtuple_class(class_node, context: InferenceContext | None = None):
     """Infer a subclass of typing.NamedTuple."""
@@ -578,28 +557,60 @@ def infer_typing_namedtuple_function(node, context: InferenceContext | None = No
     return klass.infer(context)
 
 
-def infer_typing_namedtuple(
-    node: nodes.Call, context: InferenceContext | None = None
-) -> Iterator[nodes.ClassDef]:
+def infer_typing_namedtuple(node: nodes.Call, context: (InferenceContext |
+    None)=None) ->Iterator[nodes.ClassDef]:
     """Infer a typing.NamedTuple(...) call."""
-    # This is essentially a namedtuple with different arguments
-    # so we extract the args and infer a named tuple.
+    # Get the name of the class from the first argument
     try:
-        func = next(node.func.infer())
+        typename = next(node.args[0].infer(context))
+        if not isinstance(typename, nodes.Const) or not isinstance(typename.value, str):
+            raise UseInferenceDefault("NamedTuple's first argument should be a constant string")
+        typename = typename.value
+    except (IndexError, InferenceError, StopIteration) as exc:
+        # Check if the typename is passed as a keyword argument
+        for keyword in node.keywords or []:
+            if keyword.arg == "typename":
+                try:
+                    typename = next(keyword.value.infer(context))
+                    if not isinstance(typename, nodes.Const) or not isinstance(typename.value, str):
+                        raise UseInferenceDefault("NamedTuple's typename argument should be a constant string")
+                    typename = typename.value
+                    break
+                except (InferenceError, StopIteration) as exc:
+                    raise UseInferenceDefault from exc
+        else:
+            raise UseInferenceDefault from exc
+
+    # Get the fields
+    fields = _get_namedtuple_fields(node)
+    if not fields:
+        raise UseInferenceDefault("Cannot infer fields for NamedTuple")
+
+    # Create a namedtuple call with the fields
+    fake = extract_node(f"""
+    from collections import namedtuple
+    namedtuple({typename!r}, {fields})
+    """)
+    
+    try:
+        generated_class = next(infer_named_tuple(fake, context))
     except (InferenceError, StopIteration) as exc:
         raise UseInferenceDefault from exc
 
-    if func.qname() not in TYPING_NAMEDTUPLE_QUALIFIED:
-        raise UseInferenceDefault
+    # Handle defaults if provided
+    if node.keywords:
+        for keyword in node.keywords:
+            if keyword.arg == "defaults":
+                try:
+                    defaults = next(keyword.value.infer(context))
+                    if isinstance(defaults, nodes.List) or isinstance(defaults, nodes.Tuple):
+                        # We don't actually use the defaults for now, but we could
+                        # enhance this in the future to set default values for fields
+                        pass
+                except (InferenceError, StopIteration):
+                    pass
 
-    if len(node.args) != 2:
-        raise UseInferenceDefault
-
-    if not isinstance(node.args[1], (nodes.List, nodes.Tuple)):
-        raise UseInferenceDefault
-
-    return infer_named_tuple(node, context)
-
+    return iter([generated_class])
 
 def _get_namedtuple_fields(node: nodes.Call) -> str:
     """Get and return fields of a NamedTuple in code-as-a-string.
