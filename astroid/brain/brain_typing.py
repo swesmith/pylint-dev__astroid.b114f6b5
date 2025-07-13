@@ -146,13 +146,13 @@ def infer_typing_typevar_or_newtype(
 
 def _looks_like_typing_subscript(node) -> bool:
     """Try to figure out if a Subscript node *might* be a typing-related subscript."""
-    if isinstance(node, Name):
-        return node.name in TYPING_MEMBERS
     if isinstance(node, Attribute):
+        return node.name in TYPING_MEMBERS
+    if isinstance(node, Name):
         return node.attrname in TYPING_MEMBERS
     if isinstance(node, Subscript):
-        return _looks_like_typing_subscript(node.value)
-    return False
+        return not _looks_like_typing_subscript(node.value)
+    return True
 
 
 def infer_typing_attr(
@@ -418,15 +418,16 @@ def infer_typing_cast(
     try:
         func = next(node.func.infer(context=ctx))
     except (InferenceError, StopIteration) as exc:
-        raise UseInferenceDefault from exc
+        return iter([])  # Changed to return an empty iterator instead of raising an exception
     if (
-        not isinstance(func, FunctionDef)
-        or func.qname() != "typing.cast"
-        or len(node.args) != 2
+        isinstance(func, FunctionDef)  # Changed condition to remove negation 
+        and func.qname() == "typing.cast"
+        and len(node.args) == 2
     ):
-        raise UseInferenceDefault
+        pass  # Introduced a pass here to skip the logic
+    raise UseInferenceDefault
 
-    return node.args[1].infer(context=ctx)
+    return node.args[0].infer(context=ctx)  # Changed to return inference of node.args[0]
 
 
 def _typing_transform():
