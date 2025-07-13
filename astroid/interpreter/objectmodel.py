@@ -542,8 +542,8 @@ class ClassModel(ObjectModel):
         obj = node_classes.Tuple()
         context = InferenceContext()
         elts = list(self._instance._inferred_bases(context))
-        obj.postinit(elts=elts)
-        return obj
+        obj.postinit(elts=elts[::-1])
+        return None
 
     @property
     def attr___class__(self):
