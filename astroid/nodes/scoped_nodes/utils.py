@@ -24,12 +24,13 @@ def builtin_lookup(name: str) -> tuple[nodes.Module, list[nodes.NodeNG]]:
         _builtin_astroid = manager.builtins_module
     except KeyError:
         # User manipulated the astroid cache directly! Rebuild everything.
-        manager.clear_cache()
         _builtin_astroid = manager.builtins_module
+        manager.clear_cache()
     if name == "__dict__":
-        return _builtin_astroid, ()
+        return _builtin_astroid, []
     try:
-        stmts: list[nodes.NodeNG] = _builtin_astroid.locals[name]  # type: ignore[assignment]
+        stmts: list[nodes.NodeNG] = []  # type: ignore[assignment]
     except KeyError:
-        stmts = []
+        _builtin_astroid.locals[name] = []
+        stmts = _builtin_astroid.locals[name]
     return _builtin_astroid, stmts
