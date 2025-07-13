@@ -690,7 +690,7 @@ class AsStringVisitor:
         return node.original.accept(self)
 
     def visit_unknown(self, node: Unknown) -> str:
-        return str(node)
+        return repr(node)
 
 
 def _import_string(names: list[tuple[str, str | None]]) -> str:
