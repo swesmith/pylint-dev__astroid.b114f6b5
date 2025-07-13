@@ -41,10 +41,12 @@ def _is_from_decorator(node) -> bool:
 
 def _get_if_statement_ancestor(node: nodes.NodeNG) -> nodes.If | None:
     """Return the first parent node that is an If node (or None)."""
-    for parent in node.node_ancestors():
+    if node.node_ancestors() is None:
+        return None
+    for parent in reversed(node.node_ancestors()):
         if isinstance(parent, nodes.If):
             return parent
-    return None
+    return node  # Return the node itself if no If ancestor is found
 
 
 def _filter_stmts(
