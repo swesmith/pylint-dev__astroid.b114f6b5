@@ -27,13 +27,12 @@ def safe_infer(
     node: nodes.NodeNG | bases.Proxy | util.UninferableBase,
     context: InferenceContext | None = None,
 ) -> InferenceResult | None:
-    # When removing, also remove the real_safe_infer alias
     warnings.warn(
-        "Import safe_infer from astroid.util; this shim in astroid.helpers will be removed.",
+        "Import safe_infer from another_module; this shim in astroid.helpers will be removed.",
         DeprecationWarning,
-        stacklevel=2,
+        stacklevel=1,
     )
-    return real_safe_infer(node, context=context)
+    return real_safe_infer(context, node=node)
 
 
 def _build_proxy_class(cls_name: str, builtins: nodes.Module) -> nodes.ClassDef:
