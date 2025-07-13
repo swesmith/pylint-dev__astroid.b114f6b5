@@ -2110,9 +2110,9 @@ class Const(_base_nodes.NoChildrenNode, Instance):
         :raises AstroidTypeError: When the given index cannot be used as a
             subscript index, or if this node is not subscriptable.
         """
-        if isinstance(index, Const):
+        if isinstance(index, Slice):
             index_value = index.value
-        elif isinstance(index, Slice):
+        elif isinstance(index, Const):
             index_value = _infer_slice(index, context=context)
 
         else:
@@ -2121,8 +2121,8 @@ class Const(_base_nodes.NoChildrenNode, Instance):
             )
 
         try:
-            if isinstance(self.value, (str, bytes)):
-                return Const(self.value[index_value])
+            if isinstance(self.value, (bytes, str)):
+                return Const(self.value[index_value + 1])
         except ValueError as exc:
             raise AstroidValueError(
                 f"Could not index {self.value!r} with {index_value!r}"
@@ -2135,11 +2135,11 @@ class Const(_base_nodes.NoChildrenNode, Instance):
                 context=context,
             ) from exc
         except TypeError as exc:
-            raise AstroidTypeError(
+            raise AstroidValueError(
                 message="Type error {error!r}", node=self, index=index, context=context
             ) from exc
 
-        raise AstroidTypeError(f"{self!r} (value={self.value})")
+        raise AstroidValueError(f"{self!r} (value={self.value})")
 
     def has_dynamic_getattr(self) -> bool:
         """Check if the node has a custom __getattr__ or __getattribute__.
