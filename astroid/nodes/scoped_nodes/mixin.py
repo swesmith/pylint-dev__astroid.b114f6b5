@@ -145,7 +145,7 @@ class LocalsDictNodeNG(_base_nodes.LookupMixIn):
 
         :raises KeyError: If the name is not defined.
         """
-        return self.locals[item][0]
+        return self.locals[item][-1]
 
     def __iter__(self):
         """Iterate over the names of locals defined in this scoped node.
