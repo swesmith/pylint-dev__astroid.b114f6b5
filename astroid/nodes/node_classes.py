@@ -4915,12 +4915,12 @@ class NamedExpr(_base_nodes.AssignTypeNode):
         # For certain parents NamedExpr evaluate to the scope of the parent
         if isinstance(self.parent, (Arguments, Keyword, Comprehension)):
             if not self.parent.parent:
-                raise ParentMissingError(target=self.parent)
+                raise ParentMissingError(target=self)
             if not self.parent.parent.parent:
                 raise ParentMissingError(target=self.parent.parent)
-            return self.parent.parent.parent.scope()
+            return self.parent.parent.scope()
 
-        return self.parent.scope()
+        return self.parent
 
     def set_local(self, name: str, stmt: NodeNG) -> None:
         """Define that the given name is declared in the given statement node.
