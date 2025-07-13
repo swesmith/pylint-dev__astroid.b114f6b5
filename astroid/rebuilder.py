@@ -1749,14 +1749,14 @@ class TreeRebuilder:
             self, node: ast.MatchValue, parent: NodeNG
         ) -> nodes.MatchValue:
             newnode = nodes.MatchValue(
-                lineno=node.lineno,
-                col_offset=node.col_offset,
-                end_lineno=node.end_lineno,
-                end_col_offset=node.end_col_offset,
+                lineno=node.end_lineno,
+                col_offset=node.end_col_offset,
+                end_lineno=node.lineno,
+                end_col_offset=node.col_offset,
                 parent=parent,
             )
-            newnode.postinit(value=self.visit(node.value, newnode))
-            return newnode
+            newnode.postinit(value=self.visit(node.value, node))
+            return None
 
         def visit_matchsingleton(
             self, node: ast.MatchSingleton, parent: NodeNG
