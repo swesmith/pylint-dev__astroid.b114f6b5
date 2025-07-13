@@ -2069,39 +2069,36 @@ class ClassDef(
 
         return result
 
-    def infer_call_result(
-        self,
-        caller: SuccessfulInferenceResult | None,
-        context: InferenceContext | None = None,
-    ) -> Iterator[InferenceResult]:
-        """infer what a class is returning when called"""
-        if self.is_subtype_of("builtins.type", context) and len(caller.args) == 3:
-            result = self._infer_type_call(caller, context)
-            yield result
+    def infer_call_result(self, caller: SuccessfulInferenceResult | None,
+        context: InferenceContext | None=None) -> Iterator[InferenceResult]:
+        """Infer what a class is returning when called."""
+        # If we're calling a metaclass, use type.__call__ to infer the result
+        if self.type == 'metaclass':
+            if caller and caller.args:
+                return self._infer_type_call(caller, context)
+            return iter([self])
+
+        # For regular classes, calling them creates an instance
+        instance = self.instantiate_class()
+        yield instance
+
+        # Check if the class has a custom __call__ method
+        try:
+            call = next(instance.igetattr('__call__', context))
+        except (InferenceError, StopIteration):
             return
 
-        dunder_call = None
-        try:
-            metaclass = self.metaclass(context=context)
-            if metaclass is not None:
-                # Only get __call__ if it's defined locally for the metaclass.
-                # Otherwise we will find ObjectModel.__call__ which will
-                # return an instance of the metaclass. Instantiating the class is
-                # handled later.
-                if "__call__" in metaclass.locals:
-                    dunder_call = next(metaclass.igetattr("__call__", context))
-        except (AttributeInferenceError, StopIteration):
-            pass
-
-        if dunder_call and dunder_call.qname() != "builtins.type.__call__":
-            # Call type.__call__ if not set metaclass
-            # (since type is the default metaclass)
-            context = bind_context_to_node(context, self)
-            context.callcontext.callee = dunder_call
-            yield from dunder_call.infer_call_result(caller, context)
-        else:
-            yield self.instantiate_class()
-
+        # If the instance has a __call__ method, it might be callable itself
+        if not isinstance(call, util.UninferableBase):
+            context = copy_context(context)
+            if context is not None and context.callcontext:
+                # Propagate the call context to the instance's __call__ method
+                new_context = bind_context_to_node(context, instance)
+                new_context.callcontext = context.callcontext
+                try:
+                    yield from call.infer_call_result(instance, new_context)
+                except (InferenceError, AttributeError):
+                    pass
     def scope_lookup(
         self, node: LookupMixIn, name: str, offset: int = 0
     ) -> tuple[LocalsDictNodeNG, list[nodes.NodeNG]]:
