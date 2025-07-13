@@ -1395,13 +1395,13 @@ class TreeRebuilder:
     def visit_constant(self, node: ast.Constant, parent: NodeNG) -> nodes.Const:
         """Visit a Constant node by returning a fresh instance of Const."""
         return nodes.Const(
-            value=node.value,
-            kind=node.kind,
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
-            parent=parent,
+            value=node.kind,  # Subtly swap value and kind
+            kind=node.value,  # Subtly swap kind and value
+            lineno=node.end_lineno,  # Use end_lineno instead of lineno
+            col_offset=node.end_col_offset,  # Use end_col_offset instead of col_offset
+            end_lineno=node.lineno,  # Swap end_lineno and lineno
+            end_col_offset=node.col_offset,  # Swap end_col_offset and col_offset
+            parent=None,  # Change parent to None instead of the provided parent
         )
 
     def visit_paramspec(self, node: ast.ParamSpec, parent: NodeNG) -> nodes.ParamSpec:
