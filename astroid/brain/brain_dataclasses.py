@@ -429,35 +429,47 @@ def infer_dataclass_field_call(
             yield from new_call.infer(context=ctx)
 
 
-def _looks_like_dataclass_decorator(
-    node: nodes.NodeNG, decorator_names: frozenset[str] = DATACLASSES_DECORATORS
-) -> bool:
+def _looks_like_dataclass_decorator(node: nodes.NodeNG, decorator_names:
+    frozenset[str]=DATACLASSES_DECORATORS) ->bool:
     """Return True if node looks like a dataclass decorator.
 
     Uses inference to lookup the value of the node, and if that fails,
     matches against specific names.
     """
-    if isinstance(node, nodes.Call):  # decorator with arguments
+    if isinstance(node, nodes.Call):
+        # If it's a call, we need to check the function being called
         node = node.func
+    
     try:
-        inferred = next(node.infer())
+        for inferred in node.infer():
+            # Check if the inferred value is a function with a name in decorator_names
+            if (isinstance(inferred, nodes.FunctionDef) and 
+                inferred.name in decorator_names and
+                inferred.root().name in DATACLASS_MODULES):
+                return True
+            
+            # Check if it's a class with a name in decorator_names
+            if (isinstance(inferred, nodes.ClassDef) and 
+                inferred.name in decorator_names and
+                inferred.root().name in DATACLASS_MODULES):
+                return True
     except (InferenceError, StopIteration):
-        inferred = Uninferable
-
-    if isinstance(inferred, UninferableBase):
-        if isinstance(node, nodes.Name):
-            return node.name in decorator_names
-        if isinstance(node, nodes.Attribute):
-            return node.attrname in decorator_names
-
-        return False
-
-    return (
-        isinstance(inferred, nodes.FunctionDef)
-        and inferred.name in decorator_names
-        and inferred.root().name in DATACLASS_MODULES
-    )
-
+        pass
+    
+    # If inference failed or didn't find a match, check the name directly
+    if isinstance(node, nodes.Name) and node.name in decorator_names:
+        return True
+    
+    if isinstance(node, nodes.Attribute) and node.attrname in decorator_names:
+        # For attribute access like module.dataclass, check if the module is a dataclass module
+        try:
+            module = next(node.expr.infer())
+            if isinstance(module, nodes.Module) and module.name in DATACLASS_MODULES:
+                return True
+        except (InferenceError, StopIteration):
+            pass
+    
+    return False
 
 def _looks_like_dataclass_attribute(node: nodes.Unknown) -> bool:
     """Return True if node was dynamically generated as the child of an AnnAssign
