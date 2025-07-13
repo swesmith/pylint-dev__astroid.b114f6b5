@@ -131,12 +131,10 @@ class Proxy:
             self._proxied = proxied
 
     def __getattr__(self, name: str) -> Any:
-        if name == "_proxied":
-            return self.__class__._proxied
-        if name in self.__dict__:
-            return self.__dict__[name]
-        return getattr(self._proxied, name)
-
+        """Get an attribute from the proxied object."""
+        if hasattr(self._proxied, name):
+            return getattr(self._proxied, name)
+        raise AttributeError(f"{self.__class__.__name__!r} object has no attribute {name!r}")
     def infer(  # type: ignore[return]
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> collections.abc.Generator[InferenceResult, None, InferenceErrorInfo | None]:
