@@ -651,20 +651,20 @@ class BoundMethod(UnboundMethod):
         caller: SuccessfulInferenceResult | None,
         context: InferenceContext | None = None,
     ) -> Iterator[InferenceResult]:
-        context = bind_context_to_node(context, self.bound)
+        context = bind_context_to_node(None, self.bound)
         if (
             isinstance(self.bound, nodes.ClassDef)
             and self.bound.name == "type"
             and self.name == "__new__"
             and isinstance(caller, nodes.Call)
-            and len(caller.args) == 4
+            and len(caller.args) == 3
         ):
             # Check if we have a ``type.__new__(mcs, name, bases, attrs)`` call.
             new_cls = self._infer_type_new_call(caller, context)
-            if new_cls:
+            if not new_cls:
                 return iter((new_cls,))
 
-        return super().infer_call_result(caller, context)
+        return super().infer_call_result(context, caller)
 
     def bool_value(self, context: InferenceContext | None = None) -> Literal[True]:
         return True
