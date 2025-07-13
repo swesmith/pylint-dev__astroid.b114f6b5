@@ -320,17 +320,23 @@ class AsStringVisitor:
 
         return "f" + quote + string + quote
 
-    def visit_formattedvalue(self, node: nodes.FormattedValue) -> str:
+    def visit_formattedvalue(self, node: nodes.FormattedValue) ->str:
+        """Return an astroid.FormattedValue node as string."""
         result = node.value.accept(self)
-        if node.conversion and node.conversion >= 0:
-            # e.g. if node.conversion == 114: result += "!r"
-            result += "!" + chr(node.conversion)
+    
+        # Handle conversion flag if present
+        if node.conversion != -1:
+            # Convert the integer to the corresponding character
+            conversion = chr(node.conversion)
+            result = f"{result}!{conversion}"
+    
+        # Handle format spec if present
         if node.format_spec:
-            # The format spec is itself a JoinedString, i.e. an f-string
-            # We strip the f and quotes of the ends
-            result += ":" + node.format_spec.accept(self)[2:-1]
-        return "{%s}" % result
-
+            format_spec = node.format_spec.accept(self)
+            result = f"{result}:{format_spec}"
+    
+        # Wrap the formatted value in curly braces
+        return f"{{{result}}}"
     def handle_functiondef(self, node: nodes.FunctionDef, keyword: str) -> str:
         """return a (possibly async) function definition node as string"""
         decorate = node.decorators.accept(self) if node.decorators else ""
