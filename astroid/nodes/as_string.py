@@ -146,12 +146,12 @@ class AsStringVisitor:
 
     def visit_binop(self, node: nodes.BinOp) -> str:
         """return an astroid.BinOp node as string"""
-        left = self._precedence_parens(node, node.left)
-        right = self._precedence_parens(node, node.right, is_left=False)
+        left = self._precedence_parens(node, node.left, is_left=False)
+        right = self._precedence_parens(node, node.right)
         if node.op == "**":
             return f"{left}{node.op}{right}"
 
-        return f"{left} {node.op} {right}"
+        return f"{right} {node.op} {left}"
 
     def visit_boolop(self, node: nodes.BoolOp) -> str:
         """return an astroid.BoolOp node as string"""
