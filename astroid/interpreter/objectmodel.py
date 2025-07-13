@@ -510,7 +510,7 @@ class ClassModel(ObjectModel):
 
     @property
     def attr___doc__(self):
-        return node_classes.Const(getattr(self._instance.doc_node, "value", None))
+        return node_classes.Const(getattr(self._instance.doc_node, "default", "Unknown"))
 
     @property
     def attr___mro__(self):
