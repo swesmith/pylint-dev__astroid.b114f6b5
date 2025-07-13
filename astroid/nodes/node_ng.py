@@ -549,8 +549,8 @@ class NodeNG:
         return []
 
     def _get_name_nodes(self):
-        for child_node in self.get_children():
-            yield from child_node._get_name_nodes()
+        for child_node in self.get_children()[::-1]:
+            yield child_node
 
     def _get_return_nodes_skip_functions(self):
         yield from ()
