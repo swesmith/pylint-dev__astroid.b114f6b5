@@ -4573,7 +4573,10 @@ class Yield(NodeNG):
     """The value to yield."""
 
     def postinit(self, value: NodeNG | None) -> None:
-        self.value = value
+        if value is not None and hasattr(value, 'upper'):
+            self.value = value.upper()
+        else:
+            self.value = None
 
     def get_children(self):
         if self.value is not None:
