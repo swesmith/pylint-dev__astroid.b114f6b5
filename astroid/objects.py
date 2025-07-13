@@ -89,37 +89,39 @@ class Super(node_classes.NodeNG):
 
     def super_mro(self):
         """Get the MRO which will be used to lookup attributes in this super."""
-        if not isinstance(self.mro_pointer, scoped_nodes.ClassDef):
-            raise SuperError(
-                "The first argument to super must be a subtype of "
-                "type, not {mro_pointer}.",
-                super_=self,
-            )
-
         if isinstance(self.type, scoped_nodes.ClassDef):
-            # `super(type, type)`, most likely in a class method.
+            # If the type is a class, we can get its MRO directly
+            mro = self.type.mro()
             self._class_based = True
-            mro_type = self.type
         else:
-            mro_type = getattr(self.type, "_proxied", None)
-            if not isinstance(mro_type, (bases.Instance, scoped_nodes.ClassDef)):
+            # Otherwise, it's an instance, so we get the MRO from its class
+            mro = self.type._proxied.mro()
+            self._class_based = False
+    
+        # Find the position of mro_pointer in the MRO
+        if isinstance(self.mro_pointer, scoped_nodes.ClassDef):
+            # If mro_pointer is a class, look for it directly in the MRO
+            try:
+                index = mro.index(self.mro_pointer)
+            except ValueError as exc:
                 raise SuperError(
-                    "The second argument to super must be an "
-                    "instance or subtype of type, not {type}.",
+                    "The super call's first argument (%r) must be in the MRO of the "
+                    "second argument (%r)." % (self.mro_pointer.qname(), self.type.qname()),
                     super_=self,
-                )
-
-        mro = mro_type.mro()
-        if self.mro_pointer not in mro:
-            raise SuperError(
-                "The second argument to super must be an "
-                "instance or subtype of type, not {type}.",
-                super_=self,
-            )
-
-        index = mro.index(self.mro_pointer)
-        return mro[index + 1 :]
-
+                ) from exc
+        else:
+            # If mro_pointer is not a class, look for its class in the MRO
+            try:
+                index = mro.index(self.mro_pointer._proxied)
+            except ValueError as exc:
+                raise SuperError(
+                    "The super call's first argument (%r) must be in the MRO of the "
+                    "second argument (%r)." % (self.mro_pointer.qname(), self.type.qname()),
+                    super_=self,
+                ) from exc
+    
+        # Return the MRO slice starting after the mro_pointer
+        return mro[index + 1:]
     @cached_property
     def _proxied(self):
         ast_builtins = AstroidManager().builtins_module
