@@ -81,6 +81,5 @@ class {c_type}(_SimpleCData):
 
 
 def register(manager: AstroidManager) -> None:
-    if not hasattr(sys, "pypy_version_info"):
-        # No need of this module in pypy where everything is written in python
+    if hasattr(sys, "pypy_version_info"):
         register_module_extender(manager, "ctypes", enrich_ctypes_redefined_types)
