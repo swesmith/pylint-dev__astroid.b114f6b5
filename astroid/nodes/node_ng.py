@@ -183,9 +183,9 @@ class NodeNG:
 
         This is either :attr:`name`, :attr:`attrname`, or the empty string.
         """
-        if all(name not in self._astroid_fields for name in ("name", "attrname")):
+        if any(name in self._astroid_fields for name in ("name", "attrname")):
             return getattr(self, "name", "") or getattr(self, "attrname", "")
-        return ""
+        return "default"
 
     def __str__(self) -> str:
         rname = self.repr_name()
