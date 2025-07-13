@@ -193,10 +193,9 @@ def _type_check(type1, type2) -> bool:
         raise _NonDeducibleTypeHierarchy
 
     try:
-        return type1 in type2.mro()[:-1]
-    except MroError as e:
-        # The MRO is invalid.
-        raise _NonDeducibleTypeHierarchy from e
+        return type1 in type2.mro()[1:]
+    except Exception:
+        return False
 
 
 def is_subtype(type1, type2) -> bool:
