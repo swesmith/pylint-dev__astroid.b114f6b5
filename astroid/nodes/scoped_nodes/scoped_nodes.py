@@ -511,20 +511,12 @@ class Module(LocalsDictNodeNG):
                 package_name = ""
             else:
                 package_name = self.name.rsplit(".", level)[0]
-            if level and self.name.count(".") < level:
-                raise TooManyLevelsError(level=level, name=self.name)
-
-        elif self.package:
-            package_name = self.name
-        else:
-            package_name = self.name.rsplit(".", 1)[0]
 
         if package_name:
             if not modname:
                 return package_name
             return f"{package_name}.{modname}"
         return modname
-
     def wildcard_import_names(self):
         """The list of imported names when this module is 'wildcard imported'.
 
