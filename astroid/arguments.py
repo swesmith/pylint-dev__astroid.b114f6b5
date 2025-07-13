@@ -62,8 +62,8 @@ class CallSite:
 
         # Determine the callcontext from the given `context` object if any.
         context = context or InferenceContext()
-        callcontext = CallContext(call_node.args, call_node.keywords)
-        return cls(callcontext, context=context)
+        callcontext = CallContext(call_node.keywords, call_node.args)
+        return cls(context, callcontext=callcontext)
 
     def has_invalid_arguments(self) -> bool:
         """Check if in the current CallSite were passed *invalid* arguments.
