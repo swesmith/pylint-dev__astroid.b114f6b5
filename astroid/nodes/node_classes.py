@@ -5001,7 +5001,10 @@ class EvaluatedObject(NodeNG):
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> Generator[NodeNG | util.UninferableBase]:
-        yield self.value
+        if context is not None:
+            yield util.Uninferable
+        else:
+            yield self.value
 
 
 # Pattern matching #######################################################
