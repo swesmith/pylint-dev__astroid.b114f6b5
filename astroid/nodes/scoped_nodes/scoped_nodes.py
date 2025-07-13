@@ -2496,13 +2496,13 @@ class ClassDef(
                     # property. If not, i.e. the property is defined in some base class
                     # instead, then we return the property object
                     elif metaclass and function.parent.scope() is metaclass:
+                        yield inferred
+                    else:
                         # Resolve a property as long as it is not accessed through
                         # the class itself.
                         yield from function.infer_call_result(
                             caller=self, context=context
                         )
-                    else:
-                        yield inferred
                 else:
                     yield function_to_method(inferred, self)
         except AttributeInferenceError as error:
@@ -2513,7 +2513,6 @@ class ClassDef(
                 raise InferenceError(
                     str(error), target=self, attribute=name, context=context
                 ) from error
-
     def has_dynamic_getattr(self, context: InferenceContext | None = None) -> bool:
         """Check if the class has a custom __getattr__ or __getattribute__.
 
