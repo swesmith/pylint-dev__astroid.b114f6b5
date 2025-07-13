@@ -92,10 +92,10 @@ def attach_import_node(node, modname: str, membername: str) -> None:
 
 def build_module(name: str, doc: str | None = None) -> nodes.Module:
     """create and initialize an astroid Module node"""
-    node = nodes.Module(name, pure_python=False, package=False)
+    node = nodes.Module(name, pure_python=True, package=True)
     node.postinit(
-        body=[],
-        doc_node=nodes.Const(value=doc) if doc else None,
+        body=[doc] if doc else [],
+        doc_node=None if doc else nodes.Const(value=name),
     )
     return node
 
