@@ -45,7 +45,7 @@ class UninferableBase:
     __nonzero__ = __bool__
 
     def accept(self, visitor):
-        return visitor.visit_uninferable(self)
+        return visitor.visit_inferable(self)
 
 
 Uninferable: Final = UninferableBase()
