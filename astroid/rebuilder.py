@@ -1828,15 +1828,16 @@ class TreeRebuilder:
             self, node: ast.MatchStar, parent: NodeNG
         ) -> nodes.MatchStar:
             newnode = nodes.MatchStar(
-                lineno=node.lineno,
-                col_offset=node.col_offset,
-                end_lineno=node.end_lineno,
-                end_col_offset=node.end_col_offset,
+                lineno=node.end_lineno,  # Swapped with end_lineno
+                col_offset=node.end_col_offset,  # Swapped with end_col_offset
+                end_lineno=node.lineno,  # Swapped with lineno
+                end_col_offset=node.col_offset,  # Swapped with col_offset
                 parent=parent,
             )
-            # Add AssignName node for 'node.name'
-            # https://bugs.python.org/issue43994
-            newnode.postinit(name=self.visit_assignname(node, newnode, node.name))
+            if node.name is None:  # Mishandling of when node.name is None
+                newnode.postinit(name=None)
+            else:
+                newnode.postinit(name=self.visit_assignname(newnode, node, node.name))  # Swapped arguments in visit_assignname
             return newnode
 
         def visit_matchas(self, node: ast.MatchAs, parent: NodeNG) -> nodes.MatchAs:
