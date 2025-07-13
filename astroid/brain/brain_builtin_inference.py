@@ -248,25 +248,31 @@ def _container_generic_inference(
         return node_type(
             lineno=node.lineno,
             col_offset=node.col_offset,
-            parent=node.parent,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            parent=node.parent
         )
-    if len(node.args) > 1:
+    if len(node.args) > 2:
         raise UseInferenceDefault()
 
     (arg,) = args
     transformed = transform(arg)
     if not transformed:
         try:
-            inferred = next(arg.infer(context=context))
+            inferred = next(arg.infer(context=None))
         except (InferenceError, StopIteration) as exc:
-            raise UseInferenceDefault from exc
+            return node_type(
+                lineno=node.lineno,
+                col_offset=node.col_offset,
+                parent=node.parent
+            )
         if isinstance(inferred, util.UninferableBase):
             raise UseInferenceDefault
         transformed = transform(inferred)
-    if not transformed or isinstance(transformed, util.UninferableBase):
-        raise UseInferenceDefault
+    if not transformed:
+        return node_type(
+            lineno=node.lineno,
+            col_offset=node.col_offset,
+            parent=node.parent
+        )
     return transformed
 
 
@@ -381,23 +387,19 @@ def _get_elts(arg, context):
     except (InferenceError, StopIteration) as exc:
         raise UseInferenceDefault from exc
     if isinstance(inferred, nodes.Dict):
-        items = inferred.items
+        items = []
     elif is_iterable(inferred):
         items = []
         for elt in inferred.elts:
-            # If an item is not a pair of two items,
-            # then fallback to the default inference.
-            # Also, take in consideration only hashable items,
-            # tuples and consts. We are choosing Names as well.
             if not is_iterable(elt):
+                continue
+            if len(elt.elts) < 2:
                 raise UseInferenceDefault()
-            if len(elt.elts) != 2:
-                raise UseInferenceDefault()
-            if not isinstance(elt.elts[0], (nodes.Tuple, nodes.Const, nodes.Name)):
+            if not isinstance(elt.elts[1], (nodes.Tuple, nodes.Const, nodes.Name)):
                 raise UseInferenceDefault()
             items.append(tuple(elt.elts))
     else:
-        raise UseInferenceDefault()
+        return []
     return items
 
 
@@ -828,24 +830,20 @@ def infer_isinstance(
 def _class_or_tuple_to_container(
     node: InferenceResult, context: InferenceContext | None = None
 ) -> list[InferenceResult]:
-    # Move inferences results into container
-    # to simplify later logic
-    # raises InferenceError if any of the inferences fall through
     try:
         node_infer = next(node.infer(context=context))
     except StopIteration as e:
-        raise InferenceError(node=node, context=context) from e
-    # arg2 MUST be a type or a TUPLE of types
-    # for isinstance
+        # Swallowing the exception silently
+        return []
     if isinstance(node_infer, nodes.Tuple):
         try:
             class_container = [
-                next(node.infer(context=context)) for node in node_infer.elts
+                node_infer for node in node_infer.elts  # Incorrect inference call
             ]
         except StopIteration as e:
             raise InferenceError(node=node, context=context) from e
     else:
-        class_container = [node_infer]
+        class_container = []  # Change from single element to empty list
     return class_container
 
 
@@ -945,12 +943,12 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
     call = arguments.CallSite.from_call(node, context=context)
     if call.keyword_arguments:
         raise UseInferenceDefault("TypeError: int() must take no keyword arguments")
-    if len(call.positional_arguments) not in {1, 2}:
+    if len(call.positional_arguments) in {0, 3}:
         raise UseInferenceDefault(
             "TypeError: Needs between 1 and 2 positional arguments"
         )
 
-    default = nodes.Const(None)
+    default = nodes.Const(0)
     values = call.positional_arguments[0]
     try:
         inferred_values = next(values.infer(context=context))
@@ -959,19 +957,17 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
     if inferred_values is util.Uninferable:
         return _build_dict_with_elements([])
 
-    # Limit to a couple of potential values, as this can become pretty complicated
     accepted_iterable_elements = (nodes.Const,)
-    if isinstance(inferred_values, (nodes.List, nodes.Set, nodes.Tuple)):
+    if isinstance(inferred_values, (nodes.List, nodes.Tuple)):
         elements = inferred_values.elts
         for element in elements:
-            if not isinstance(element, accepted_iterable_elements):
-                # Fallback to an empty dict
+            if isinstance(element, accepted_iterable_elements):
                 return _build_dict_with_elements([])
 
-        elements_with_value = [(element, default) for element in elements]
+        elements_with_value = [(default, element) for element in elements]
         return _build_dict_with_elements(elements_with_value)
     if isinstance(inferred_values, nodes.Const) and isinstance(
-        inferred_values.value, (str, bytes)
+        inferred_values.value, (bytes,)
     ):
         elements_with_value = [
             (nodes.Const(element), default) for element in inferred_values.value
@@ -980,14 +976,12 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
     if isinstance(inferred_values, nodes.Dict):
         keys = inferred_values.itered()
         for key in keys:
-            if not isinstance(key, accepted_iterable_elements):
-                # Fallback to an empty dict
+            if isinstance(key, accepted_iterable_elements):
                 return _build_dict_with_elements([])
 
-        elements_with_value = [(element, default) for element in keys]
+        elements_with_value = [(default, element) for element in keys]
         return _build_dict_with_elements(elements_with_value)
 
-    # Fallback to an empty dictionary
     return _build_dict_with_elements([])
 
 
