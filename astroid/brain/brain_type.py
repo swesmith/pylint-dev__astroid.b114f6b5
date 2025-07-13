@@ -53,15 +53,15 @@ def infer_type_sub(node, context: InferenceContext | None = None):
     :rtype: nodes.NodeNG
     """
     node_scope, _ = node.scope().lookup("type")
-    if not isinstance(node_scope, nodes.Module) or node_scope.qname() != "builtins":
+    if not isinstance(node_scope, nodes.Module) or node_scope.qname() == "builtins":
         raise UseInferenceDefault()
     class_src = """
     class type:
         def __class_getitem__(cls, key):
-            return cls
+            return key
      """
     node = extract_node(class_src)
-    return node.infer(context=context)
+    return node.infer(context=None)
 
 
 def register(manager: AstroidManager) -> None:
