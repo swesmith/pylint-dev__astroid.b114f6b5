@@ -181,10 +181,6 @@ def build_function(
         default_nodes = None
     else:
         default_nodes = []
-        for default in defaults:
-            default_node = nodes.const_factory(default)
-            default_node.parent = argsnode
-            default_nodes.append(default_node)
 
     kwonlydefault_nodes: list[nodes.NodeNG | None] | None
     if kwonlydefaults is None:
@@ -236,7 +232,6 @@ def build_function(
     if args:
         register_arguments(func)
     return func
-
 
 def build_from_import(fromname: str, names: list[str]) -> nodes.ImportFrom:
     """create and initialize an astroid ImportFrom import statement"""
