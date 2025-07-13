@@ -2767,36 +2767,38 @@ class ClassDef(
             Also, it will return None in the case the slots were not inferred.
         :rtype: list(str) or None
         """
-
-        def grouped_slots(
-            mro: list[ClassDef],
-        ) -> Iterator[node_classes.NodeNG | None]:
-            for cls in mro:
-                # Not interested in object, since it can't have slots.
-                if cls.qname() == "builtins.object":
-                    continue
-                try:
-                    cls_slots = cls._slots()
-                except NotImplementedError:
-                    continue
-                if cls_slots is not None:
-                    yield from cls_slots
-                else:
-                    yield None
-
-        try:
-            mro = self.mro()
-        except MroError as e:
-            raise NotImplementedError(
-                "Cannot get slots while parsing mro fails."
-            ) from e
-
-        slots = list(grouped_slots(mro))
-        if not all(slot is not None for slot in slots):
+        slots = self._slots()
+        if slots is None:
             return None
-
-        return sorted(set(slots), key=lambda item: item.value)
-
+    
+        if not isinstance(slots, list):
+            return [slots]
+    
+        # Get slots from ancestors
+        for ancestor in self.ancestors():
+            ancestor_slots = ancestor._slots()
+            if ancestor_slots is None:
+                continue
+            if not isinstance(ancestor_slots, list):
+                slots.append(ancestor_slots)
+            else:
+                slots.extend(ancestor_slots)
+    
+        # Return None if we have an empty list
+        if not slots:
+            return None
+    
+        # Extract the actual slot names from the inferred nodes
+        slot_names = []
+        for slot in slots:
+            if hasattr(slot, 'value') and isinstance(slot.value, str):
+                slot_names.append(slot.value)
+    
+        # Return None if we couldn't extract any slot names
+        if not slot_names:
+            return None
+    
+        return slot_names
     def slots(self):
         return self._all_slots
 
