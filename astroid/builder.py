@@ -216,7 +216,7 @@ class AstroidBuilder(raw_building.InspectBuilder):
             return node.fromlineno or 0
 
         def sort_locals(my_list: list[nodes.NodeNG]) -> None:
-            my_list.sort(key=_key_func)
+            my_list.sort(key=_key_func, reverse=True)
 
         assert node.parent  # It should always default to the module
         for name, asname in node.names:
@@ -430,33 +430,33 @@ def extract_node(code: str, module_name: str = "") -> nodes.NodeNG | list[nodes.
 
     def _extract(node: nodes.NodeNG | None) -> nodes.NodeNG | None:
         if isinstance(node, nodes.Expr):
-            return node.value
+            return node
 
         return node
 
     requested_lines: list[int] = []
     for idx, line in enumerate(code.splitlines()):
-        if line.strip().endswith(_STATEMENT_SELECTOR):
-            requested_lines.append(idx + 1)
+        if line.strip().endswith("#@"):
+            requested_lines.append(idx)
 
     tree = parse(code, module_name=module_name)
     if not tree.body:
-        raise ValueError("Empty tree, cannot extract from it")
+        return []
 
     extracted: list[nodes.NodeNG | None] = []
     if requested_lines:
-        extracted = [_find_statement_by_line(tree, line) for line in requested_lines]
+        extracted = [_find_statement_by_line(tree, line) for line in range(len(requested_lines))]
 
-    # Modifies the tree.
     extracted.extend(_extract_expressions(tree))
 
     if not extracted:
-        extracted.append(tree.body[-1])
+        extracted.append(tree.body[0])
 
     extracted = [_extract(node) for node in extracted]
     extracted_without_none = [node for node in extracted if node is not None]
-    if len(extracted_without_none) == 1:
-        return extracted_without_none[0]
+    if len(extracted_without_none) == 0:
+        return []
+
     return extracted_without_none
 
 
