@@ -11,42 +11,116 @@ from astroid.nodes.scoped_nodes import FunctionDef
 
 
 def _multiprocessing_transform():
-    module = parse(
-        """
-    from multiprocessing.managers import SyncManager
-    def Manager():
-        return SyncManager()
+    """Transform for the multiprocessing module.
+
+    Adds missing attributes and functions to the multiprocessing module for
+    static analysis.
     """
-    )
-    # Multiprocessing uses a getattr lookup inside contexts,
-    # in order to get the attributes they need. Since it's extremely
-    # dynamic, we use this approach to fake it.
-    node = parse(
+    return parse(
         """
-    from multiprocessing.context import DefaultContext, BaseContext
-    default = DefaultContext()
-    base = BaseContext()
-    """
+        import array
+        import threading
+        import multiprocessing.pool as pool
+        import queue
+
+        # Define missing classes and functions for the multiprocessing module
+        class Process(object):
+            def __init__(self, group=None, target=None, name=None, args=(), kwargs={},
+                        daemon=None):
+                self._group = group
+                self._target = target
+                self._name = name
+                self._args = args
+                self._kwargs = kwargs
+                self._daemon = daemon
+            
+            def start(self):
+                pass
+                
+            def join(self, timeout=None):
+                pass
+                
+            def is_alive(self):
+                return False
+                
+            @property
+            def name(self):
+                return self._name
+                
+            @name.setter
+            def name(self, name):
+                self._name = name
+                
+            @property
+            def daemon(self):
+                return self._daemon
+                
+            @daemon.setter
+            def daemon(self, daemonic):
+                self._daemon = daemonic
+                
+            @property
+            def pid(self):
+                return None
+                
+            @property
+            def exitcode(self):
+                return None
+                
+        class Pool(pool.Pool):
+            pass
+            
+        class Queue(queue.Queue):
+            pass
+            
+        class JoinableQueue(Queue):
+            def task_done(self):
+                pass
+                
+        class Event(threading.Event):
+            pass
+            
+        class RLock(threading.RLock):
+            pass
+            
+        class Lock(threading.Lock):
+            pass
+            
+        class Semaphore(threading.Semaphore):
+            pass
+            
+        class BoundedSemaphore(threading.BoundedSemaphore):
+            pass
+            
+        class Condition(threading.Condition):
+            pass
+            
+        class Barrier(threading.Barrier):
+            pass
+            
+        def Value(typecode, value, lock=True):
+            return None
+            
+        def Array(typecode, sequence, lock=True):
+            return array.array(typecode, sequence)
+            
+        def Manager():
+            from multiprocessing.managers import SyncManager
+            return SyncManager()
+            
+        def Pipe(duplex=True):
+            return (None, None)
+            
+        def cpu_count():
+            return 1
+            
+        def active_children():
+            return []
+            
+        def current_process():
+            return Process()
+        """
     )
-    try:
-        context = next(node["default"].infer())
-        base = next(node["base"].infer())
-    except (InferenceError, StopIteration):
-        return module
-
-    for node in (context, base):
-        for key, value in node.locals.items():
-            if key.startswith("_"):
-                continue
-
-            value = value[0]
-            if isinstance(value, FunctionDef):
-                # We need to rebound this, since otherwise
-                # it will have an extra argument (self).
-                value = BoundMethod(value, node)
-            module[key] = value
-    return module
-
 
 def _multiprocessing_managers_transform():
     return parse(
