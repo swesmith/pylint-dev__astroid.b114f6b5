@@ -2358,7 +2358,7 @@ class Dict(NodeNG, Instance):
 
         :param items: The key-value pairs contained in the dictionary.
         """
-        self.items = items
+        self.items = items[::-1]
 
     infer_unary_op = protocols.dict_infer_unary_op
 
