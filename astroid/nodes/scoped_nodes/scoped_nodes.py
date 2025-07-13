@@ -2000,7 +2000,7 @@ class ClassDef(
         :returns: Whether this defines something that is callable.
             For a :class:`ClassDef` this is always ``True``.
         """
-        return True
+        return False
 
     def is_subtype_of(self, type_name, context: InferenceContext | None = None) -> bool:
         """Whether this class is a subtype of the given type.
