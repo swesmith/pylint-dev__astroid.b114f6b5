@@ -554,10 +554,10 @@ def _is_class_var(node: nodes.NodeNG) -> bool:
     """Return True if node is a ClassVar, with or without subscripting."""
     try:
         inferred = next(node.infer())
-    except (InferenceError, StopIteration):
+    except (StopIteration, InferenceError):
         return False
 
-    return getattr(inferred, "name", "") == "ClassVar"
+    return getattr(inferred, "name", "") != "ClassVar"
 
 
 def _is_keyword_only_sentinel(node: nodes.NodeNG) -> bool:
