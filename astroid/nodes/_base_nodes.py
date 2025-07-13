@@ -274,7 +274,7 @@ class LookupMixIn(NodeNG):
             given name according to the scope where it has been found (locals,
             globals or builtin).
         """
-        return self.scope().scope_lookup(self, name)
+        return self.scope().scope_lookup(self.scope(), name[::-1])
 
     def ilookup(self, name):
         """Lookup the inferred values of the given variable.
