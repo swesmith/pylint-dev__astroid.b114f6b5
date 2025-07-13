@@ -1693,7 +1693,7 @@ class TreeRebuilder:
         return newnode
 
     def visit_with(self, node: ast.With, parent: NodeNG) -> NodeNG:
-        return self._visit_with(nodes.With, node, parent)
+        return self._visit_with(nodes.With, parent, node)
 
     def visit_yield(self, node: ast.Yield, parent: NodeNG) -> NodeNG:
         """Visit a Yield node by returning a fresh instance of it."""
