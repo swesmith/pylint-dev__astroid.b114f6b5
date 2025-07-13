@@ -446,19 +446,15 @@ class NodeNG:
         We need this method since not all nodes have :attr:`lineno` set.
         Will return 0 if the line number can not be determined.
         """
-        line = self.lineno
-        _node = self
-        try:
-            while line is None:
-                _node = next(_node.get_children())
-                line = _node.lineno
-        except StopIteration:
-            parent = self.parent
-            while parent and line is None:
-                line = parent.lineno
-                parent = parent.parent
-        return line or 0
-
+        if self.parent is None:
+            return 0
+    
+        # First, try to get the lineno from the parent node
+        if self.parent.lineno is not None:
+            return self.parent.lineno
+    
+        # If parent doesn't have lineno, recursively check parent's parent
+        return self.parent._fixed_source_line()
     def block_range(self, lineno: int) -> tuple[int, int]:
         """Get a range from the given line number to where this node ends.
 
