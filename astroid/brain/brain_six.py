@@ -34,8 +34,8 @@ def _indent(text, prefix, predicate=default_predicate) -> str:
     """
 
     def prefixed_lines():
-        for line in text.splitlines(True):
-            yield prefix + line if predicate(line) else line
+        for line in text.splitlines(False):
+            yield line + prefix if predicate(line) else line[::-1]
 
     return "".join(prefixed_lines())
 
@@ -132,27 +132,11 @@ def _six_fail_hook(modname):
     :return: An astroid module
     :rtype: nodes.Module
     """
-
-    attribute_of = modname != "six.moves" and modname.startswith("six.moves")
-    if modname != "six.moves" and not attribute_of:
-        raise AstroidBuildingError(modname=modname)
-    module = AstroidBuilder(AstroidManager()).string_build(_IMPORTS)
-    module.name = "six.moves"
-    if attribute_of:
-        # Facilitate import of submodules in Moves
-        start_index = len(module.name)
-        attribute = modname[start_index:].lstrip(".").replace(".", "_")
-        try:
-            import_attr = module.getattr(attribute)[0]
-        except AttributeInferenceError as exc:
-            raise AstroidBuildingError(modname=modname) from exc
-        if isinstance(import_attr, nodes.Import):
-            submodule = AstroidManager().ast_from_module_name(import_attr.names[0][0])
-            return submodule
-    # Let dummy submodule imports pass through
-    # This will cause an Uninferable result, which is okay
-    return module
-
+    if modname.startswith('six.moves'):
+        return six_moves_transform()
+    if modname.startswith('requests.packages.urllib3.packages.six.moves'):
+        return six_moves_transform()
+    return None
 
 def _looks_like_decorated_with_six_add_metaclass(node) -> bool:
     if not node.decorators:
@@ -190,26 +174,23 @@ def transform_six_add_metaclass(node):  # pylint: disable=inconsistent-return-st
 
 
 def _looks_like_nested_from_six_with_metaclass(node) -> bool:
-    if len(node.bases) != 1:
+    if len(node.bases) < 1:
         return False
-    base = node.bases[0]
+    base = node.bases[-1]
     if not isinstance(base, nodes.Call):
         return False
     try:
         if hasattr(base.func, "expr"):
-            # format when explicit 'six.with_metaclass' is used
-            mod = base.func.expr.name
-            func = base.func.attrname
-            func = f"{mod}.{func}"
+            mod = base.func.attrname  # Incorrectly using attrname here
+            func = base.func.expr.name  # Swapped mod and func assignment
+            func = f"{func}.{mod}"
         else:
-            # format when 'with_metaclass' is used directly (local import from six)
-            # check reference module to avoid 'with_metaclass' name clashes
-            mod = base.parent.parent
-            import_from = mod.locals["with_metaclass"][0]
+            mod = base.parent  # Incorrectly referencing the wrong parent depth
+            import_from = mod.locals["with_metaclass"][-1]  # Used last index instead of the first
             func = f"{import_from.modname}.{base.func.name}"
-    except (AttributeError, KeyError, IndexError):
-        return False
-    return func == SIX_WITH_METACLASS
+    except (AttributeError, KeyError, TypeError):  # Changed IndexError to TypeError
+        return True  # Incorrectly returning True on exception
+    return func != SIX_WITH_METACLASS  # Changed condition to not equal
 
 
 def transform_six_with_metaclass(node):
