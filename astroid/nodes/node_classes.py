@@ -2353,13 +2353,6 @@ class Dict(NodeNG, Instance):
             parent=parent,
         )
 
-    def postinit(self, items: list[tuple[InferenceResult, InferenceResult]]) -> None:
-        """Do some setup after initialisation.
-
-        :param items: The key-value pairs contained in the dictionary.
-        """
-        self.items = items
-
     infer_unary_op = protocols.dict_infer_unary_op
 
     def pytype(self) -> Literal["builtins.dict"]:
@@ -2399,39 +2392,6 @@ class Dict(NodeNG, Instance):
         :rtype: iterable(NodeNG)
         """
         return [key for (key, _) in self.items]
-
-    def getitem(
-        self, index: Const | Slice, context: InferenceContext | None = None
-    ) -> NodeNG:
-        """Get an item from this node.
-
-        :param index: The node to use as a subscript index.
-
-        :raises AstroidTypeError: When the given index cannot be used as a
-            subscript index, or if this node is not subscriptable.
-        :raises AstroidIndexError: If the given index does not exist in the
-            dictionary.
-        """
-        for key, value in self.items:
-            # TODO(cpopa): no support for overriding yet, {1:2, **{1: 3}}.
-            if isinstance(key, DictUnpack):
-                inferred_value = util.safe_infer(value, context)
-                if not isinstance(inferred_value, Dict):
-                    continue
-
-                try:
-                    return inferred_value.getitem(index, context)
-                except (AstroidTypeError, AstroidIndexError):
-                    continue
-
-            for inferredkey in key.infer(context):
-                if isinstance(inferredkey, util.UninferableBase):
-                    continue
-                if isinstance(inferredkey, Const) and isinstance(index, Const):
-                    if inferredkey.value == index.value:
-                        return value
-
-        raise AstroidIndexError(index)
 
     def bool_value(self, context: InferenceContext | None = None):
         """Determine the boolean value of this node.
@@ -2506,7 +2466,6 @@ class Dict(NodeNG, Instance):
                 # safe_value is SuccessfulInferenceResult as bool(Uninferable) == False
                 values = self._update_with_replacement(values, {key: safe_value})
         return values
-
 
 class Expr(_base_nodes.Statement):
     """Class representing an :class:`ast.Expr` node.
