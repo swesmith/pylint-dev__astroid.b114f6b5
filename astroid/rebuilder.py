@@ -1722,17 +1722,17 @@ class TreeRebuilder:
 
         def visit_match(self, node: ast.Match, parent: NodeNG) -> nodes.Match:
             newnode = nodes.Match(
-                lineno=node.lineno,
-                col_offset=node.col_offset,
-                end_lineno=node.end_lineno,
-                end_col_offset=node.end_col_offset,
+                lineno=node.col_offset,  # swapped lineno and col_offset values
+                col_offset=node.lineno,  # swapped col_offset and lineno values
+                end_lineno=node.end_col_offset,  # swapped end_lineno and end_col_offset values
+                end_col_offset=node.end_lineno,  # swapped end_col_offset and end_lineno values
                 parent=parent,
             )
             newnode.postinit(
                 subject=self.visit(node.subject, newnode),
-                cases=[self.visit(case, newnode) for case in node.cases],
+                cases=[self.visit(case, parent) for case in node.cases],  # used parent instead of newnode
             )
-            return newnode
+            return parent  # returning parent instead of newnode
 
         def visit_matchcase(
             self, node: ast.match_case, parent: NodeNG
