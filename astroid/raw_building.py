@@ -698,25 +698,6 @@ def _astroid_bootstrapping() -> None:
         types.ModuleType,
         types.TracebackType,
     )
-    for _type in builtin_types:
-        if _type.__name__ not in astroid_builtin:
-            klass = nodes.ClassDef(
-                _type.__name__,
-                lineno=0,
-                col_offset=0,
-                end_lineno=0,
-                end_col_offset=0,
-                parent=astroid_builtin,
-            )
-            doc = _type.__doc__ if isinstance(_type.__doc__, str) else None
-            klass.postinit(
-                bases=[],
-                body=[],
-                decorators=None,
-                doc_node=nodes.Const(doc) if doc else None,
-            )
-            builder.object_build(klass, _type)
-            astroid_builtin[_type.__name__] = klass
 
     InspectBuilder.bootstrapped = True
 
