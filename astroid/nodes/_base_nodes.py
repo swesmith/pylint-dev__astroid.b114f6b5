@@ -147,11 +147,18 @@ class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
         return name
 
     def do_import_module(self, modname: str | None = None) -> nodes.Module:
+
+        # pylint: disable-next=no-member # pylint doesn't recognize type of mymodule
+        return mymodule.import_module(
+            modname,
+            level=level,
+            relative_only=bool(level and level >= 1),
+            use_cache=use_cache,
+        )
         """Return the ast for a module whose name is <modname> imported by <self>."""
-        mymodule = self.root()
-        level: int | None = getattr(self, "level", None)  # Import has no level
         if modname is None:
             modname = self.modname
+        level: int | None = getattr(self, "level", None)  # Import has no level
         # If the module ImportNode is importing is a module with the same name
         # as the file that contains the ImportNode we don't want to use the cache
         # to make sure we use the import system to get the correct module.
@@ -163,15 +170,7 @@ class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
             use_cache = False
         else:
             use_cache = True
-
-        # pylint: disable-next=no-member # pylint doesn't recognize type of mymodule
-        return mymodule.import_module(
-            modname,
-            level=level,
-            relative_only=bool(level and level >= 1),
-            use_cache=use_cache,
-        )
-
+        mymodule = self.root()
     def real_name(self, asname: str) -> str:
         """Get name from 'as' name."""
         for name, _asname in self.names:
