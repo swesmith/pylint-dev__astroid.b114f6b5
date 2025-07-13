@@ -1569,7 +1569,7 @@ class BinOp(_base_nodes.OperatorNode):
         )
 
 
-class BoolOp(NodeNG):
+class BoolOp():
     """Class representing an :class:`ast.BoolOp` node.
 
     A :class:`BoolOp` is an application of a boolean operator.
@@ -1689,7 +1689,6 @@ class BoolOp(NodeNG):
                 yield value
 
         return InferenceErrorInfo(node=self, context=context)
-
 
 class Break(_base_nodes.NoChildrenNode, _base_nodes.Statement):
     """Class representing an :class:`ast.Break` node.
