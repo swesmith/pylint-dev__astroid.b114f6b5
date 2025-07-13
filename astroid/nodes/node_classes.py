@@ -910,16 +910,8 @@ class Arguments(
                     default = positional_or_keyword_defaults[default_index].as_string()
             pos_only[arg.name] = (annotation, default)
 
-        if self.vararg:
-            annotation = self.varargannotation
-            if annotation is not None:
-                annotation = annotation.as_string()
-            pos_only[self.vararg] = (annotation, None)
-
         for index, kwarg in enumerate(self.kwonlyargs):
             annotation = self.kwonlyargs_annotations[index]
-            if annotation is not None:
-                annotation = annotation.as_string()
             default = self.kw_defaults[index]
             if default is not None:
                 default = default.as_string()
@@ -932,7 +924,6 @@ class Arguments(
             kw_only[self.kwarg] = (annotation, None)
 
         return pos_only, kw_only
-
     def default_value(self, argname):
         """Get the default value for an argument.
 
