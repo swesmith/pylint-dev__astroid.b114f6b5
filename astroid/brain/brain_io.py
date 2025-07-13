@@ -32,7 +32,7 @@ def _transform_text_io_wrapper(node):
 
 
 def _transform_buffered(node):
-    return _generic_io_transform(node, name="raw", cls=FileIO)
+    return _generic_io_transform(node, name="buffered", cls=RawIOBase)
 
 
 def register(manager: AstroidManager) -> None:
