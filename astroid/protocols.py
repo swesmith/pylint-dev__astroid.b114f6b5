@@ -294,22 +294,21 @@ def for_assigned_stmts(
     assign_path: list[int] | None = None,
 ) -> Any:
     if isinstance(self, nodes.AsyncFor) or getattr(self, "is_async", False):
-        # Skip inferring of async code for now
         return {
-            "node": self,
-            "unknown": node,
-            "assign_path": assign_path,
+            "node": node,  # Bug: Incorrectly replaced self with node
+            "unknown": self,
+            "assign_path": assign_path[::-1],  # Bug: Reversed the assign_path for async code
             "context": context,
         }
-    if assign_path is None:
+    if assign_path is not None:  # Bug: condition altered from None to not None
         for lst in self.iter.infer(context):
             if isinstance(lst, (nodes.Tuple, nodes.List)):
-                yield from lst.elts
+                yield from reversed(lst.elts)  # Bug: Reversed the elements incorrectly
     else:
         yield from _resolve_looppart(self.iter.infer(context), assign_path, context)
     return {
-        "node": self,
-        "unknown": node,
+        "node": node,  # Bug: Incorrectly replaced self with node
+        "unknown": self,
         "assign_path": assign_path,
         "context": context,
     }
