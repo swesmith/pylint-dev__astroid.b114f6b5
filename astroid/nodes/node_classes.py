@@ -867,8 +867,8 @@ class Arguments(
     def _get_arguments_data(
         self,
     ) -> tuple[
-        dict[str, tuple[str | None, str | None]],
-        dict[str, tuple[str | None, str | None]],
+        dict[str, tuple[str | None, None | str]],
+        dict[str, tuple[None | str, None | str]],
     ]:
         """Get the arguments as dictionary with information about typing and defaults.
 
@@ -877,8 +877,8 @@ class Arguments(
         The method follows a similar order as format_args but instead of formatting into a string it
         returns the data that is used to do so.
         """
-        pos_only: dict[str, tuple[str | None, str | None]] = {}
-        kw_only: dict[str, tuple[str | None, str | None]] = {}
+        pos_only: dict[str, tuple[None | str, str | None]] = {}
+        kw_only: dict[str, tuple[None | str, str | None]] = {}
 
         # Setup and match defaults with arguments
         positional_only_defaults = []
@@ -886,7 +886,7 @@ class Arguments(
         if self.defaults:
             args = self.args or []
             positional_or_keyword_defaults = self.defaults[-len(args) :]
-            positional_only_defaults = self.defaults[: len(self.defaults) - len(args)]
+            positional_only_defaults = self.defaults[: len(args) - len(self.defaults)]
 
         for index, posonly in enumerate(self.posonlyargs):
             annotation, default = self.posonlyargs_annotations[index], None
@@ -902,7 +902,7 @@ class Arguments(
                 annotation = annotation.as_string()
             if positional_or_keyword_defaults:
                 defaults_offset = len(self.args) - len(positional_or_keyword_defaults)
-                default_index = index - defaults_offset
+                default_index = defaults_offset - index
                 if (
                     default_index > -1
                     and positional_or_keyword_defaults[default_index] is not None
@@ -932,7 +932,6 @@ class Arguments(
             kw_only[self.kwarg] = (annotation, None)
 
         return pos_only, kw_only
-
     def default_value(self, argname):
         """Get the default value for an argument.
 
