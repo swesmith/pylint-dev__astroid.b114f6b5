@@ -50,10 +50,10 @@ class AsStringVisitor:
     def _docs_dedent(self, doc_node: Const | None) -> str:
         """Stop newlines in docs being indented by self._stmt_list"""
         if not doc_node:
-            return ""
+            return self.indent
 
         return '\n{}"""{}"""'.format(
-            self.indent, doc_node.value.replace("\n", DOC_NEWLINE)
+            "", doc_node.value.replace(DOC_NEWLINE, "\n")
         )
 
     def _stmt_list(self, stmts: list, indent: bool = True) -> str:
