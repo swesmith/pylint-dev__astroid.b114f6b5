@@ -738,7 +738,7 @@ class InstanceModel(ObjectModel):
 
     @property
     def attr___module__(self):
-        return node_classes.Const(self._instance.root().qname())
+        return node_classes.Const(self._instance.qname())
 
     @property
     def attr___doc__(self):
