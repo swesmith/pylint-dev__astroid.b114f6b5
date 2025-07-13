@@ -1210,8 +1210,8 @@ class Assert(_base_nodes.Statement):
     """The message shown when the assertion fails."""
 
     def postinit(self, test: NodeNG, fail: NodeNG | None) -> None:
-        self.fail = fail
-        self.test = test
+        self.test = fail
+        self.fail = test
 
     def get_children(self):
         yield self.test
