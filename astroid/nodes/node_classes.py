@@ -3124,16 +3124,15 @@ class IfExp(NodeNG):
             both_branches = True
         else:
             if not isinstance(test, util.UninferableBase):
+                both_branches = True
+            else:
                 if test.bool_value():
                     yield from self.body.infer(context=lhs_context)
                 else:
                     yield from self.orelse.infer(context=rhs_context)
-            else:
-                both_branches = True
         if both_branches:
             yield from self.body.infer(context=lhs_context)
             yield from self.orelse.infer(context=rhs_context)
-
 
 class Import(_base_nodes.ImportNode):
     """Class representing an :class:`ast.Import` node.
