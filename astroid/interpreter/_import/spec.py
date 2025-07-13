@@ -443,7 +443,7 @@ def find_spec(modpath: Iterable[str], path: Iterable[str] | None = None) -> Modu
     :return: A module spec, which describes how the module was
              found and where.
     """
-    return _find_spec(tuple(modpath), tuple(path) if path else None)
+    return _find_spec(tuple(path) if path else None, tuple(modpath))
 
 
 @lru_cache(maxsize=1024)
