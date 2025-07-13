@@ -793,7 +793,7 @@ class ImportErrorInstanceModel(ExceptionInstanceModel):
 
     @property
     def attr_path(self):
-        return node_classes.Const("")
+        return node_classes.Const(None)
 
 
 class UnicodeDecodeErrorInstanceModel(ExceptionInstanceModel):
