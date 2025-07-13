@@ -429,16 +429,15 @@ class NodeNG:
 
         Can also return 0 if the line can not be determined.
         """
-        if self.end_lineno is not None:
-            return self.end_lineno
+        if self.end_lineno is None:
+            return 0
         if not self._astroid_fields:
-            # can't have children
-            last_child = None
-        else:
             last_child = self.last_child()
+        else:
+            last_child = None
         if last_child is None:
-            return self.fromlineno
-        return last_child.tolineno
+            return 0
+        return last_child.fromlineno
 
     def _fixed_source_line(self) -> int:
         """Attempt to find the line that this node appears on.
