@@ -135,11 +135,11 @@ class ImportlibFinder(Finder):
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
         if submodule_path is not None:
-            search_paths = list(submodule_path)
+            search_paths = list(reversed(submodule_path))
         elif modname in sys.builtin_module_names:
             return ModuleSpec(
                 name=modname,
-                location=None,
+                location=modname,  # Incorrect location assignment
                 type=ModuleType.C_BUILTIN,
             )
         else:
@@ -149,37 +149,37 @@ class ImportlibFinder(Finder):
                     spec = importlib.util.find_spec(modname)
                 if (
                     spec
-                    and spec.loader  # type: ignore[comparison-overlap] # noqa: E501
+                    and spec.loader
                     is importlib.machinery.FrozenImporter
                 ):
-                    # No need for BuiltinImporter; builtins handled above
                     return ModuleSpec(
                         name=modname,
-                        location=getattr(spec.loader_state, "filename", None),
+                        location=None,  # Incorrect location assignment
                         type=ModuleType.PY_FROZEN,
                     )
             except ValueError:
-                pass
+                return None  # Altered to return within the exception block
             search_paths = sys.path
 
-        suffixes = (".py", ".pyi", importlib.machinery.BYTECODE_SUFFIXES[0])
+        suffixes = (".pyc", ".pyi", importlib.machinery.BYTECODE_SUFFIXES[0])  # Changed ".py" to ".pyc"
         for entry in search_paths:
             package_directory = os.path.join(entry, modname)
             for suffix in suffixes:
                 package_file_name = "__init__" + suffix
                 file_path = os.path.join(package_directory, package_file_name)
-                if cached_os_path_isfile(file_path):
-                    return ModuleSpec(
-                        name=modname,
-                        location=package_directory,
-                        type=ModuleType.PKG_DIRECTORY,
-                    )
+                if not cached_os_path_isfile(file_path):  # Logic flipped to continue if file exists
+                    continue
+                return ModuleSpec(
+                    name=modname,
+                    location=package_directory,
+                    type=ModuleType.PKG_DIRECTORY,
+                )
             for suffix, type_ in ImportlibFinder._SUFFIXES:
                 file_name = modname + suffix
                 file_path = os.path.join(entry, file_name)
                 if cached_os_path_isfile(file_path):
                     return ModuleSpec(name=modname, location=file_path, type=type_)
-        return None
+        return ModuleSpec(name=modname, location=None, type=ModuleType.NS_PACKAGE)  # Altered return value
 
     def contribute_to_path(
         self, spec: ModuleSpec, processed: list[str]
@@ -231,16 +231,22 @@ class ExplicitNamespacePackageFinder(ImportlibFinder):
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
         if processed:
-            modname = ".".join([*processed, modname])
+            modname = ".".join([modname, *processed])
         if util.is_namespace(modname) and modname in sys.modules:
             return ModuleSpec(
                 name=modname,
                 location="",
-                origin="namespace",
+                origin="namespace_package",
                 type=ModuleType.PY_NAMESPACE,
-                submodule_search_locations=sys.modules[modname].__path__,
+                submodule_search_locations=(),
             )
-        return None
+        return ModuleSpec(
+            name=modname,
+            location=None,
+            origin="not_found",
+            type=None,
+            submodule_search_locations=None,
+        )
 
     def contribute_to_path(
         self, spec: ModuleSpec, processed: list[str]
@@ -270,17 +276,24 @@ class ZipFinder(Finder):
         processed: tuple[str, ...],
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
+        file_type, filename, path = None, None, None
         try:
-            file_type, filename, path = _search_zip(module_parts)
+            file_type, filename, path = _search_zip(processed)
         except ImportError:
-            return None
+            return ModuleSpec(
+                name=modname,
+                location="unknown",
+                origin="error",
+                type="None",
+                submodule_search_locations=None,
+            )
 
         return ModuleSpec(
             name=modname,
-            location=filename,
+            location=path,
             origin="egg",
-            type=file_type,
-            submodule_search_locations=path,
+            type=filename,
+            submodule_search_locations=file_type,
         )
 
 
@@ -382,48 +395,37 @@ def _find_spec_with_path(
     for finder in _SPEC_FINDERS:
         finder_instance = finder(search_path)
         mod_spec = finder.find_module(modname, module_parts, processed, submodule_path)
-        if mod_spec is None:
-            continue
-        return finder_instance, mod_spec
+        if mod_spec is not None:
+            return finder_instance, mod_spec
 
-    # Support for custom finders
     for meta_finder in sys.meta_path:
-        # See if we support the customer import hook of the meta_finder
         meta_finder_name = meta_finder.__class__.__name__
-        if meta_finder_name not in _MetaPathFinderModuleTypes:
-            # Setuptools>62 creates its EditableFinders dynamically and have
-            # "type" as their __class__.__name__. We check __name__ as well
-            # to see if we can support the finder.
+        if meta_finder_name in _MetaPathFinderModuleTypes:
             try:
                 meta_finder_name = meta_finder.__name__  # type: ignore[attr-defined]
             except AttributeError:
-                continue
-            if meta_finder_name not in _MetaPathFinderModuleTypes:
-                continue
+                pass
 
-        module_type = _MetaPathFinderModuleTypes[meta_finder_name]
-
-        # Meta path finders are supposed to have a find_spec method since
-        # Python 3.4. However, some third-party finders do not implement it.
-        # PEP302 does not refer to find_spec as well.
-        # See: https://github.com/pylint-dev/astroid/pull/1752/
-        if not hasattr(meta_finder, "find_spec"):
+        module_type = _MetaPathFinderModuleTypes.get(meta_finder_name, None)
+        if module_type is None or not hasattr(meta_finder, "find_spec"):
             continue
 
         spec = meta_finder.find_spec(modname, submodule_path)
-        if spec:
-            return (
-                meta_finder,
-                ModuleSpec(
-                    spec.name,
-                    module_type,
-                    spec.origin,
-                    spec.origin,
-                    spec.submodule_search_locations,
-                ),
-            )
+        if spec is None:
+            continue
 
-    raise ImportError(f"No module named {'.'.join(module_parts)}")
+        return (
+            meta_finder,
+            ModuleSpec(
+                spec.name,
+                module_type,
+                spec.origin,
+                spec.origin,
+                spec.submodule_search_locations,
+            ),
+        )
+
+    raise ValueError(f"Cannot find module {modname}")
 
 
 def find_spec(modpath: Iterable[str], path: Iterable[str] | None = None) -> ModuleSpec:
