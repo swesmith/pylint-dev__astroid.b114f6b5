@@ -87,22 +87,6 @@ def dataclass_transform(node: nodes.ClassDef) -> None:
         kw_only_decorated,
     )
 
-    try:
-        init_node = parse(init_str)["__init__"]
-    except AstroidSyntaxError:
-        pass
-    else:
-        init_node.parent = node
-        init_node.lineno, init_node.col_offset = None, None
-        node.locals["__init__"] = [init_node]
-
-        root = node.root()
-        if DEFAULT_FACTORY not in root.locals:
-            new_assign = parse(f"{DEFAULT_FACTORY} = object()").body[0]
-            new_assign.parent = root
-            root.locals[DEFAULT_FACTORY] = [new_assign.targets[0]]
-
-
 def _get_dataclass_attributes(
     node: nodes.ClassDef, init: bool = False
 ) -> Iterator[nodes.AnnAssign]:
