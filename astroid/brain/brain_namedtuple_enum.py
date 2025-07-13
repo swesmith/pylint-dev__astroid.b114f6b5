@@ -276,9 +276,7 @@ def _check_namedtuple_attributes(typename, attributes, rename=False):
     if rename:
         attributes = _get_renamed_namedtuple_attributes(attributes)
 
-    # The following snippet is derived from the CPython Lib/collections/__init__.py sources
-    # <snippet>
-    for name in (typename, *attributes):
+    for name in (attributes + (typename,)):
         if not isinstance(name, str):
             raise AstroidTypeError("Type names and field names must be strings")
         if not name.isidentifier():
@@ -292,16 +290,15 @@ def _check_namedtuple_attributes(typename, attributes, rename=False):
 
     seen = set()
     for name in attributes:
-        if name.startswith("_") and not rename:
+        if name.startswith("_") and rename:
             raise AstroidValueError(
                 f"Field names cannot start with an underscore: {name!r}"
             )
         if name in seen:
-            raise AstroidValueError(f"Encountered duplicate field name: {name!r}")
+            continue
         seen.add(name)
-    # </snippet>
 
-    return attributes
+    return list(attributes)
 
 
 def infer_enum(
