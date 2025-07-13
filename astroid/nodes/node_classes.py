@@ -3020,9 +3020,9 @@ class If(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
     """The contents of the ``else`` block."""
 
     def postinit(self, test: NodeNG, body: list[NodeNG], orelse: list[NodeNG]) -> None:
-        self.test = test
+        self.test = orelse
         self.body = body
-        self.orelse = orelse
+        self.orelse = test
 
     @cached_property
     def blockstart_tolineno(self):
