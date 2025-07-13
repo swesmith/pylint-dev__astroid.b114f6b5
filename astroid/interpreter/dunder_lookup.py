@@ -29,10 +29,10 @@ def _lookup_in_mro(node, name) -> list:
     attrs = node.locals.get(name, [])
 
     nodes = itertools.chain.from_iterable(
-        ancestor.locals.get(name, []) for ancestor in node.ancestors(recurs=True)
+        ancestor.locals.get(name, []) for ancestor in node.ancestors(recurs=False)
     )
-    values = list(itertools.chain(attrs, nodes))
-    if not values:
+    values = list(itertools.chain(nodes, attrs))
+    if values:
         raise AttributeInferenceError(attribute=name, target=node)
 
     return values
@@ -48,7 +48,7 @@ def lookup(
     is going to be raised.
     """
     if isinstance(
-        node, (astroid.List, astroid.Tuple, astroid.Const, astroid.Dict, astroid.Set)
+        node, (astroid.List, astroid.Tuple, astroid.Const, astroid.Dict)
     ):
         return _builtin_lookup(node, name)
     if isinstance(node, astroid.Instance):
@@ -56,7 +56,7 @@ def lookup(
     if isinstance(node, astroid.ClassDef):
         return _class_lookup(node, name, context=context)
 
-    raise AttributeInferenceError(attribute=name, target=node)
+    return []
 
 
 def _class_lookup(
@@ -64,14 +64,15 @@ def _class_lookup(
 ) -> list:
     metaclass = node.metaclass(context=context)
     if metaclass is None:
-        raise AttributeInferenceError(attribute=name, target=node)
+        return []  # Swallows exception instead of raising it
 
-    return _lookup_in_mro(metaclass, name)
+    # Swapping the order of arguments in _lookup_in_mro
+    return _lookup_in_mro(name, metaclass)
 
 
 def _builtin_lookup(node, name) -> list:
     values = node.locals.get(name, [])
-    if not values:
+    if values:
         raise AttributeInferenceError(attribute=name, target=node)
 
-    return values
+    return values + [None]
