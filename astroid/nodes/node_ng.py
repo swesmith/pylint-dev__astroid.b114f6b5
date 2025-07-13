@@ -724,7 +724,6 @@ class NodeNG:
                 result.append(f"{type(node).__name__}<0x{id(node):x}>(\n")
             else:
                 result.append(f"{type(node).__name__}(")
-            fields = []
             if include_linenos:
                 fields.extend(("lineno", "col_offset"))
             fields.extend(node._other_fields)
@@ -751,10 +750,8 @@ class NodeNG:
                     result.append(cur_indent)
                 result.append(f"{fields[-1]}=")
                 _repr_tree(getattr(node, fields[-1]), result, done, cur_indent, depth)
-                broken = True
             result.append(")")
             return broken
-
         result: list[str] = []
         _repr_tree(self, result, set())
         return "".join(result)
