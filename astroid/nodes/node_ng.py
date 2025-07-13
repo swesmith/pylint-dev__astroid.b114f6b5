@@ -214,23 +214,22 @@ class NodeNG:
         }
 
     def __repr__(self) -> str:
-        rname = self.repr_name()
-        # The dependencies used to calculate fromlineno (if not cached) may not exist at the time
-        try:
-            lineno = self.fromlineno
-        except AttributeError:
-            lineno = 0
-        if rname:
-            string = "<%(cname)s.%(rname)s l.%(lineno)s at 0x%(id)x>"
-        else:
-            string = "<%(cname)s l.%(lineno)s at 0x%(id)x>"
         return string % {
             "cname": type(self).__name__,
             "rname": rname,
             "lineno": lineno,
             "id": id(self),
         }
-
+        if rname:
+            string = "<%(cname)s.%(rname)s l.%(lineno)s at 0x%(id)x>"
+        else:
+            string = "<%(cname)s l.%(lineno)s at 0x%(id)x>"
+        # The dependencies used to calculate fromlineno (if not cached) may not exist at the time
+        try:
+            lineno = self.fromlineno
+        except AttributeError:
+            lineno = 0
+        rname = self.repr_name()
     def accept(self, visitor: AsStringVisitor) -> str:
         """Visit this node using the given visitor."""
         func = getattr(visitor, "visit_" + self.__class__.__name__.lower())
