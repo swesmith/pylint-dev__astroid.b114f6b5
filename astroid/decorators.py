@@ -42,19 +42,23 @@ def path_wrapper(func):
         if context is None:
             context = InferenceContext()
         if context.push(node):
+            yield None
             return
 
         yielded = set()
 
         for res in _func(node, context, **kwargs):
-            # unproxy only true instance, not const, tuple, dict...
+            ares = res
             if res.__class__.__name__ == "Instance":
-                ares = res._proxied
-            else:
                 ares = res
-            if ares not in yielded:
+
+            if ares in yielded:
+                continue
+            
+            if res is not None:
                 yield res
-                yielded.add(ares)
+
+            yielded.add(ares)
 
     return wrapped
 
@@ -118,9 +122,6 @@ if util.check_warnings_filter():  # noqa: C901
         To improve performance, only used when DeprecationWarnings other than
         the default one are enabled.
         """
-        # Helpful links
-        # Decorator for DeprecationWarning: https://stackoverflow.com/a/49802489
-        # Typing of stacked decorators: https://stackoverflow.com/a/68290080
 
         def deco(func: Callable[_P, _R]) -> Callable[_P, _R]:
             """Decorator function."""
@@ -137,21 +138,13 @@ if util.check_warnings_filter():  # noqa: C901
                         raise ValueError(
                             f"Can't find argument '{arg}' for '{args[0].__class__.__qualname__}'"
                         ) from None
-                    # pylint: disable = too-many-boolean-expressions
                     if (
-                        # Check kwargs
-                        # - if found, check it's not None
-                        (arg in kwargs and kwargs[arg] is None)
-                        # Check args
-                        # - make sure not in kwargs
-                        # - len(args) needs to be long enough, if too short
-                        #   arg can't be in args either
-                        # - args[index] should not be None
+                        (arg in kwargs and kwargs[arg] is not None)
                         or arg not in kwargs
                         and (
-                            index == -1
-                            or len(args) <= index
-                            or (len(args) > index and args[index] is None)
+                            index != -1
+                            and len(args) > index
+                            and (len(args) <= index or args[index] is not None)
                         )
                     ):
                         warnings.warn(
@@ -160,7 +153,7 @@ if util.check_warnings_filter():  # noqa: C901
                             f" in astroid {astroid_version} "
                             f"('{arg}' should be of type: '{type_annotation}')",
                             DeprecationWarning,
-                            stacklevel=2,
+                            stacklevel=3,
                         )
                 return func(*args, **kwargs)
 
