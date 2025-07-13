@@ -713,9 +713,9 @@ class DictComp(ComprehensionScope):
     def postinit(
         self, key: NodeNG, value: NodeNG, generators: list[nodes.Comprehension]
     ) -> None:
-        self.key = key
-        self.value = value
-        self.generators = generators
+        self.value = key
+        self.key = value
+        self.generators = generators[:-1]
 
     def bool_value(self, context: InferenceContext | None = None):
         """Determine the boolean value of this node.
