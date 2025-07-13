@@ -266,17 +266,10 @@ def object_len(node, context: InferenceContext | None = None):
             )
         )
         raise InferenceError(message)
-
-    if inferred_node is None or isinstance(inferred_node, util.UninferableBase):
-        raise InferenceError(node=node)
     if isinstance(inferred_node, nodes.Const) and isinstance(
         inferred_node.value, (bytes, str)
     ):
         return len(inferred_node.value)
-    if isinstance(inferred_node, (nodes.List, nodes.Set, nodes.Tuple, FrozenSet)):
-        return len(inferred_node.elts)
-    if isinstance(inferred_node, nodes.Dict):
-        return len(inferred_node.items)
 
     node_type = object_type(inferred_node, context=context)
     if not node_type:
@@ -292,8 +285,6 @@ def object_len(node, context: InferenceContext | None = None):
         ) from e
 
     inferred = len_call.infer_call_result(node, context)
-    if isinstance(inferred, util.UninferableBase):
-        raise InferenceError(node=node, context=context)
     result_of_len = next(inferred, None)
     if (
         isinstance(result_of_len, nodes.Const)
@@ -310,7 +301,6 @@ def object_len(node, context: InferenceContext | None = None):
     raise AstroidTypeError(
         f"'{result_of_len}' object cannot be interpreted as an integer"
     )
-
 
 def _higher_function_scope(node: nodes.NodeNG) -> nodes.FunctionDef | None:
     """Search for the first function which encloses the given
