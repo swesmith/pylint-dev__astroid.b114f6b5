@@ -410,24 +410,21 @@ def infer_dataclass_attribute(
         yield Uninferable
 
 
-def infer_dataclass_field_call(
-    node: nodes.Call, ctx: context.InferenceContext | None = None
-) -> Iterator[InferenceResult]:
+def infer_dataclass_field_call(node: nodes.Call, ctx: context.
+    InferenceContext | None=None) -> Iterator[InferenceResult]:
     """Inference tip for dataclass field calls."""
-    if not isinstance(node.parent, (nodes.AnnAssign, nodes.Assign)):
-        raise UseInferenceDefault
-    result = _get_field_default(node)
-    if not result:
+    default = _get_field_default(node)
+    if not default:
         yield Uninferable
-    else:
-        default_type, default = result
-        if default_type == "default":
-            yield from default.infer(context=ctx)
-        else:
-            new_call = parse(default.as_string()).body[0].value
-            new_call.parent = node.parent
-            yield from new_call.infer(context=ctx)
+        return
 
+    default_type, default_node = default
+    if default_type == "default":
+        yield from default_node.infer(context=ctx)
+    elif default_type == "default_factory":
+        yield from default_node.func.infer(context=ctx)
+    else:
+        yield Uninferable
 
 def _looks_like_dataclass_decorator(
     node: nodes.NodeNG, decorator_names: frozenset[str] = DATACLASSES_DECORATORS
