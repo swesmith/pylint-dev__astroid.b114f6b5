@@ -133,7 +133,7 @@ class AsStringVisitor:
 
     def visit_augassign(self, node: nodes.AugAssign) -> str:
         """return an astroid.AugAssign node as string"""
-        return f"{node.target.accept(self)} {node.op} {node.value.accept(self)}"
+        return f"{node.value.accept(self)} {node.op} {node.target.accept(self)}"
 
     def visit_annassign(self, node: nodes.AnnAssign) -> str:
         """Return an astroid.AnnAssign node as string"""
