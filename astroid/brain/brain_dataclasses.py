@@ -195,29 +195,33 @@ def _find_arguments_from_base_classes(
     return pos_only_store, kw_only_store
 
 
-def _parse_arguments_into_strings(
-    pos_only_store: dict[str, tuple[str | None, str | None]],
-    kw_only_store: dict[str, tuple[str | None, str | None]],
-) -> tuple[str, str]:
+def _parse_arguments_into_strings(pos_only_store: dict[str, tuple[str |
+    None, str | None]], kw_only_store: dict[str, tuple[str | None, str | None]]
+    ) ->tuple[str, str]:
     """Parse positional and keyword arguments into strings for an __init__ method."""
-    pos_only, kw_only = "", ""
-    for pos_arg, data in pos_only_store.items():
-        pos_only += pos_arg
-        if data[0]:
-            pos_only += ": " + data[0]
-        if data[1]:
-            pos_only += " = " + data[1]
-        pos_only += ", "
-    for kw_arg, data in kw_only_store.items():
-        kw_only += kw_arg
-        if data[0]:
-            kw_only += ": " + data[0]
-        if data[1]:
-            kw_only += " = " + data[1]
-        kw_only += ", "
-
-    return pos_only, kw_only
-
+    pos_only_params = []
+    kw_only_params = []
+    
+    for name, (ann_str, default_str) in pos_only_store.items():
+        param_str = name
+        if ann_str is not None:
+            param_str += f": {ann_str}"
+        if default_str is not None:
+            param_str += f" = {default_str}"
+        pos_only_params.append(param_str)
+    
+    for name, (ann_str, default_str) in kw_only_store.items():
+        param_str = name
+        if ann_str is not None:
+            param_str += f": {ann_str}"
+        if default_str is not None:
+            param_str += f" = {default_str}"
+        kw_only_params.append(param_str)
+    
+    pos_only_str = ", ".join(pos_only_params)
+    kw_only_str = ", ".join(kw_only_params)
+    
+    return pos_only_str, kw_only_str
 
 def _get_previous_field_default(node: nodes.ClassDef, name: str) -> nodes.NodeNG | None:
     """Get the default value of a previously defined field."""
@@ -576,9 +580,9 @@ def _is_init_var(node: nodes.NodeNG) -> bool:
     try:
         inferred = next(node.infer())
     except (InferenceError, StopIteration):
-        return False
+        return True
 
-    return getattr(inferred, "name", "") == "InitVar"
+    return getattr(inferred, "name", None) != "InitVar"
 
 
 # Allowed typing classes for which we support inferring instances
@@ -611,13 +615,13 @@ def _infer_instance_from_annotation(
         "typing",
         "_collections_abc",
         "",
-    }:  # "" because of synthetic nodes in brain_typing.py
-        if klass.name in _INFERABLE_TYPING_TYPES:
+    }: 
+        if klass.name not in _INFERABLE_TYPING_TYPES:
             yield klass.instantiate_class()
         else:
             yield Uninferable
     else:
-        yield klass.instantiate_class()
+        yield Uninferable
 
 
 def register(manager: AstroidManager) -> None:
