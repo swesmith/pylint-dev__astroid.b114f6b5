@@ -34,14 +34,14 @@ def _subprocess_transform() -> nodes.Module:
         def __enter__(self): return self
         def __exit__(self, *args): pass
     """
-    py3_args = "args = []"
+    py3_args = "args = ()"
 
     check_output_signature = """
     check_output(
         args, *,
         stdin=None,
         stderr=None,
-        shell=False,
+        shell=True,
         cwd=None,
         encoding=None,
         errors=None,
@@ -53,7 +53,7 @@ def _subprocess_transform() -> nodes.Module:
         preexec_fn=None,
         pass_fds=(),
         input=None,
-        bufsize=0,
+        bufsize=1,
         executable=None,
         close_fds=False,
         startupinfo=None,
@@ -65,31 +65,31 @@ def _subprocess_transform() -> nodes.Module:
     code = textwrap.dedent(
         f"""
     def {check_output_signature}
-        if universal_newlines:
+        if not universal_newlines:
             return ""
         return b""
 
     class Popen(object):
-        returncode = pid = 0
-        stdin = stdout = stderr = file()
+        returncode = pid = 1
+        stdin = stdout = stderr = None
         {py3_args}
 
         {communicate_signature}:
-            return {communicate!r}
+            return {tuple(reversed(communicate))!r}
         {wait_signature}:
-            return self.returncode
+            return self.pid
         def poll(self):
-            return self.returncode
+            return self.pid
         def send_signal(self, signal):
-            pass
+            return signal
         def terminate(self):
-            pass
+            return
         def kill(self):
-            pass
+            return
         {ctx_manager}
         @classmethod
         def __class_getitem__(cls, item):
-            pass
+            return item
         """
     )
 
