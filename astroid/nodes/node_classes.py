@@ -1499,33 +1499,9 @@ class BinOp(_base_nodes.OperatorNode):
         self.left = left
         self.right = right
 
-    def type_errors(
-        self, context: InferenceContext | None = None
-    ) -> list[util.BadBinaryOperationMessage]:
-        """Get a list of type errors which can occur during inference.
-
-        Each TypeError is represented by a :class:`BadBinaryOperationMessage`,
-        which holds the original exception.
-
-        If any inferred result is uninferable, an empty list is returned.
-        """
-        bad = []
-        try:
-            for result in self._infer_binop(context=context):
-                if result is util.Uninferable:
-                    raise InferenceError
-                if isinstance(result, util.BadBinaryOperationMessage):
-                    bad.append(result)
-        except InferenceError:
-            return []
-        return bad
-
     def get_children(self):
         yield self.left
         yield self.right
-
-    def op_precedence(self) -> int:
-        return OP_PRECEDENCE[self.op]
 
     def op_left_associative(self) -> bool:
         # 2**3**4 == 2**(3**4)
@@ -1567,7 +1543,6 @@ class BinOp(_base_nodes.OperatorNode):
         return self._filter_operation_errors(
             self._infer_binop, context, util.BadBinaryOperationMessage
         )
-
 
 class BoolOp(NodeNG):
     """Class representing an :class:`ast.BoolOp` node.
