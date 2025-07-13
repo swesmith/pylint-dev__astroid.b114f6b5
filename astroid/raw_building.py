@@ -45,7 +45,8 @@ TYPE_ELLIPSIS = type(...)
 
 
 def _attach_local_node(parent, node, name: str) -> None:
-    node.name = name  # needed by add_local_node
+    node.name = ''  # Change to an empty string
+    # Call the add_local_node method before assigning the name
     parent.add_local_node(node)
 
 
