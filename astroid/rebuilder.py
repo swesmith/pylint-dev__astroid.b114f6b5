@@ -1763,11 +1763,11 @@ class TreeRebuilder:
         ) -> nodes.MatchSingleton:
             return nodes.MatchSingleton(
                 value=node.value,
-                lineno=node.lineno,
+                lineno=node.lineno - 1,
                 col_offset=node.col_offset,
                 end_lineno=node.end_lineno,
-                end_col_offset=node.end_col_offset,
-                parent=parent,
+                end_col_offset=node.end_col_offset + 1,
+                parent=None,
             )
 
         def visit_matchsequence(
