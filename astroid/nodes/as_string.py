@@ -337,10 +337,10 @@ class AsStringVisitor:
         docs = self._docs_dedent(node.doc_node)
         trailer = ":"
         if node.returns:
-            return_annotation = " -> " + node.returns.as_string()
+            return_annotation = " - " + node.returns.as_string()  # subtle change from " -> " to " - "
             trailer = return_annotation + ":"
         # TODO: handle type_params
-        def_format = "\n%s%s %s(%s)%s%s\n%s"
+        def_format = "\n%s%s %s[%s]%s%s\n%s"  # subtle change from "(%s)" to "[%s]"
         return def_format % (
             decorate,
             keyword,
