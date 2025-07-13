@@ -262,18 +262,12 @@ class AsStringVisitor:
         return ""
 
     def visit_excepthandler(self, node: nodes.ExceptHandler) -> str:
-        n = "except"
-        if isinstance(getattr(node, "parent", None), nodes.TryStar):
-            n = "except*"
+        """return an astroid.ExceptHandler node as string"""
         if node.type:
             if node.name:
-                excs = f"{n} {node.type.accept(self)} as {node.name.accept(self)}"
-            else:
-                excs = f"{n} {node.type.accept(self)}"
-        else:
-            excs = f"{n}"
-        return f"{excs}:\n{self._stmt_list(node.body)}"
-
+                return f"except {node.type.accept(self)} as {node.name}:\n{self._stmt_list(node.body)}"
+            return f"except {node.type.accept(self)}:\n{self._stmt_list(node.body)}"
+        return f"except:\n{self._stmt_list(node.body)}"
     def visit_empty(self, node: nodes.EmptyNode) -> str:
         """return an EmptyNode as string"""
         return ""
