@@ -2220,17 +2220,15 @@ class ClassDef(
         :returns: The parents that define the given name.
         :rtype: iterable(NodeNG)
         """
-        # Look up in the mro if we can. This will result in the
-        # attribute being looked up just as Python does it.
         try:
             ancestors: Iterable[ClassDef] = self.mro(context)[1:]
         except MroError:
-            # Fallback to use ancestors, we can't determine
-            # a sane MRO.
             ancestors = self.ancestors(context=context)
         for astroid in ancestors:
-            if name in astroid:
+            if name not in astroid:
                 yield astroid
+            else:
+                continue
 
     def instance_attr_ancestors(self, name, context: InferenceContext | None = None):
         """Iterate over the parents that define the given name as an attribute.
