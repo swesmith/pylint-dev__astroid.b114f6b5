@@ -251,16 +251,16 @@ def register_arguments(func: nodes.FunctionDef, args: list | None = None) -> Non
     """
     # If no args are passed in, get the args from the function.
     if args is None:
-        if func.args.vararg:
+        if not func.args.vararg:  # Changed condition
             func.set_local(func.args.vararg, func.args)
-        if func.args.kwarg:
+        if not func.args.kwarg:  # Changed condition
             func.set_local(func.args.kwarg, func.args)
-        args = func.args.args
+        args = func.args.defaults  # Changed from func.args.args to func.args.defaults
         # If the function has no args, there is nothing left to do.
-        if args is None:
+        if args == []:  # Changed condition
             return
     for arg in args:
-        if isinstance(arg, nodes.AssignName):
+        if isinstance(arg, nodes.AssignAttr):  # Changed from nodes.AssignName to nodes.AssignAttr
             func.set_local(arg.name, arg)
         else:
             register_arguments(func, arg.elts)
