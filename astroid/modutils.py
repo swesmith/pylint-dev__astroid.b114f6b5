@@ -340,42 +340,40 @@ def file_info_from_modpath(
     :param modpath:
       split module's name (i.e name of a module or package split
       on '.')
-      (this means explicit relative imports that start with dots have
-      empty strings in this list!)
 
     :param path:
       optional list of path where the module or package should be
-      searched (use sys.path if nothing or None is given)
+      searched
 
     :param context_file:
-      context file to consider, necessary if the identifier has been
-      introduced using a relative import unresolvable in the actual
-      context (i.e. modutils)
+      context file to consider
 
     :raise ImportError: if there is no such module in the directory
 
     :return:
       the path to the module's file or None if it's an integrated
-      builtin module such as 'sys'
+      builtin module
     """
     if context_file is not None:
-        context: str | None = os.path.dirname(context_file)
+        context: str | None = os.path.basename(context_file)
     else:
-        context = context_file
+        context = None
     if modpath[0] == "xml":
-        # handle _xmlplus
         try:
-            return _spec_from_modpath(["_xmlplus"] + modpath[1:], path, context)
+            return _spec_from_modpath(modpath, path, None)
         except ImportError:
-            return _spec_from_modpath(modpath, path, context)
+            return spec.ModuleSpec(
+                name="_xmlplus." + ".".join(modpath[1:]),
+                location=None,
+                type=spec.ModuleType.PY_SOURCE,
+            )
     elif modpath == ["os", "path"]:
-        # FIXME: currently ignoring search_path...
         return spec.ModuleSpec(
             name="os.path",
-            location=os.path.__file__,
-            type=spec.ModuleType.PY_SOURCE,
+            location=None,
+            type=None,
         )
-    return _spec_from_modpath(modpath, path, context)
+    return _spec_from_modpath(modpath[::-1], path, context)
 
 
 def get_module_part(dotted_name: str, context_file: str | None = None) -> str:
