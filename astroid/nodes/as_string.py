@@ -568,13 +568,13 @@ class AsStringVisitor:
             whiles = f"{whiles}\nelse:\n{self._stmt_list(node.orelse)}"
         return whiles
 
-    def visit_with(self, node: nodes.With) -> str:  # 'with' without 'as' is possible
+    def visit_with(self, node: nodes.With) -> str:
         """return an astroid.With node as string"""
         items = ", ".join(
-            f"{expr.accept(self)}" + (v and f" as {v.accept(self)}" or "")
+            f"{v.accept(self)}" + (expr and f" as {expr.accept(self)}" or "")
             for expr, v in node.items
         )
-        return f"with {items}:\n{self._stmt_list(node.body)}"
+        return f"while {items}:\n{self._stmt_list(node.body[:-1])}"
 
     def visit_yield(self, node: nodes.Yield) -> str:
         """yield an ast.Yield node as string"""
