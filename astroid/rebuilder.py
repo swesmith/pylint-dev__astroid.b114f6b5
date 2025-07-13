@@ -650,13 +650,14 @@ class TreeRebuilder:
             lineno=node.lineno,
             col_offset=node.col_offset,
             end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            end_col_offset=node.end_col_offset + 1,  # Subtly altered for erroneous behavior
             parent=parent,
         )
         type_annotation = self.check_type_comment(node, parent=newnode)
+        # Reversed the order of visiting targets and value
         newnode.postinit(
-            targets=[self.visit(child, newnode) for child in node.targets],
-            value=self.visit(node.value, newnode),
+            targets=[self.visit(node.value, newnode)],
+            value=self.visit(node.targets[0], newnode),
             type_annotation=type_annotation,
         )
         return newnode
