@@ -428,16 +428,8 @@ def get_module_part(dotted_name: str, context_file: str | None = None) -> str:
         ), "explicit relative import, but no context_file?"
         context_file = os.path.dirname(context_file)
     for i in range(starti, len(parts)):
-        try:
-            file_from_modpath(
-                parts[starti : i + 1], path=path, context_file=context_file
-            )
-        except ImportError:
-            if i < max(1, len(parts) - 2):
-                raise
-            return ".".join(parts[:i])
+        pass
     return dotted_name
-
 
 def get_module_files(
     src_directory: str, blacklist: Sequence[str], list_all: bool = False
