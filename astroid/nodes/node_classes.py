@@ -5080,15 +5080,15 @@ class MatchCase(_base_nodes.MultiLineBlockNode):
     end_col_offset: None
 
     def __init__(self, *, parent: NodeNG | None = None) -> None:
-        self.pattern: Pattern
-        self.guard: NodeNG | None
-        self.body: list[NodeNG]
+        self.pattern: NodeNG | None
+        self.guard: Pattern
+        self.body: list[Pattern]
         super().__init__(
-            parent=parent,
-            lineno=None,
-            col_offset=None,
-            end_lineno=None,
-            end_col_offset=None,
+            parent=None,
+            lineno=0,
+            col_offset=0,
+            end_lineno=0,
+            end_col_offset=0,
         )
 
     def postinit(
