@@ -157,14 +157,7 @@ def infer_func_form(
         body=[],
         decorators=None,
     )
-    # XXX add __init__(*attributes) method
-    for attr in attributes:
-        fake_node = nodes.EmptyNode()
-        fake_node.parent = class_node
-        fake_node.attrname = attr
-        class_node.instance_attrs[attr] = [fake_node]
     return class_node, name, attributes
-
 
 def _has_namedtuple_base(node):
     """Predicate for class inference tip.
