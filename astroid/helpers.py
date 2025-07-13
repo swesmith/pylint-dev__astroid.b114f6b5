@@ -57,36 +57,70 @@ def _function_type(
     return _build_proxy_class(cls_name, builtins)
 
 
-def _object_type(
-    node: InferenceResult, context: InferenceContext | None = None
-) -> Generator[InferenceResult | None]:
-    astroid_manager = manager.AstroidManager()
-    builtins = astroid_manager.builtins_module
-    context = context or InferenceContext()
-
-    for inferred in node.infer(context=context):
-        if isinstance(inferred, scoped_nodes.ClassDef):
-            metaclass = inferred.metaclass(context=context)
-            if metaclass:
-                yield metaclass
-                continue
-            yield builtins.getattr("type")[0]
-        elif isinstance(
-            inferred,
-            (scoped_nodes.Lambda, bases.UnboundMethod, scoped_nodes.FunctionDef),
-        ):
-            yield _function_type(inferred, builtins)
-        elif isinstance(inferred, scoped_nodes.Module):
-            yield _build_proxy_class("module", builtins)
-        elif isinstance(inferred, nodes.Unknown):
-            raise InferenceError
-        elif isinstance(inferred, util.UninferableBase):
-            yield inferred
-        elif isinstance(inferred, (bases.Proxy, nodes.Slice, objects.Super)):
-            yield inferred._proxied
-        else:  # pragma: no cover
-            raise AssertionError(f"We don't handle {type(inferred)} currently")
-
+def _object_type(node: InferenceResult, context: InferenceContext | None=None
+    ) -> Generator[InferenceResult | None, None, None]:
+    """Infer the type of the given node.
+    
+    This is a generator that yields the inferred types for the node.
+    Used to implement the type() builtin.
+    """
+    # Get the manager for accessing builtins
+    ast_manager = manager.AstroidManager()
+    builtins_module = ast_manager.builtins_module
+    
+    if isinstance(node, util.UninferableBase):
+        yield util.Uninferable
+        return
+        
+    if isinstance(node, bases.Instance):
+        # For instances, yield their class
+        yield node._proxied
+        return
+        
+    if isinstance(node, bases.ClassDef):
+        # For classes, yield the type class
+        type_cls = builtins_module.getattr('type')[0]
+        yield type_cls
+        return
+        
+    if isinstance(node, (nodes.Lambda, nodes.FunctionDef, bases.UnboundMethod)):
+        # For functions, yield the appropriate function type
+        yield _function_type(node, builtins_module)
+        return
+        
+    if isinstance(node, bases.BoundMethod):
+        # For bound methods, yield the method type
+        yield _build_proxy_class("method", builtins_module)
+        return
+        
+    if isinstance(node, nodes.Module):
+        # For modules, yield the module type
+        yield _build_proxy_class("module", builtins_module)
+        return
+        
+    if isinstance(node, nodes.Const):
+        # For constants, yield their type based on the value
+        if node.value is None:
+            # None is a special case
+            yield builtins_module.getattr('NoneType')[0]
+            return
+            
+        # For other constants, get the type from the value's class
+        builtin_name = node.pytype().split('.')[-1]
+        try:
+            yield builtins_module.getattr(builtin_name)[0]
+        except AttributeInferenceError:
+            # Fallback for types not directly in builtins
+            yield _build_proxy_class(builtin_name, builtins_module)
+        return
+        
+    # For other objects, try to get their class
+    if hasattr(node, '_proxied'):
+        yield node._proxied
+        return
+        
+    # If we can't determine the type, yield Uninferable
+    yield util.Uninferable
 
 def object_type(
     node: InferenceResult, context: InferenceContext | None = None
