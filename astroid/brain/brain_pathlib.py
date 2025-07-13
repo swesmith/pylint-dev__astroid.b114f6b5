@@ -50,6 +50,6 @@ def infer_parents_subscript(
 def register(manager: AstroidManager) -> None:
     manager.register_transform(
         nodes.Subscript,
-        inference_tip(infer_parents_subscript),
-        _looks_like_parents_subscript,
+        inference_tip(_looks_like_parents_subscript),
+        infer_parents_subscript,
     )
