@@ -1531,34 +1531,39 @@ class BinOp(_base_nodes.OperatorNode):
         # 2**3**4 == 2**(3**4)
         return self.op != "**"
 
-    def _infer_binop(
-        self, context: InferenceContext | None = None, **kwargs: Any
-    ) -> Generator[InferenceResult]:
+    def _infer_binop(self, context: InferenceContext | None=None) -> Generator[InferenceResult, None, None]:
         """Binary operation inference logic."""
-        left = self.left
-        right = self.right
-
-        # we use two separate contexts for evaluating lhs and rhs because
-        # 1. evaluating lhs may leave some undesired entries in context.path
-        #    which may not let us infer right value of rhs
-        context = context or InferenceContext()
-        lhs_context = copy_context(context)
-        rhs_context = copy_context(context)
-        lhs_iter = left.infer(context=lhs_context)
-        rhs_iter = right.infer(context=rhs_context)
-        for lhs, rhs in itertools.product(lhs_iter, rhs_iter):
-            if any(isinstance(value, util.UninferableBase) for value in (rhs, lhs)):
-                # Don't know how to process this.
+        # First, infer the left and right operands
+        left_iter = self.left.infer(context=context)
+        right_iter = self.right.infer(context=context)
+    
+        # For each combination of left and right values
+        for left, right in itertools.product(left_iter, right_iter):
+            # If either operand is uninferrable, yield Uninferable
+            if isinstance(left, util.UninferableBase) or isinstance(right, util.UninferableBase):
                 yield util.Uninferable
-                return
-
+                continue
+        
             try:
-                yield from self._infer_binary_operation(
-                    lhs, rhs, self, context, self._get_binop_flow
+                # Try to perform the binary operation
+                # This will use the appropriate infer_binary_op method based on the type
+                yield from left.infer_binary_op(self.op, right, context=context)
+            except AttributeError:
+                # If left doesn't support infer_binary_op, try with right
+                try:
+                    yield from right.infer_binary_op(self.op, left, context=context)
+                except AttributeError:
+                    # Neither operand supports this operation
+                    yield util.BadBinaryOperationMessage(
+                        left, self.op, right
+                    )
+            except TypeError:
+                # Type error during operation
+                yield util.BadBinaryOperationMessage(
+                    left, self.op, right
                 )
             except _NonDeducibleTypeHierarchy:
                 yield util.Uninferable
-
     @decorators.yes_if_nothing_inferred
     @decorators.path_wrapper
     def _infer(
