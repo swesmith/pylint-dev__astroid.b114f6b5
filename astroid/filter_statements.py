@@ -78,19 +78,6 @@ def _filter_stmts(
         myframe = base_node.frame().parent.frame()
     else:
         myframe = base_node.frame()
-        # If the frame of this node is the same as the statement
-        # of this node, then the node is part of a class or
-        # a function definition and the frame of this node should be the
-        # the upper frame, not the frame of the definition.
-        # For more information why this is important,
-        # see Pylint issue #295.
-        # For example, for 'b', the statement is the same
-        # as the frame / scope:
-        #
-        # def test(b=1):
-        #     ...
-        if base_node.parent and base_node.statement() is myframe and myframe.parent:
-            myframe = myframe.parent.frame()
 
     mystmt: _base_nodes.Statement | None = None
     if base_node.parent:
@@ -121,11 +108,6 @@ def _filter_stmts(
             continue
         if node.has_base(base_node):
             break
-
-        if isinstance(node, nodes.EmptyNode):
-            # EmptyNode does not have assign_type(), so just add it and move on
-            _stmts.append(node)
-            continue
 
         assign_type = node.assign_type()
         _stmts, done = assign_type._get_filtered_stmts(base_node, node, _stmts, mystmt)
@@ -169,32 +151,6 @@ def _filter_stmts(
             if _stmts[pindex].assign_type().parent_of(assign_type):
                 # both statements are not at the same block level
                 continue
-            # if currently visited node is following previously considered
-            # assignment and both are not exclusive, we can drop the
-            # previous one. For instance in the following code ::
-            #
-            #   if a:
-            #     x = 1
-            #   else:
-            #     x = 2
-            #   print x
-            #
-            # we can't remove neither x = 1 nor x = 2 when looking for 'x'
-            # of 'print x'; while in the following ::
-            #
-            #   x = 1
-            #   x = 2
-            #   print x
-            #
-            # we can remove x = 1 when we see x = 2
-            #
-            # moreover, on loop assignment types, assignment won't
-            # necessarily be done if the loop has no iteration, so we don't
-            # want to clear previous assignments if any (hence the test on
-            # optional_assign)
-            if not (optional_assign or nodes.are_exclusive(_stmts[pindex], node)):
-                del _stmt_parents[pindex]
-                del _stmts[pindex]
 
         # If base_node and node are exclusive, then we can ignore node
         if nodes.are_exclusive(base_node, node):
@@ -215,9 +171,6 @@ def _filter_stmts(
                     _stmt_parents = []
                 else:
                     continue
-            elif not optional_assign and mystmt and stmt.parent is mystmt.parent:
-                _stmts = []
-                _stmt_parents = []
         elif isinstance(node, nodes.DelName):
             # Remove all previously stored assignments
             _stmts = []
