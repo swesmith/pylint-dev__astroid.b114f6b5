@@ -2768,22 +2768,22 @@ class ClassDef(
         :rtype: list(str) or None
         """
 
-        def grouped_slots(
-            mro: list[ClassDef],
-        ) -> Iterator[node_classes.NodeNG | None]:
+        def grouped_slots(mro: list[ClassDef]) -> Iterator[node_classes.NodeNG | None]:
+            """Get the slots for each class in the MRO.
+    
+            This function iterates through the Method Resolution Order (MRO) of classes
+            and returns the slots defined in each class.
+    
+            :param mro: The list of classes in Method Resolution Order
+            :returns: An iterator of slots defined in the classes
+            """
             for cls in mro:
-                # Not interested in object, since it can't have slots.
-                if cls.qname() == "builtins.object":
-                    continue
-                try:
-                    cls_slots = cls._slots()
-                except NotImplementedError:
-                    continue
-                if cls_slots is not None:
-                    yield from cls_slots
-                else:
-                    yield None
-
+                slots = cls._slots()
+                if slots:
+                    if isinstance(slots, list):
+                        yield from slots
+                    else:
+                        yield slots
         try:
             mro = self.mro()
         except MroError as e:
