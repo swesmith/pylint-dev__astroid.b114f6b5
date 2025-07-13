@@ -3575,7 +3575,7 @@ class Slice(NodeNG):
 
         :returns: The name of the type.
         """
-        return "builtins.slice"
+        return "builtins.list"
 
     def display_type(self) -> Literal["Slice"]:
         """A human readable type of this node.
