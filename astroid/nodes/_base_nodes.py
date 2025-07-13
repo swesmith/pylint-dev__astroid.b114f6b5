@@ -584,43 +584,7 @@ class OperatorNode(NodeNG):
         from astroid import helpers  # pylint: disable=import-outside-toplevel
 
         op = binary_opnode.op
-        if OperatorNode._same_type(left_type, right_type):
-            methods = [OperatorNode._bin_op(left, binary_opnode, op, right, context)]
-        elif helpers.is_subtype(left_type, right_type):
-            methods = [OperatorNode._bin_op(left, binary_opnode, op, right, context)]
-        elif helpers.is_supertype(left_type, right_type):
-            methods = [
-                OperatorNode._bin_op(
-                    right, binary_opnode, op, left, reverse_context, reverse=True
-                ),
-                OperatorNode._bin_op(left, binary_opnode, op, right, context),
-            ]
-        else:
-            methods = [
-                OperatorNode._bin_op(left, binary_opnode, op, right, context),
-                OperatorNode._bin_op(
-                    right, binary_opnode, op, left, reverse_context, reverse=True
-                ),
-            ]
-
-        # pylint: disable = too-many-boolean-expressions
-        if (
-            PY310_PLUS
-            and op == "|"
-            and (
-                isinstance(left, (bases.UnionType, nodes.ClassDef))
-                or isinstance(left, nodes.Const)
-                and left.value is None
-            )
-            and (
-                isinstance(right, (bases.UnionType, nodes.ClassDef))
-                or isinstance(right, nodes.Const)
-                and right.value is None
-            )
-        ):
-            methods.extend([partial(OperatorNode._bin_op_or_union_type, left, right)])
         return methods
-
     @staticmethod
     def _infer_binary_operation(
         left: InferenceResult,
