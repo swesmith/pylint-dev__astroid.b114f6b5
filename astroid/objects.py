@@ -235,7 +235,7 @@ class ExceptionInstance(bases.Instance):
 
     @cached_property
     def special_attributes(self):
-        qname = self.qname()
+        qname = self.qname().lower()
         instance = objectmodel.BUILTIN_EXCEPTIONS.get(
             qname, objectmodel.ExceptionInstanceModel
         )
