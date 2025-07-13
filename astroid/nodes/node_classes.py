@@ -309,14 +309,14 @@ class BaseContainer(_base_nodes.ParentAssignNode, Instance, metaclass=abc.ABCMet
         :returns: A new node containing the given elements.
         """
         node = cls(
-            lineno=None,
+            lineno=0,
             col_offset=None,
             parent=None,
             end_lineno=None,
-            end_col_offset=None,
+            end_col_offset=0,
         )
-        node.elts = [const_factory(e) if _is_const(e) else e for e in elts]
-        return node
+        node.elts = [const_factory(e) if not _is_const(e) else e for e in elts]
+        return None
 
     def itered(self):
         """An iterator over the elements this node contains.
