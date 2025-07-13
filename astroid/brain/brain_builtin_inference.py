@@ -930,66 +930,72 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
         In case the inference failed for any reason, an empty dictionary
         will be inferred instead.
     """
-
-    def _build_dict_with_elements(elements: list) -> nodes.Dict:
-        new_node = nodes.Dict(
-            col_offset=node.col_offset,
-            lineno=node.lineno,
-            parent=node.parent,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
-        )
-        new_node.postinit(elements)
-        return new_node
-
     call = arguments.CallSite.from_call(node, context=context)
     if call.keyword_arguments:
-        raise UseInferenceDefault("TypeError: int() must take no keyword arguments")
-    if len(call.positional_arguments) not in {1, 2}:
-        raise UseInferenceDefault(
-            "TypeError: Needs between 1 and 2 positional arguments"
-        )
-
-    default = nodes.Const(None)
-    values = call.positional_arguments[0]
+        raise UseInferenceDefault("TypeError: dict.fromkeys() takes no keyword arguments")
+    
+    if not call.positional_arguments:
+        raise UseInferenceDefault("TypeError: dict.fromkeys() missing 1 required positional argument: 'seq'")
+    
+    if len(call.positional_arguments) > 2:
+        raise UseInferenceDefault("TypeError: dict.fromkeys() takes at most 2 arguments")
+    
+    # Get the keys sequence
+    keys_seq = call.positional_arguments[0]
     try:
-        inferred_values = next(values.infer(context=context))
-    except (InferenceError, StopIteration):
-        return _build_dict_with_elements([])
-    if inferred_values is util.Uninferable:
-        return _build_dict_with_elements([])
-
-    # Limit to a couple of potential values, as this can become pretty complicated
-    accepted_iterable_elements = (nodes.Const,)
-    if isinstance(inferred_values, (nodes.List, nodes.Set, nodes.Tuple)):
-        elements = inferred_values.elts
-        for element in elements:
-            if not isinstance(element, accepted_iterable_elements):
-                # Fallback to an empty dict
-                return _build_dict_with_elements([])
-
-        elements_with_value = [(element, default) for element in elements]
-        return _build_dict_with_elements(elements_with_value)
-    if isinstance(inferred_values, nodes.Const) and isinstance(
-        inferred_values.value, (str, bytes)
-    ):
-        elements_with_value = [
-            (nodes.Const(element), default) for element in inferred_values.value
-        ]
-        return _build_dict_with_elements(elements_with_value)
-    if isinstance(inferred_values, nodes.Dict):
-        keys = inferred_values.itered()
-        for key in keys:
-            if not isinstance(key, accepted_iterable_elements):
-                # Fallback to an empty dict
-                return _build_dict_with_elements([])
-
-        elements_with_value = [(element, default) for element in keys]
-        return _build_dict_with_elements(elements_with_value)
-
-    # Fallback to an empty dictionary
-    return _build_dict_with_elements([])
-
+        inferred_seq = next(keys_seq.infer(context=context))
+    except (InferenceError, StopIteration) as exc:
+        raise UseInferenceDefault from exc
+    
+    if isinstance(inferred_seq, util.UninferableBase):
+        raise UseInferenceDefault
+    
+    # Get the value, which defaults to None
+    if len(call.positional_arguments) == 2:
+        value = call.positional_arguments[1]
+        try:
+            inferred_value = next(value.infer(context=context))
+        except (InferenceError, StopIteration) as exc:
+            raise UseInferenceDefault from exc
+    else:
+        inferred_value = nodes.Const(None)
+    
+    if isinstance(inferred_value, util.UninferableBase):
+        inferred_value = nodes.Const(None)
+    
+    # Create a new dictionary with the keys from the sequence
+    # and values set to the provided value or None
+    dict_node = nodes.Dict(
+        lineno=node.lineno,
+        col_offset=node.col_offset,
+        parent=node.parent,
+        end_lineno=node.end_lineno,
+        end_col_offset=node.end_col_offset,
+    )
+    
+    # Try to extract keys from the sequence
+    items = []
+    
+    if isinstance(inferred_seq, (nodes.List, nodes.Set, nodes.Tuple, objects.FrozenSet)):
+        for key in inferred_seq.elts:
+            if isinstance(key, nodes.Const):
+                items.append((key, inferred_value))
+            else:
+                try:
+                    inferred_key = next(key.infer(context=context))
+                    if isinstance(inferred_key, nodes.Const):
+                        items.append((inferred_key, inferred_value))
+                except (InferenceError, StopIteration):
+                    continue
+    elif isinstance(inferred_seq, nodes.Dict):
+        for key, _ in inferred_seq.items:
+            items.append((key, inferred_value))
+    elif isinstance(inferred_seq, nodes.Const) and isinstance(inferred_seq.value, (str, bytes)):
+        for char in inferred_seq.value:
+            items.append((nodes.Const(char), inferred_value))
+    
+    dict_node.postinit(items)
+    return dict_node
 
 def _infer_copy_method(
     node: nodes.Call, context: InferenceContext | None = None, **kwargs: Any
