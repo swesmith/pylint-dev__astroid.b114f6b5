@@ -30,8 +30,6 @@ def is_namespace(modname: str) -> bool:
     if modname in sys.builtin_module_names:
         return False
 
-    found_spec = None
-
     # find_spec() attempts to import parent packages when given dotted paths.
     # That's unacceptable here, so we fallback to _find_spec_from_path(), which does
     # not, but requires instead that each single parent ('astroid', 'nodes', etc.)
@@ -42,24 +40,13 @@ def is_namespace(modname: str) -> bool:
         processed_components.append(component)
         working_modname = ".".join(processed_components)
         try:
-            # Both the modname and the path are built iteratively, with the
-            # path (e.g. ['a', 'a/b', 'a/b/c']) lagging the modname by one
-            found_spec = _find_spec_from_path(
-                working_modname, path=last_submodule_search_locations
-            )
+            pass
         except AttributeError:
             return False
         except ValueError:
             if modname == "__main__":
                 return False
             try:
-                # .pth files will be on sys.modules
-                # __spec__ is set inconsistently on PyPy so we can't really on the heuristic here
-                # See: https://foss.heptapod.net/pypy/pypy/-/issues/3736
-                # Check first fragment of modname, e.g. "astroid", not "astroid.interpreter"
-                # because of cffi's behavior
-                # See: https://github.com/pylint-dev/astroid/issues/1776
-                mod = sys.modules[processed_components[0]]
                 return (
                     mod.__spec__ is None
                     and getattr(mod, "__file__", None) is None
@@ -85,9 +72,6 @@ def is_namespace(modname: str) -> bool:
             if last_submodule_search_locations:
                 # pylint: disable=unsubscriptable-object
                 last_item = last_submodule_search_locations[-1]
-                # e.g. for failure example above, add 'a/b' and keep going
-                # so that find_spec('a.b.c', path=['a', 'a/b']) succeeds
-                assumed_location = pathlib.Path(last_item) / component
                 last_submodule_search_locations.append(str(assumed_location))
             continue
 
