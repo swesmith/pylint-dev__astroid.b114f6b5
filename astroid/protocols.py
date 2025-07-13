@@ -315,29 +315,66 @@ def for_assigned_stmts(
     }
 
 
-def sequence_assigned_stmts(
-    self: nodes.Tuple | nodes.List,
-    node: node_classes.AssignedStmtsPossibleNode = None,
-    context: InferenceContext | None = None,
-    assign_path: list[int] | None = None,
-) -> Any:
-    if assign_path is None:
-        assign_path = []
+def sequence_assigned_stmts(self: nodes.Tuple | nodes.List, node:
+    node_classes.AssignedStmtsPossibleNode=None, context: (InferenceContext |
+    None)=None, assign_path: (list[int] | None)=None) ->Any:
+    """Infer assignments to elements of a tuple or list.
+    
+    This is used when we have an assignment like 'a, b = something'
+    or '[a, b, c] = something'.
+    
+    Arguments:
+        self: The tuple or list node
+        node: The target being assigned to
+        context: Inference context
+        assign_path: A list of indices, where each index specifies what item to fetch from
+                    the inference results
+    """
+    if not node:
+        yield util.Uninferable
+        return None
+
+    if not assign_path:
+        # If no assign_path is given, this means that this is the root level
+        # of the assignment, so we can return the statement's value.
+        stmt = self.statement()
+        if not isinstance(stmt, (nodes.Assign, nodes.AnnAssign)):
+            yield util.Uninferable
+            return None
+        
+        value = stmt.value
+        yield value
+        return None
+
+    # Get the index of the current element in the tuple/list
+    index = assign_path[0]
     try:
-        index = self.elts.index(node)  # type: ignore[arg-type]
-    except ValueError as exc:
-        raise InferenceError(
-            "Tried to retrieve a node {node!r} which does not exist",
-            node=self,
-            assign_path=assign_path,
-            context=context,
-        ) from exc
+        target = self.elts[index]
+    except IndexError:
+        yield util.Uninferable
+        return None
 
-    assign_path.insert(0, index)
-    return self.parent.assigned_stmts(
-        node=self, context=context, assign_path=assign_path
-    )
+    if len(assign_path) == 1:
+        # If we're at the end of the assign_path, return the target
+        yield target
+    else:
+        # Otherwise, continue resolving the assign_path
+        if not isinstance(target, (nodes.Tuple, nodes.List)):
+            yield util.Uninferable
+            return None
+        
+        # Continue with the remaining assign_path
+        for result in target.assigned_stmts(
+            node=node, context=context, assign_path=assign_path[1:]
+        ):
+            yield result
 
+    return {
+        "node": self,
+        "unknown": node,
+        "assign_path": assign_path,
+        "context": context,
+    }
 
 def assend_assigned_stmts(
     self: nodes.AssignName | nodes.AssignAttr,
