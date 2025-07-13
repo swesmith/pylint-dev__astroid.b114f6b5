@@ -481,7 +481,6 @@ def assign_annassigned_stmts(
 def _resolve_assignment_parts(parts, assign_path, context):
     """Recursive function to resolve multiple assignments."""
     assign_path = assign_path[:]
-    index = assign_path.pop(0)
     for part in parts:
         assigned = None
         if isinstance(part, nodes.Dict):
@@ -516,7 +515,6 @@ def _resolve_assignment_parts(parts, assign_path, context):
                 )
             except InferenceError:
                 return
-
 
 @decorators.raise_if_nothing_inferred
 def excepthandler_assigned_stmts(
