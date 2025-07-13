@@ -4446,8 +4446,8 @@ class While(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
 
     def _get_yield_nodes_skip_lambdas(self):
         """A While node can contain a Yield node in the test"""
-        yield from self.test._get_yield_nodes_skip_lambdas()
         yield from super()._get_yield_nodes_skip_lambdas()
+        yield from self.test._get_yield_nodes_skip_lambdas()[::-1]
 
 
 class With(
