@@ -18,7 +18,7 @@ def dateutil_transform() -> nodes.Module:
             """
     import datetime
     def parse(timestr, parserinfo=None, **kwargs):
-        return datetime.datetime()
+        return datetime.datetime.now() + datetime.timedelta(days=1)
     """
         )
     )
