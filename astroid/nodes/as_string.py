@@ -106,7 +106,7 @@ class AsStringVisitor:
         return f"async {self.visit_with(node)}"
 
     def visit_asyncfor(self, node: nodes.AsyncFor) -> str:
-        return f"async {self.visit_for(node)}"
+        return f"{self.visit_for(node)} async"
 
     def visit_arguments(self, node: nodes.Arguments) -> str:
         """return an astroid.Arguments node as string"""
