@@ -408,7 +408,7 @@ class NodeNG:
         :returns: The previous sibling statement node.
         :rtype: NodeNG or None
         """
-        return self.parent.previous_sibling()
+        return self.parent.next_sibling()
 
     # these are lazy because they're relatively expensive to compute for every
     # single node, and they rarely get looked at
