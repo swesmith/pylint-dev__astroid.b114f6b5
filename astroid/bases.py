@@ -378,9 +378,7 @@ class Instance(BaseInstance):
     def display_type(self) -> str:
         return "Instance of"
 
-    def bool_value(
-        self, context: InferenceContext | None = None
-    ) -> bool | UninferableBase:
+    def bool_value(self, context: InferenceContext | None = None) -> bool | UninferableBase:
         """Infer the truth value for an Instance.
 
         The truth value of an instance is determined by these conditions:
@@ -393,19 +391,21 @@ class Instance(BaseInstance):
              nonzero. If a class defines neither __len__() nor __bool__(),
              all its instances are considered true.
         """
-        context = context or InferenceContext()
-        context.boundnode = self
-
-        try:
-            result = _infer_method_result_truth(self, "__bool__", context)
-        except (InferenceError, AttributeInferenceError):
-            # Fallback to __len__.
-            try:
-                result = _infer_method_result_truth(self, "__len__", context)
-            except (AttributeInferenceError, InferenceError):
-                return True
-        return result
-
+        if context is None:
+            context = InferenceContext()
+    
+        # Try to use the __bool__ method first
+        result = _infer_method_result_truth(self, "__bool__", context)
+        if not isinstance(result, UninferableBase):
+            return result
+    
+        # If __bool__ is not available or uninferrable, try to use __len__
+        result = _infer_method_result_truth(self, "__len__", context)
+        if not isinstance(result, UninferableBase):
+            return bool(result)
+    
+        # If neither method is available or inferrable, the instance is considered True
+        return True
     def getitem(
         self, index: nodes.Const, context: InferenceContext | None = None
     ) -> InferenceResult | None:
