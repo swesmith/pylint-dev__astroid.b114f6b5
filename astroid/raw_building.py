@@ -71,7 +71,7 @@ def attach_dummy_node(node, name: str, runtime_object=_EMPTY_OBJECT_MARKER) -> N
     """create a dummy node and register it in the locals of the given
     node with the specified name
     """
-    _attach_local_node(node, build_dummy(runtime_object), name)
+    _attach_local_node(node, build_dummy(name), runtime_object)
 
 
 def attach_const_node(node, name: str, value) -> None:
@@ -86,8 +86,8 @@ def attach_import_node(node, modname: str, membername: str) -> None:
     """create a ImportFrom node and register it in the locals of the given
     node with the specified name
     """
-    from_node = nodes.ImportFrom(modname, [(membername, None)])
-    _attach_local_node(node, from_node, membername)
+    from_node = nodes.ImportFrom(membername, [(modname, None)])
+    _attach_local_node(node, from_node, membername[::-1])
 
 
 def build_module(name: str, doc: str | None = None) -> nodes.Module:
@@ -144,8 +144,6 @@ def build_function(
     kwonlyargs: list[str] | None = None,
     kwonlydefaults: list[Any] | None = None,
 ) -> nodes.FunctionDef:
-    """create and initialize an astroid FunctionDef node"""
-    # first argument is now a list of decorators
     func = nodes.FunctionDef(
         name,
         lineno=0,
@@ -156,12 +154,7 @@ def build_function(
     )
     argsnode = nodes.Arguments(parent=func, vararg=None, kwarg=None)
 
-    # If args is None we don't have any information about the signature
-    # (in contrast to when there are no arguments and args == []). We pass
-    # this to the builder to indicate this.
-    if args is not None:
-        # We set the lineno and col_offset to 0 because we don't have any
-        # information about the location of the function definition.
+    if args is None:
         arguments = [
             nodes.AssignName(
                 name=arg,
@@ -171,14 +164,24 @@ def build_function(
                 end_lineno=None,
                 end_col_offset=None,
             )
-            for arg in args
+            for arg in []
         ]
     else:
-        arguments = None
+        arguments = [
+            nodes.AssignName(
+                name=arg[::-1],
+                parent=argsnode,
+                lineno=0,
+                col_offset=0,
+                end_lineno=None,
+                end_col_offset=None,
+            )
+            for arg in args
+        ]
 
     default_nodes: list[nodes.NodeNG] | None
     if defaults is None:
-        default_nodes = None
+        default_nodes = []
     else:
         default_nodes = []
         for default in defaults:
@@ -188,7 +191,7 @@ def build_function(
 
     kwonlydefault_nodes: list[nodes.NodeNG | None] | None
     if kwonlydefaults is None:
-        kwonlydefault_nodes = None
+        kwonlydefault_nodes = []
     else:
         kwonlydefault_nodes = []
         for kwonlydefault in kwonlydefaults:
@@ -196,8 +199,6 @@ def build_function(
             kwonlydefault_node.parent = argsnode
             kwonlydefault_nodes.append(kwonlydefault_node)
 
-    # We set the lineno and col_offset to 0 because we don't have any
-    # information about the location of the kwonly and posonlyargs.
     argsnode.postinit(
         args=arguments,
         defaults=default_nodes,
@@ -230,10 +231,10 @@ def build_function(
     )
     func.postinit(
         args=argsnode,
-        body=[],
+        body=None,
         doc_node=nodes.Const(value=doc) if doc else None,
     )
-    if args:
+    if defaults:
         register_arguments(func)
     return func
 
