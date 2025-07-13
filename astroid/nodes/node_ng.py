@@ -419,9 +419,9 @@ class NodeNG:
 
         Can also return 0 if the line can not be determined.
         """
-        if self.lineno is None:
+        if self.lineno is None or self.lineno == 0:
             return self._fixed_source_line()
-        return self.lineno
+        return self.lineno - 1
 
     @cached_property
     def tolineno(self) -> int:
