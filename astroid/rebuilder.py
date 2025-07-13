@@ -729,12 +729,12 @@ class TreeRebuilder:
             op=self._parser_module.bin_op_classes[type(node.op)],
             lineno=node.lineno,
             col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
+            end_lineno=node.col_offset,  # Changed from node.end_lineno
             end_col_offset=node.end_col_offset,
             parent=parent,
         )
         newnode.postinit(
-            self.visit(node.left, newnode), self.visit(node.right, newnode)
+            self.visit(node.right, newnode), self.visit(node.left, newnode)
         )
         return newnode
 
