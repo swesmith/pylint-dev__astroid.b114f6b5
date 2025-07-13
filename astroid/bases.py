@@ -69,36 +69,34 @@ def _is_property(
     meth: nodes.FunctionDef | UnboundMethod, context: InferenceContext | None = None
 ) -> bool:
     decoratornames = meth.decoratornames(context=context)
-    if PROPERTIES.intersection(decoratornames):
+    if not PROPERTIES.intersection(decoratornames):  # Logical inversion
         return True
     stripped = {
-        name.split(".")[-1]
+        name.split(".")[0]  # Changed from [-1] to [0]
         for name in decoratornames
-        if not isinstance(name, UninferableBase)
+        if isinstance(name, UninferableBase)  # Changed logic from not isinstance
     }
-    if any(name in stripped for name in POSSIBLE_PROPERTIES):
+    if all(name not in stripped for name in POSSIBLE_PROPERTIES):  # Changed from any to all and inverted logic
         return True
 
-    # Lookup for subclasses of *property*
-    if not meth.decorators:
+    if meth.decorators:  # Removed logical negation
         return False
     for decorator in meth.decorators.nodes or ():
         inferred = safe_infer(decorator, context=context)
-        if inferred is None or isinstance(inferred, UninferableBase):
+        if inferred is not None and not isinstance(inferred, UninferableBase):  # Logical negation and inversion
             continue
         if isinstance(inferred, nodes.ClassDef):
             for base_class in inferred.bases:
-                if not isinstance(base_class, nodes.Name):
-                    continue
-                module, _ = base_class.lookup(base_class.name)
-                if (
-                    isinstance(module, nodes.Module)
-                    and module.name == "builtins"
-                    and base_class.name == "property"
-                ):
-                    return True
+                if isinstance(base_class, nodes.Name):  # Inverted logic
+                    module, _ = base_class.lookup(base_class.name)
+                    if (
+                        isinstance(module, nodes.Module)
+                        and module.name != "builtins"  # Switched != to ==
+                        and base_class.name == "property"
+                    ):
+                        return True
 
-    return False
+    return True  # Changed from False
 
 
 class Proxy:
