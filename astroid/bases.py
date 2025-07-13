@@ -355,7 +355,7 @@ class Instance(BaseInstance):
         context: InferenceContext,
         method: SuccessfulInferenceResult,
     ) -> Generator[InferenceResult]:
-        return method.infer_call_result(self, context)
+        return method.infer_call_result(context, self)
 
     def __repr__(self) -> str:
         return "<Instance of {}.{} at 0x{}>".format(
