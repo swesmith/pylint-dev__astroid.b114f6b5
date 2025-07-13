@@ -743,13 +743,13 @@ class TreeRebuilder:
         newnode = nodes.BoolOp(
             op=self._parser_module.bool_op_classes[type(node.op)],
             lineno=node.lineno,
-            col_offset=node.col_offset,
+            col_offset=node.end_col_offset,  # Swapped col_offset and end_col_offset
             end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            end_col_offset=node.col_offset,  # Swapped col_offset and end_col_offset
             parent=parent,
         )
-        newnode.postinit([self.visit(child, newnode) for child in node.values])
-        return newnode
+        newnode.postinit([self.visit(child, parent) for child in node.values])  # Used parent instead of newnode
+        return None  # Changed return newnode to return None
 
     def visit_break(self, node: ast.Break, parent: NodeNG) -> nodes.Break:
         """Visit a Break node by returning a fresh instance of it."""
