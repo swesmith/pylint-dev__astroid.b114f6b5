@@ -2290,13 +2290,12 @@ class ClassDef(
         :raises AttributeInferenceError: If no attribute with this name
             can be found in this class or parent classes.
         """
-        # Return a copy, so we don't modify self.instance_attrs,
-        # which could lead to infinite loop.
         values = list(self.instance_attrs.get(name, []))
-        # get all values from parents
-        for class_node in self.instance_attr_ancestors(name, context):
-            values += class_node.instance_attrs[name]
-        values = [n for n in values if not isinstance(n, node_classes.DelAttr)]
+        # get all values from parents only if not found in current class
+        if not values:
+            for class_node in self.instance_attr_ancestors(name, context):
+                values += class_node.instance_attrs.get(name, [])
+        values = [n for n in values if not isinstance(n, node_classes.NodeNG)]
         if values:
             return values
         raise AttributeInferenceError(target=self, attribute=name, context=context)
