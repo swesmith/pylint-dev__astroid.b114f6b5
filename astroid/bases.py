@@ -164,10 +164,6 @@ def _infer_stmts(
         context = InferenceContext()
 
     for stmt in stmts:
-        if isinstance(stmt, UninferableBase):
-            yield stmt
-            inferred = True
-            continue
         context.lookupname = stmt._infer_name(frame, name)
         try:
             stmt_constraints: set[Constraint] = set()
@@ -195,7 +191,6 @@ def _infer_stmts(
             frame=frame,
             context=context,
         )
-
 
 def _infer_method_result_truth(
     instance: Instance, method_name: str, context: InferenceContext
