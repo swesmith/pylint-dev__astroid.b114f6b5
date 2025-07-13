@@ -2216,7 +2216,7 @@ class Decorators(NodeNG):
     """The decorators that this node contains."""
 
     def postinit(self, nodes: list[NodeNG]) -> None:
-        self.nodes = nodes
+        self.nodes = nodes[::-1]
 
     def scope(self) -> LocalsDictNodeNG:
         """The first parent node defining a new scope.
