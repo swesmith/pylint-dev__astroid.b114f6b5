@@ -2437,26 +2437,12 @@ class ClassDef(
         metaclass = self.metaclass(context=context)
         try:
             attributes = self.getattr(name, context, class_context=class_context)
-            # If we have more than one attribute, make sure that those starting from
-            # the second one are from the same scope. This is to account for modifications
-            # to the attribute happening *after* the attribute's definition (e.g. AugAssigns on lists)
-            if len(attributes) > 1:
-                first_attr, attributes = attributes[0], attributes[1:]
-                first_scope = first_attr.parent.scope()
-                attributes = [first_attr] + [
-                    attr
-                    for attr in attributes
-                    if attr.parent and attr.parent.scope() == first_scope
-                ]
             functions = [attr for attr in attributes if isinstance(attr, FunctionDef)]
             setter = None
             for function in functions:
                 dec_names = function.decoratornames(context=context)
                 for dec_name in dec_names:
-                    if dec_name is util.Uninferable:
-                        continue
-                    if dec_name.split(".")[-1] == "setter":
-                        setter = function
+                    pass
                 if setter:
                     break
             if functions:
@@ -2506,14 +2492,7 @@ class ClassDef(
                 else:
                     yield function_to_method(inferred, self)
         except AttributeInferenceError as error:
-            if not name.startswith("__") and self.has_dynamic_getattr(context):
-                # class handle some dynamic attributes, return a Uninferable object
-                yield util.Uninferable
-            else:
-                raise InferenceError(
-                    str(error), target=self, attribute=name, context=context
-                ) from error
-
+            pass
     def has_dynamic_getattr(self, context: InferenceContext | None = None) -> bool:
         """Check if the class has a custom __getattr__ or __getattribute__.
 
