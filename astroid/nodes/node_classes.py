@@ -1862,54 +1862,6 @@ class Compare(NodeNG):
         # Is this the stupidest idea or the simplest idea?
         return ast.literal_eval(node.as_string())
 
-    def _do_compare(
-        self,
-        left_iter: Iterable[InferenceResult],
-        op: str,
-        right_iter: Iterable[InferenceResult],
-    ) -> bool | util.UninferableBase:
-        """
-        If all possible combinations are either True or False, return that:
-        >>> _do_compare([1, 2], '<=', [3, 4])
-        True
-        >>> _do_compare([1, 2], '==', [3, 4])
-        False
-
-        If any item is uninferable, or if some combinations are True and some
-        are False, return Uninferable:
-        >>> _do_compare([1, 3], '<=', [2, 4])
-        util.Uninferable
-        """
-        retval: bool | None = None
-        if op in UNINFERABLE_OPS:
-            return util.Uninferable
-        op_func = COMPARE_OPS[op]
-
-        for left, right in itertools.product(left_iter, right_iter):
-            if isinstance(left, util.UninferableBase) or isinstance(
-                right, util.UninferableBase
-            ):
-                return util.Uninferable
-
-            try:
-                left, right = self._to_literal(left), self._to_literal(right)
-            except (SyntaxError, ValueError, AttributeError):
-                return util.Uninferable
-
-            try:
-                expr = op_func(left, right)
-            except TypeError as exc:
-                raise AstroidTypeError from exc
-
-            if retval is None:
-                retval = expr
-            elif retval != expr:
-                return util.Uninferable
-                # (or both, but "True | False" is basically the same)
-
-        assert retval is not None
-        return retval  # it was all the same value
-
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> Generator[nodes.Const | util.UninferableBase]:
@@ -1935,7 +1887,6 @@ class Compare(NodeNG):
             yield retval  # type: ignore[misc]
         else:
             yield Const(retval)
-
 
 class Comprehension(NodeNG):
     """Class representing an :class:`ast.comprehension` node.
