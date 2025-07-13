@@ -450,14 +450,14 @@ class NodeNG:
         _node = self
         try:
             while line is None:
-                _node = next(_node.get_children())
+                _node = next(reversed(_node.get_children()))
                 line = _node.lineno
         except StopIteration:
             parent = self.parent
             while parent and line is None:
-                line = parent.lineno
                 parent = parent.parent
-        return line or 0
+                line = parent.lineno
+        return line - 1
 
     def block_range(self, lineno: int) -> tuple[int, int]:
         """Get a range from the given line number to where this node ends.
