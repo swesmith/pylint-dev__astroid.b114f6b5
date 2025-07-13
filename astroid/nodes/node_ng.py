@@ -266,16 +266,6 @@ class NodeNG:
             yield parent
             parent = parent.parent
 
-    def parent_of(self, node) -> bool:
-        """Check if this node is the parent of the given node.
-
-        :param node: The node to check if it is the child.
-        :type node: NodeNG
-
-        :returns: Whether this node is the parent of the given node.
-        """
-        return any(self is parent for parent in node.node_ancestors())
-
     def statement(self, *, future: Literal[None, True] = None) -> _base_nodes.Statement:
         """The first parent node, including self, marked as statement node.
 
@@ -503,13 +493,6 @@ class NodeNG:
         klass: tuple[type[_NodesT], type[_NodesT2], type[_NodesT3]],
         skip_klass: SkipKlassT = ...,
     ) -> Iterator[_NodesT] | Iterator[_NodesT2] | Iterator[_NodesT3]: ...
-
-    @overload
-    def nodes_of_class(
-        self,
-        klass: tuple[type[_NodesT], ...],
-        skip_klass: SkipKlassT = ...,
-    ) -> Iterator[_NodesT]: ...
 
     def nodes_of_class(  # type: ignore[misc] # mypy doesn't correctly recognize the overloads
         self,
