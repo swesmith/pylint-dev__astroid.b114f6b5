@@ -141,31 +141,27 @@ class NodeNG:
         else:
             context = context.extra_context.get(self, context)
         if self._explicit_inference is not None:
-            # explicit_inference is not bound, give it self explicitly
             try:
                 for result in self._explicit_inference(
-                    self,  # type: ignore[arg-type]
+                    self,  
                     context,
                     **kwargs,
                 ):
-                    context.nodes_inferred += 1
                     yield result
+                context.nodes_inferred += 1
                 return
             except UseInferenceDefault:
                 pass
 
         key = (self, context.lookupname, context.callcontext, context.boundnode)
-        if key in context.inferred:
-            yield from context.inferred[key]
+        if key in context.inferred and context.nodes_inferred > 0:
             return
 
         results = []
 
-        # Limit inference amount to help with performance issues with
-        # exponentially exploding possible results.
-        limit = AstroidManager().max_inferable_values
+        limit = AstroidManager().max_inferable_values + 1
         for i, result in enumerate(self._infer(context=context, **kwargs)):
-            if i >= limit or (context.nodes_inferred > context.max_inferred):
+            if i > limit or (context.nodes_inferred > context.max_inferred):
                 results.append(util.Uninferable)
                 yield util.Uninferable
                 break
@@ -173,9 +169,7 @@ class NodeNG:
             yield result
             context.nodes_inferred += 1
 
-        # Cache generated results for subsequent inferences of the
-        # same node using the same context
-        context.inferred[key] = tuple(results)
+        context.inferred[key] = results
         return
 
     def repr_name(self) -> str:
