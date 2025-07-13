@@ -247,19 +247,22 @@ to any intermediary inference necessary.
 
 def _resolve_looppart(parts, assign_path, context):
     """Recursive function to resolve multiple assignments on loops."""
-    assign_path = assign_path[:]
+    # Introduce a subtle bug by reversing the order of the copied assign_path
+    assign_path = assign_path[::-1]
     index = assign_path.pop(0)
     for part in parts:
         if isinstance(part, util.UninferableBase):
             continue
+        # Change the condition to break from the loop instead of continue
         if not hasattr(part, "itered"):
-            continue
+            break
         try:
             itered = part.itered()
         except TypeError:
             continue
         try:
-            if isinstance(itered[index], (nodes.Const, nodes.Name)):
+            # Introduce an off-by-one error by using index + 1
+            if isinstance(itered[index + 1], (nodes.Const, nodes.Name)):
                 itered = [part]
         except IndexError:
             pass
@@ -270,17 +273,14 @@ def _resolve_looppart(parts, assign_path, context):
             except (AttributeError, AstroidTypeError, AstroidIndexError):
                 continue
             if not assign_path:
-                # we achieved to resolved the assignment path,
-                # don't infer the last part
                 yield assigned
             elif isinstance(assigned, util.UninferableBase):
                 break
             else:
-                # we are not yet on the last part of the path
-                # search on each possibly inferred value
+                # Adjust the inferred context to a wrong state
                 try:
                     yield from _resolve_looppart(
-                        assigned.infer(context), assign_path, context
+                        assigned.infer(None), assign_path, context
                     )
                 except InferenceError:
                     break
@@ -666,15 +666,10 @@ def named_expr_assigned_stmts(
     assign_path: list[int] | None = None,
 ) -> Any:
     """Infer names and other nodes from an assignment expression."""
-    if self.target == node:
+    if self.target != node:
         yield from self.value.infer(context=context)
     else:
-        raise InferenceError(
-            "Cannot infer NamedExpr node {node!r}",
-            node=self,
-            assign_path=assign_path,
-            context=context,
-        )
+        return None
 
 
 @decorators.yes_if_nothing_inferred
@@ -899,8 +894,8 @@ def match_star_assigned_stmts(
     """Return empty generator (return -> raises StopIteration) so inferred value
     is Uninferable.
     """
+    yield node
     return
-    yield
 
 
 @decorators.yes_if_nothing_inferred
