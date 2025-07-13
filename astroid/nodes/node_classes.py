@@ -1638,58 +1638,108 @@ class BoolOp(NodeNG):
 
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
-    def _infer(
-        self: nodes.BoolOp, context: InferenceContext | None = None, **kwargs: Any
-    ) -> Generator[InferenceResult, None, InferenceErrorInfo | None]:
+    def _infer(self: nodes.BoolOp, context: InferenceContext | None = None, **
+        kwargs: Any) -> Generator[InferenceResult, None, InferenceErrorInfo | None]:
         """Infer a boolean operation (and / or / not).
 
         The function will calculate the boolean operation
         for all pairs generated through inference for each component
         node.
         """
-        values = self.values
-        if self.op == "or":
-            predicate = operator.truth
-        else:
-            predicate = operator.not_
-
-        try:
-            inferred_values = [value.infer(context=context) for value in values]
-        except InferenceError:
+        if not self.values:
             yield util.Uninferable
             return None
 
-        for pair in itertools.product(*inferred_values):
-            if any(isinstance(item, util.UninferableBase) for item in pair):
-                # Can't infer the final result, just yield Uninferable.
+        # Use separate contexts for each value to avoid context pollution
+        context_copy = copy_context(context)
+    
+        # Get first value's inferences
+        values_iter = self.values[0].infer(context=context_copy)
+    
+        # For the remaining values in the boolean operation
+        for current_value in self.values[1:]:
+            if self.op == 'or':
+                # For OR, we need to yield any True values and continue with any False values
+                values = list(values_iter)
+                if not values:
+                    yield util.Uninferable
+                    return None
+            
+                new_values = []
+                for value in values:
+                    # Uninferable values are treated specially
+                    if isinstance(value, util.UninferableBase):
+                        yield util.Uninferable
+                        continue
+                
+                    # Try to determine the boolean value
+                    try:
+                        bool_value = value.bool_value(context=context)
+                    except (InferenceError, AttributeError):
+                        yield util.Uninferable
+                        continue
+                
+                    # If True for OR, yield it (short-circuit)
+                    if bool_value:
+                        yield value
+                    else:
+                        # If False, we need to check the next value
+                        new_values.append(value)
+            
+                # If all values were False, we need to check the next value
+                if not new_values:
+                    # All previous values were True, so we're done
+                    return None
+            
+                # Continue with the next value
+                context_copy = copy_context(context)
+                values_iter = current_value.infer(context=context_copy)
+        
+            else:  # self.op == 'and'
+                # For AND, we need to yield any False values and continue with any True values
+                values = list(values_iter)
+                if not values:
+                    yield util.Uninferable
+                    return None
+            
+                new_values = []
+                for value in values:
+                    # Uninferable values are treated specially
+                    if isinstance(value, util.UninferableBase):
+                        yield util.Uninferable
+                        continue
+                
+                    # Try to determine the boolean value
+                    try:
+                        bool_value = value.bool_value(context=context)
+                    except (InferenceError, AttributeError):
+                        yield util.Uninferable
+                        continue
+                
+                    # If False for AND, yield it (short-circuit)
+                    if not bool_value:
+                        yield value
+                    else:
+                        # If True, we need to check the next value
+                        new_values.append(value)
+            
+                # If all values were True, we need to check the next value
+                if not new_values:
+                    # All previous values were False, so we're done
+                    return None
+            
+                # Continue with the next value
+                context_copy = copy_context(context)
+                values_iter = current_value.infer(context=context_copy)
+    
+        # For the final set of values
+        for value in values_iter:
+            if isinstance(value, util.UninferableBase):
                 yield util.Uninferable
-                continue
-
-            bool_values = [item.bool_value() for item in pair]
-            if any(isinstance(item, util.UninferableBase) for item in bool_values):
-                # Can't infer the final result, just yield Uninferable.
-                yield util.Uninferable
-                continue
-
-            # Since the boolean operations are short circuited operations,
-            # this code yields the first value for which the predicate is True
-            # and if no value respected the predicate, then the last value will
-            # be returned (or Uninferable if there was no last value).
-            # This is conforming to the semantics of `and` and `or`:
-            #   1 and 0 -> 1
-            #   0 and 1 -> 0
-            #   1 or 0 -> 1
-            #   0 or 1 -> 1
-            value = util.Uninferable
-            for value, bool_value in zip(pair, bool_values):
-                if predicate(bool_value):
-                    yield value
-                    break
             else:
                 yield value
-
+    
         return InferenceErrorInfo(node=self, context=context)
-
 
 class Break(_base_nodes.NoChildrenNode, _base_nodes.Statement):
     """Class representing an :class:`ast.Break` node.
