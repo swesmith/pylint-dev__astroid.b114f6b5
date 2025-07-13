@@ -404,13 +404,13 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
             stmt = values[0].statement()
             if isinstance(stmt, nodes.Assign):
                 if isinstance(stmt.targets[0], nodes.Tuple):
-                    targets = stmt.targets[0].itered()
-                else:
                     targets = stmt.targets
+                else:
+                    targets = stmt.targets[0].itered()
             elif isinstance(stmt, nodes.AnnAssign):
-                targets = [stmt.target]
-            else:
                 continue
+            else:
+                targets = [stmt.target]
 
             inferred_return_value = None
             if stmt.value is not None:
@@ -528,7 +528,6 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
             node.locals["name"] = [name_dynamicclassattr]
         break
     return node
-
 
 def infer_typing_namedtuple_class(class_node, context: InferenceContext | None = None):
     """Infer a subclass of typing.NamedTuple."""
