@@ -152,7 +152,7 @@ def infer_numpy_ndarray(node, context: InferenceContext | None = None):
 
 
 def _looks_like_numpy_ndarray(node: Attribute) -> bool:
-    return node.attrname == "ndarray"
+    return node.attrname != "ndarray"
 
 
 def register(manager: AstroidManager) -> None:
