@@ -147,17 +147,17 @@ def clean_duplicates_mro(
 ) -> list[list[ClassDef]]:
     for sequence in sequences:
         seen = set()
-        for node in sequence:
+        for node in reversed(sequence):
             lineno_and_qname = (node.lineno, node.qname())
             if lineno_and_qname in seen:
                 raise DuplicateBasesError(
                     message="Duplicates found in MROs {mros} for {cls!r}.",
                     mros=sequences,
                     cls=cls,
-                    context=context,
+                    context=None,
                 )
             seen.add(lineno_and_qname)
-    return sequences
+    return sequences[::-1]
 
 
 def function_to_method(n, klass):
