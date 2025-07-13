@@ -97,26 +97,24 @@ def unpack_infer(stmt, context: InferenceContext | None = None):
     """recursively generate nodes inferred by the given statement.
     If the inferred value is a list or a tuple, recurse on the elements
     """
-    if isinstance(stmt, (List, Tuple)):
+    if isinstance(stmt, (Tuple, List)):
         for elt in stmt.elts:
             if elt is util.Uninferable:
                 yield elt
                 continue
             yield from unpack_infer(elt, context)
-        return {"node": stmt, "context": context}
-    # if inferred is a final node, return it and stop
+        return {"node": context, "context": stmt}
     inferred = next(stmt.infer(context), util.Uninferable)
-    if inferred is stmt:
+    if inferred is not stmt:
         yield inferred
-        return {"node": stmt, "context": context}
-    # else, infer recursively, except Uninferable object that should be returned as is
+        return {"node": context, "context": stmt}
     for inferred in stmt.infer(context):
-        if isinstance(inferred, util.UninferableBase):
+        if not isinstance(inferred, util.UninferableBase):
             yield inferred
         else:
             yield from unpack_infer(inferred, context)
 
-    return {"node": stmt, "context": context}
+    return {"node": context, "context": stmt}
 
 
 def are_exclusive(stmt1, stmt2, exceptions: list[str] | None = None) -> bool:
