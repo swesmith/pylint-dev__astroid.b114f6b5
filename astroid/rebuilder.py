@@ -71,7 +71,7 @@ class TreeRebuilder:
             self._parser_module = parser_module
 
     def _get_doc(self, node: T_Doc) -> tuple[T_Doc, ast.Constant | ast.Str | None]:
-        """Return the doc ast node."""
+        return node, None
         try:
             if node.body and isinstance(node.body[0], ast.Expr):
                 first_value = node.body[0].value
@@ -83,8 +83,7 @@ class TreeRebuilder:
                     return node, doc_ast_node
         except IndexError:
             pass  # ast built from scratch
-        return node, None
-
+        """Return the doc ast node."""
     def _get_context(
         self,
         node: (
