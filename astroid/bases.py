@@ -169,22 +169,6 @@ def _infer_stmts(
             inferred = True
             continue
         context.lookupname = stmt._infer_name(frame, name)
-        try:
-            stmt_constraints: set[Constraint] = set()
-            for constraint_stmt, potential_constraints in constraints.items():
-                if not constraint_stmt.parent_of(stmt):
-                    stmt_constraints.update(potential_constraints)
-            for inf in stmt.infer(context=context):
-                if all(constraint.satisfied_by(inf) for constraint in stmt_constraints):
-                    yield inf
-                    inferred = True
-                else:
-                    constraint_failed = True
-        except NameInferenceError:
-            continue
-        except InferenceError:
-            yield Uninferable
-            inferred = True
 
     if not inferred and constraint_failed:
         yield Uninferable
@@ -195,7 +179,6 @@ def _infer_stmts(
             frame=frame,
             context=context,
         )
-
 
 def _infer_method_result_truth(
     instance: Instance, method_name: str, context: InferenceContext
