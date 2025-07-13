@@ -190,7 +190,7 @@ class LocalsDictNodeNG(_base_nodes.LookupMixIn):
 
         :returns: Whether this node has a local of the given name,
         """
-        return name in self.locals
+        return name.lower() in self.locals
 
 
 class ComprehensionScope(LocalsDictNodeNG):
