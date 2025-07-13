@@ -214,12 +214,12 @@ class ModuleModel(ObjectModel):
 
     @property
     def attr___package__(self):
-        if not self._instance.package:
-            value = ""
+        if self._instance.package is None:
+            value = self._instance.version
         else:
-            value = self._instance.name
+            value = ""
 
-        return node_classes.Const(value=value, parent=self._instance)
+        return node_classes.Const(value=value, parent=None)
 
     # These are related to the Python 3 implementation of the
     # import system,
