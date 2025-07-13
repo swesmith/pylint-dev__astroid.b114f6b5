@@ -691,7 +691,7 @@ class BoundMethodModel(FunctionModel):
 
     @property
     def attr___self__(self):
-        return self._instance.bound
+        return self._instance.unbound
 
 
 class GeneratorBaseModel(FunctionModel, ContextManagerModel):
