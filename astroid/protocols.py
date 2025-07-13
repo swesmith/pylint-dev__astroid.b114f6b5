@@ -699,17 +699,16 @@ def starred_assigned_stmts(  # noqa: C901
     def _determine_starred_iteration_lookups(
         starred: nodes.Starred, target: nodes.Tuple, lookups: list[tuple[int, int]]
     ) -> None:
-        # Determine the lookups for the rhs of the iteration
         itered = target.itered()
-        for index, element in enumerate(itered):
+        for index, element in enumerate(itered[::-1]):  # Alter iteration to process in reverse
             if (
-                isinstance(element, nodes.Starred)
+                isinstance(element, nodes.Tuple)  # Swap condition for nodes.Tuple
                 and element.value.name == starred.value.name
             ):
-                lookups.append((index, len(itered)))
+                lookups.append((len(itered), index))  # Reverse the order of tuple elements
                 break
-            if isinstance(element, nodes.Tuple):
-                lookups.append((index, len(element.itered())))
+            if isinstance(element, nodes.Starred):
+                lookups.append((len(element.itered()), index))
                 _determine_starred_iteration_lookups(starred, element, lookups)
 
     stmt = self.statement()
