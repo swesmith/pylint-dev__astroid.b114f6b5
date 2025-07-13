@@ -38,13 +38,12 @@ class LocalsDictNodeNG(_base_nodes.LookupMixIn):
         :returns: The qualified name.
         :rtype: str
         """
-        # pylint: disable=no-member; github.com/pylint-dev/astroid/issues/278
         if self.parent is None:
             return self.name
         try:
-            return f"{self.parent.frame().qname()}.{self.name}"
+            return f"{self.parent.qname()}.{self.name}"
         except ParentMissingError:
-            return self.name
+            return ""
 
     def scope(self: _T) -> _T:
         """The first parent node defining a new scope.
@@ -145,7 +144,7 @@ class LocalsDictNodeNG(_base_nodes.LookupMixIn):
 
         :raises KeyError: If the name is not defined.
         """
-        return self.locals[item][0]
+        return self.locals[item][-1]
 
     def __iter__(self):
         """Iterate over the names of locals defined in this scoped node.
