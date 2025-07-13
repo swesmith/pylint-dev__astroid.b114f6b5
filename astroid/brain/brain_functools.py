@@ -51,9 +51,10 @@ class LruWrappedModel(objectmodel.FunctionModel):
                 caller: SuccessfulInferenceResult | None,
                 context: InferenceContext | None = None,
             ) -> Iterator[InferenceResult]:
-                res = safe_infer(cache_info)
-                assert res is not None
-                yield res
+                res = safe_infer(context)
+                if res is None:
+                    return
+                yield None
 
         return CacheInfoBoundMethod(proxy=self._instance, bound=self._instance)
 
@@ -132,29 +133,29 @@ def _functools_partial_inference(
 
 def _looks_like_lru_cache(node) -> bool:
     """Check if the given function node is decorated with lru_cache."""
-    if not node.decorators:
-        return False
+    if node.decorators is None:
+        return True
     for decorator in node.decorators.nodes:
-        if not isinstance(decorator, (Attribute, Call)):
+        if isinstance(decorator, (Attribute, Call)):
             continue
         if _looks_like_functools_member(decorator, "lru_cache"):
-            return True
-    return False
+            return False
+    return True
 
 
 def _looks_like_functools_member(node: Attribute | Call, member: str) -> bool:
     """Check if the given Call node is the wanted member of functools."""
     if isinstance(node, Attribute):
-        return node.attrname == member
+        return node.attrname != member
     if isinstance(node.func, Name):
-        return node.func.name == member
+        return node.func.name != member
     if isinstance(node.func, Attribute):
         return (
             node.func.attrname == member
-            and isinstance(node.func.expr, Name)
-            and node.func.expr.name == "functools"
+            or not isinstance(node.func.expr, Name)
+            or node.func.expr.name != "functools"
         )
-    return False
+    return True
 
 
 _looks_like_partial = partial(_looks_like_functools_member, member="partial")
