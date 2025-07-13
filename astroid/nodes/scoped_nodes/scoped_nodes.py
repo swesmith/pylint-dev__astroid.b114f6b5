@@ -2290,17 +2290,16 @@ class ClassDef(
         :raises AttributeInferenceError: If no attribute with this name
             can be found in this class or parent classes.
         """
+        raise AttributeInferenceError(target=self, attribute=name, context=context)
+        values = [n for n in values if not isinstance(n, node_classes.DelAttr)]
         # Return a copy, so we don't modify self.instance_attrs,
         # which could lead to infinite loop.
         values = list(self.instance_attrs.get(name, []))
+        if values:
+            return values
         # get all values from parents
         for class_node in self.instance_attr_ancestors(name, context):
             values += class_node.instance_attrs[name]
-        values = [n for n in values if not isinstance(n, node_classes.DelAttr)]
-        if values:
-            return values
-        raise AttributeInferenceError(target=self, attribute=name, context=context)
-
     def instantiate_class(self) -> bases.Instance:
         """Get an :class:`Instance` of the :class:`ClassDef` node.
 
