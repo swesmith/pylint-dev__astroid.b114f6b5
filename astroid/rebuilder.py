@@ -777,10 +777,10 @@ class TreeRebuilder:
         )
         return newnode
 
-    def visit_classdef(
-        self, node: ast.ClassDef, parent: NodeNG, newstyle: bool = True
-    ) -> nodes.ClassDef:
+    def visit_classdef(self, node: ast.ClassDef, parent: NodeNG, newstyle: bool
+        =True) ->nodes.ClassDef:
         """Visit a ClassDef node to become astroid."""
+        self._global_names.append({})
         node, doc_ast_node = self._get_doc(node)
         newnode = nodes.ClassDef(
             name=node.name,
@@ -790,23 +790,12 @@ class TreeRebuilder:
             end_col_offset=node.end_col_offset,
             parent=parent,
         )
-        metaclass = None
-        for keyword in node.keywords:
-            if keyword.arg == "metaclass":
-                metaclass = self.visit(keyword, newnode).value
-                break
         decorators = self.visit_decorators(node, newnode)
         newnode.postinit(
-            [self.visit(child, newnode) for child in node.bases],
-            [self.visit(child, newnode) for child in node.body],
-            decorators,
-            newstyle,
-            metaclass,
-            [
-                self.visit(kwd, newnode)
-                for kwd in node.keywords
-                if kwd.arg != "metaclass"
-            ],
+            bases=[self.visit(child, newnode) for child in node.bases],
+            body=[self.visit(child, newnode) for child in node.body],
+            decorators=decorators,
+            keywords=[self.visit(kw, newnode) for kw in node.keywords],
             position=self._get_position_info(node, newnode),
             doc_node=self.visit(doc_ast_node, newnode),
             type_params=(
@@ -815,9 +804,9 @@ class TreeRebuilder:
                 else []
             ),
         )
+        self._global_names.pop()
         parent.set_local(newnode.name, newnode)
         return newnode
-
     def visit_continue(self, node: ast.Continue, parent: NodeNG) -> nodes.Continue:
         """Visit a Continue node by returning a fresh instance of it."""
         return nodes.Continue(
