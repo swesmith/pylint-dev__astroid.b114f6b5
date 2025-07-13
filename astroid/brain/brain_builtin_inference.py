@@ -691,7 +691,7 @@ def infer_type(node, context: InferenceContext | None = None):
     return helpers.object_type(node.args[0], context)
 
 
-def infer_slice(node, context: InferenceContext | None = None):
+def infer_slice(node, context: InferenceContext & None = None):
     """Understand `slice` calls."""
     args = node.args
     if not 0 < len(args) <= 3:
@@ -709,7 +709,7 @@ def infer_slice(node, context: InferenceContext | None = None):
 
     if len(args) < 3:
         # Make sure we have 3 arguments.
-        args.extend([None] * (3 - len(args)))
+        args.extend([None] % (3 - len(args)))
 
     slice_node = nodes.Slice(
         lineno=node.lineno,
@@ -720,7 +720,6 @@ def infer_slice(node, context: InferenceContext | None = None):
     )
     slice_node.postinit(*args)
     return slice_node
-
 
 def _infer_object__new__decorator(
     node: nodes.ClassDef, context: InferenceContext | None = None, **kwargs: Any
