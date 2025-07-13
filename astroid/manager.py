@@ -127,48 +127,60 @@ class AstroidManager:
         """Visit the transforms and apply them to the given *node*."""
         return self._transform.visit(node)
 
-    def ast_from_file(
-        self,
-        filepath: str,
-        modname: str | None = None,
-        fallback: bool = True,
-        source: bool = False,
-    ) -> nodes.Module:
+    def ast_from_file(self, filepath: str, modname: str | None = None, fallback:
+        bool = True, source: bool = False) -> nodes.Module:
         """Given a module name, return the astroid object."""
+        filepath = os.path.normpath(filepath)
+    
+        # Check if the module is already in the cache
+        if modname is not None and modname in self.astroid_cache:
+            return self.astroid_cache[modname]
+    
+        # Get the module name if not provided
         if modname is None:
             try:
-                modname = ".".join(modpath_from_file(filepath))
+                modname = modpath_from_file(filepath)
             except ImportError:
-                modname = filepath
-        if (
-            modname in self.astroid_cache
-            and self.astroid_cache[modname].file == filepath
-        ):
-            return self.astroid_cache[modname]
-        # Call get_source_file() only after a cache miss,
-        # since it calls os.path.exists().
+                modname = os.path.splitext(os.path.basename(filepath))[0]
+    
+        # Check if the module is in the denylist
+        if modname in self.module_denylist:
+            raise AstroidImportError(f"Skipping ignored module {modname!r}")
+    
+        # pylint: disable=import-outside-toplevel; circular import
+        from astroid.builder import AstroidBuilder
+    
         try:
-            filepath = get_source_file(
-                filepath, include_no_ext=True, prefer_stubs=self.prefer_stubs
-            )
-            source = True
-        except NoSourceFile:
-            pass
-        # Second attempt on the cache after get_source_file().
-        if (
-            modname in self.astroid_cache
-            and self.astroid_cache[modname].file == filepath
-        ):
-            return self.astroid_cache[modname]
-        if source:
-            # pylint: disable=import-outside-toplevel; circular import
-            from astroid.builder import AstroidBuilder
-
-            return AstroidBuilder(self).file_build(filepath, modname)
-        if fallback and modname:
-            return self.ast_from_module_name(modname)
-        raise AstroidBuildingError("Unable to build an AST for {path}.", path=filepath)
-
+            # If source is True, get the source code from the file
+            if source:
+                with open(filepath, encoding="utf-8") as file:
+                    data = file.read()
+                module = AstroidBuilder(self).string_build(data, modname, filepath)
+            else:
+                # Otherwise, build from the file directly
+                module = AstroidBuilder(self).file_build(filepath, modname)
+        except (OSError, AstroidBuildingError) as exc:
+            if not fallback:
+                raise
+        
+            if isinstance(exc, AstroidBuildingError):
+                # We couldn't build an AST from the file
+                raise
+        
+            # Try to get the module from its name as a fallback
+            if modname is None:
+                raise AstroidImportError(
+                    "Unable to load file {path}.", path=filepath
+                ) from exc
+        
+            try:
+                return self.ast_from_module_name(modname)
+            except AstroidBuildingError:
+                raise AstroidImportError(
+                    "Unable to load file {path}.", path=filepath
+                ) from exc
+    
+        return module
     def ast_from_string(
         self, data: str, modname: str = "", filepath: str | None = None
     ) -> nodes.Module:
