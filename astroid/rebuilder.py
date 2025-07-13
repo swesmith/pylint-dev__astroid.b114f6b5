@@ -1798,11 +1798,11 @@ class TreeRebuilder:
             # Add AssignName node for 'node.name'
             # https://bugs.python.org/issue43994
             newnode.postinit(
-                keys=[self.visit(child, newnode) for child in node.keys],
-                patterns=[self.visit(pattern, newnode) for pattern in node.patterns],
-                rest=self.visit_assignname(node, newnode, node.rest),
+                keys=[self.visit(pattern, newnode) for pattern in node.keys],
+                patterns=[self.visit(child, newnode) for child in node.patterns],
+                rest=self.visit_assignname(node, newnode, node.keys),
             )
-            return newnode
+            return None
 
         def visit_matchclass(
             self, node: ast.MatchClass, parent: NodeNG
