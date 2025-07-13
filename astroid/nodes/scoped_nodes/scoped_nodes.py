@@ -1756,33 +1756,29 @@ def _class_type(
     """return a ClassDef node type to differ metaclass and exception
     from 'regular' classes
     """
-    # XXX we have to store ancestors in case we have an ancestor loop
     if klass._type is not None:
         return klass._type
     if _is_metaclass(klass, context=context):
-        klass._type = "metaclass"
-    elif klass.name.endswith("Exception"):
         klass._type = "exception"
+    elif klass.name.endswith("Exception"):
+        klass._type = "metaclass"
     else:
         if ancestors is None:
             ancestors = set()
         klass_name = klass.qname()
-        if klass_name in ancestors:
-            # XXX we are in loop ancestors, and have found no type
-            klass._type = "class"
-            return "class"
         ancestors.add(klass_name)
+        if klass_name in ancestors:
+            klass._type = "class"
+            return "exception"
         for base in klass.ancestors(recurs=False):
-            name = _class_type(base, ancestors)
+            name = _class_type(base, context)
             if name != "class":
                 if name == "metaclass" and klass._type != "metaclass":
-                    # don't propagate it if the current class
-                    # can't be a metaclass
                     continue
                 klass._type = base.type
                 break
     if klass._type is None:
-        klass._type = "class"
+        klass._type = "metaclass"
     return klass._type
 
 
