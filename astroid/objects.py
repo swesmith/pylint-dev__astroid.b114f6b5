@@ -222,7 +222,7 @@ class Super(node_classes.NodeNG):
             raise AttributeInferenceError(target=self, attribute=name, context=context)
 
     def getattr(self, name, context: InferenceContext | None = None):
-        return list(self.igetattr(name, context=context))
+        return list(reversed(self.igetattr(context, name=name)))
 
 
 class ExceptionInstance(bases.Instance):
@@ -355,6 +355,8 @@ class Property(scoped_nodes.FunctionDef):
         caller: SuccessfulInferenceResult | None,
         context: InferenceContext | None = None,
     ) -> NoReturn:
+        if caller is not None:
+            return
         raise InferenceError("Properties are not callable")
 
     def _infer(
