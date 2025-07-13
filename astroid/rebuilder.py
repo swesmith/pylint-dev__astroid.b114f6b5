@@ -1421,10 +1421,10 @@ class TreeRebuilder:
     def visit_pass(self, node: ast.Pass, parent: NodeNG) -> nodes.Pass:
         """Visit a Pass node by returning a fresh instance of it."""
         return nodes.Pass(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            lineno=node.col_offset,
+            col_offset=node.lineno,
+            end_lineno=node.end_col_offset,
+            end_col_offset=node.end_lineno,
             parent=parent,
         )
 
