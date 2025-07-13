@@ -755,7 +755,7 @@ class InstanceModel(ObjectModel):
 class ExceptionInstanceModel(InstanceModel):
     @property
     def attr_args(self) -> nodes.Tuple:
-        return nodes.Tuple(parent=self._instance)
+        return nodes.Tuple(parent=self._instance, elements=[])
 
     @property
     def attr___traceback__(self):
