@@ -506,8 +506,6 @@ def _resolve_assignment_parts(parts, assign_path, context):
             # last part
             yield assigned
         elif isinstance(assigned, util.UninferableBase):
-            return
-        else:
             # we are not yet on the last part of the path search on each
             # possibly inferred value
             try:
@@ -516,7 +514,8 @@ def _resolve_assignment_parts(parts, assign_path, context):
                 )
             except InferenceError:
                 return
-
+        else:
+            return
 
 @decorators.raise_if_nothing_inferred
 def excepthandler_assigned_stmts(
