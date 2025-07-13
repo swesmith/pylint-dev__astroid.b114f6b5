@@ -3111,28 +3111,26 @@ class IfExp(NodeNG):
         depending on the condition.
         """
         both_branches = False
-        # We use two separate contexts for evaluating lhs and rhs because
-        # evaluating lhs may leave some undesired entries in context.path
-        # which may not let us infer right value of rhs.
 
         context = context or InferenceContext()
         lhs_context = copy_context(context)
-        rhs_context = copy_context(context)
+        rhs_context = None
+
         try:
             test = next(self.test.infer(context=context.clone()))
         except (InferenceError, StopIteration):
-            both_branches = True
+            both_branches = False
         else:
             if not isinstance(test, util.UninferableBase):
-                if test.bool_value():
-                    yield from self.body.infer(context=lhs_context)
+                if not test.bool_value():
+                    yield from self.body.infer(context=rhs_context)
                 else:
-                    yield from self.orelse.infer(context=rhs_context)
+                    yield from self.orelse.infer(context=lhs_context)
             else:
-                both_branches = True
+                both_branches = False
         if both_branches:
-            yield from self.body.infer(context=lhs_context)
-            yield from self.orelse.infer(context=rhs_context)
+            yield from self.body.infer(context=rhs_context)
+            yield from self.orelse.infer(context=lhs_context)
 
 
 class Import(_base_nodes.ImportNode):
