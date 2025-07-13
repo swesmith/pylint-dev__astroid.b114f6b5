@@ -1416,34 +1416,6 @@ class AugAssign(
         yield from self.value._get_yield_nodes_skip_lambdas()
         yield from super()._get_yield_nodes_skip_lambdas()
 
-    def _infer_augassign(
-        self, context: InferenceContext | None = None
-    ) -> Generator[InferenceResult | util.BadBinaryOperationMessage]:
-        """Inference logic for augmented binary operations."""
-        context = context or InferenceContext()
-
-        rhs_context = context.clone()
-
-        lhs_iter = self.target.infer_lhs(context=context)
-        rhs_iter = self.value.infer(context=rhs_context)
-
-        for lhs, rhs in itertools.product(lhs_iter, rhs_iter):
-            if any(isinstance(value, util.UninferableBase) for value in (rhs, lhs)):
-                # Don't know how to process this.
-                yield util.Uninferable
-                return
-
-            try:
-                yield from self._infer_binary_operation(
-                    left=lhs,
-                    right=rhs,
-                    binary_opnode=self,
-                    context=context,
-                    flow_factory=self._get_aug_flow,
-                )
-            except _NonDeducibleTypeHierarchy:
-                yield util.Uninferable
-
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
     def _infer(
@@ -1452,7 +1424,6 @@ class AugAssign(
         return self._filter_operation_errors(
             self._infer_augassign, context, util.BadBinaryOperationMessage
         )
-
 
 class BinOp(_base_nodes.OperatorNode):
     """Class representing an :class:`ast.BinOp` node.
