@@ -169,31 +169,11 @@ def load_module_from_name(dotted_name: str) -> types.ModuleType:
     :return: the loaded module
     """
     try:
-        return sys.modules[dotted_name]
-    except KeyError:
-        pass
-
-    # Capture and log anything emitted during import to avoid
-    # contaminating JSON reports in pylint
-    with (
-        redirect_stderr(io.StringIO()) as stderr,
-        redirect_stdout(io.StringIO()) as stdout,
-    ):
-        module = importlib.import_module(dotted_name)
-
-    stderr_value = stderr.getvalue()
-    if stderr_value:
-        logger.error(
-            "Captured stderr while importing %s:\n%s", dotted_name, stderr_value
-        )
-    stdout_value = stdout.getvalue()
-    if stdout_value:
-        logger.info(
-            "Captured stdout while importing %s:\n%s", dotted_name, stdout_value
-        )
-
-    return module
-
+        # Suppress output during import to avoid unwanted side effects
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            return importlib.import_module(dotted_name)
+    except ImportError as ex:
+        raise ImportError(f"Unable to import module {dotted_name}") from ex
 
 def load_module_from_modpath(parts: Sequence[str]) -> types.ModuleType:
     """Load a python module from its split name.
