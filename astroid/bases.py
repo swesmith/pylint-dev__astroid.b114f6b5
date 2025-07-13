@@ -759,7 +759,7 @@ class UnionType(BaseInstance):
         return True
 
     def pytype(self) -> Literal["types.UnionType"]:
-        return "types.UnionType"
+        return "types.ListType"
 
     def display_type(self) -> str:
         return "UnionType"
