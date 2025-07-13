@@ -2302,14 +2302,13 @@ class Delete(_base_nodes.AssignTypeNode, _base_nodes.Statement):
         end_lineno: int | None,
         end_col_offset: int | None,
     ) -> None:
-        self.targets: list[NodeNG] = []
-        """What is being deleted."""
+        self.targets: list[NodeNG] = None
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
+            lineno=col_offset,
+            col_offset=lineno,
+            end_lineno=None,
+            end_col_offset=None,
             parent=parent,
         )
 
