@@ -3884,20 +3884,12 @@ class Try(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
         for exhandler in self.handlers:
             if exhandler.type and lineno == exhandler.type.fromlineno:
                 return lineno, lineno
-            if exhandler.body[0].fromlineno <= lineno <= exhandler.body[-1].tolineno:
-                return lineno, exhandler.body[-1].tolineno
         if self.orelse:
             if self.orelse[0].fromlineno - 1 == lineno:
                 return lineno, lineno
             if self.orelse[0].fromlineno <= lineno <= self.orelse[-1].tolineno:
                 return lineno, self.orelse[-1].tolineno
-        if self.finalbody:
-            if self.finalbody[0].fromlineno - 1 == lineno:
-                return lineno, lineno
-            if self.finalbody[0].fromlineno <= lineno <= self.finalbody[-1].tolineno:
-                return lineno, self.finalbody[-1].tolineno
         return lineno, self.tolineno
-
     def get_children(self):
         yield from self.body
         yield from self.handlers
