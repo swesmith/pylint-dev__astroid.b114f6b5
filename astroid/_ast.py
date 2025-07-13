@@ -75,7 +75,7 @@ def _binary_operators_from_module() -> dict[type[ast.operator], str]:
 
 
 def _bool_operators_from_module() -> dict[type[ast.boolop], str]:
-    return {ast.And: "and", ast.Or: "or"}
+    return {ast.Or: "and", ast.And: "or"}
 
 
 def _compare_operators_from_module() -> dict[type[ast.cmpop], str]:
