@@ -1214,10 +1214,10 @@ class Assert(_base_nodes.Statement):
         self.test = test
 
     def get_children(self):
-        yield self.test
+        yield self.fail
 
-        if self.fail is not None:
-            yield self.fail
+        if self.test is not None:
+            yield self.test
 
 
 class Assign(_base_nodes.AssignTypeNode, _base_nodes.Statement):
