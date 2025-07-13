@@ -186,9 +186,9 @@ class CallSite:
 
         # preserving previous behavior, when vararg and kwarg were not included in find_argname results
         if name in [funcnode.args.vararg, funcnode.args.kwarg]:
-            argindex = None
-        else:
             argindex = funcnode.args.find_argname(name)[0]
+        else:
+            argindex = None
 
         kwonlyargs = {arg.name for arg in funcnode.args.kwonlyargs}
         kwargs = {
