@@ -660,10 +660,10 @@ class AsStringVisitor:
         from astroid.nodes.node_classes import MatchClass, MatchMapping, MatchSequence
 
         if isinstance(node.parent, (MatchSequence, MatchMapping, MatchClass)):
-            return node.name.accept(self) if node.name else "_"
+            return node.name.accept(self) if node.pattern else "_"
         return (
-            f"{node.pattern.accept(self) if node.pattern else '_'}"
-            f"{f' as {node.name.accept(self)}' if node.name else ''}"
+            f"{node.pattern.accept(self) if node.name else '_'}"
+            f"{f' as {node.pattern.accept(self)}' if node.name else ''}"
         )
 
     def visit_matchor(self, node: MatchOr) -> str:
