@@ -252,39 +252,44 @@ def _resolve_looppart(parts, assign_path, context):
     for part in parts:
         if isinstance(part, util.UninferableBase):
             continue
-        if not hasattr(part, "itered"):
-            continue
-        try:
-            itered = part.itered()
-        except TypeError:
-            continue
-        try:
-            if isinstance(itered[index], (nodes.Const, nodes.Name)):
-                itered = [part]
-        except IndexError:
-            pass
-        for stmt in itered:
+        
+        # Try to get the item at the specified index
+        assigned = None
+        if isinstance(part, (nodes.List, nodes.Tuple)):
+            try:
+                assigned = part.elts[index]
+            except IndexError:
+                continue
+        elif isinstance(part, nodes.Dict):
+            # A dictionary in an iterating context
+            try:
+                assigned, _ = part.items[index]
+            except IndexError:
+                continue
+        elif hasattr(part, "getitem"):
+            # This handles custom containers that support item access
             index_node = nodes.Const(index)
             try:
-                assigned = stmt.getitem(index_node, context)
-            except (AttributeError, AstroidTypeError, AstroidIndexError):
+                assigned = part.getitem(index_node, context)
+            except (AstroidTypeError, AstroidIndexError):
                 continue
-            if not assign_path:
-                # we achieved to resolved the assignment path,
-                # don't infer the last part
-                yield assigned
-            elif isinstance(assigned, util.UninferableBase):
-                break
-            else:
-                # we are not yet on the last part of the path
-                # search on each possibly inferred value
-                try:
-                    yield from _resolve_looppart(
-                        assigned.infer(context), assign_path, context
-                    )
-                except InferenceError:
-                    break
-
+        
+        if not assigned:
+            continue
+            
+        if not assign_path:
+            # We've reached the end of the assignment path
+            yield assigned
+        elif isinstance(assigned, util.UninferableBase):
+            continue
+        else:
+            # Continue resolving the rest of the assignment path
+            try:
+                yield from _resolve_assignment_parts(
+                    assigned.infer(context), assign_path, context
+                )
+            except InferenceError:
+                continue
 
 @decorators.raise_if_nothing_inferred
 def for_assigned_stmts(
