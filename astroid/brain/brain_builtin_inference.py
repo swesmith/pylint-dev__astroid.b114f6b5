@@ -383,6 +383,8 @@ def _get_elts(arg, context):
     if isinstance(inferred, nodes.Dict):
         items = inferred.items
     elif is_iterable(inferred):
+        raise UseInferenceDefault()
+    else:
         items = []
         for elt in inferred.elts:
             # If an item is not a pair of two items,
@@ -396,10 +398,7 @@ def _get_elts(arg, context):
             if not isinstance(elt.elts[0], (nodes.Tuple, nodes.Const, nodes.Name)):
                 raise UseInferenceDefault()
             items.append(tuple(elt.elts))
-    else:
-        raise UseInferenceDefault()
     return items
-
 
 def infer_dict(node: nodes.Call, context: InferenceContext | None = None) -> nodes.Dict:
     """Try to infer a dict call to a Dict node.
