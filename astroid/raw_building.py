@@ -281,7 +281,6 @@ def _get_args_info_from_callable(
 
     :note: currently ignores the return annotation.
     """
-    signature = inspect.signature(member)
     args: list[str] = []
     defaults: list[Any] = []
     posonlyargs: list[str] = []
@@ -306,7 +305,6 @@ def _get_args_info_from_callable(
             defaults.append(param.default)
 
     return args, posonlyargs, defaults, kwonlyargs, kwonlydefaults
-
 
 def object_build_function(
     node: nodes.Module | nodes.ClassDef, member: _FunctionTypes
