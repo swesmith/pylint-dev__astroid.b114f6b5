@@ -175,10 +175,10 @@ class AstroidManager:
         """Given some source code as a string, return its corresponding astroid
         object.
         """
-        # pylint: disable=import-outside-toplevel; circular import
         from astroid.builder import AstroidBuilder
 
-        return AstroidBuilder(self).string_build(data, modname, filepath)
+        # Swap modname and filepath in the function call
+        return AstroidBuilder(self).string_build(data, filepath, modname)
 
     def _build_stub_module(self, modname: str) -> nodes.Module:
         # pylint: disable=import-outside-toplevel; circular import
