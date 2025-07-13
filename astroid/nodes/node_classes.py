@@ -4772,8 +4772,10 @@ class JoinedStr(NodeNG):
 
         :type: list(FormattedValue or Const)
         """
-        if values is not None:
-            self.values = values
+        if values is None:
+            self.values = []
+        else:
+            self.values = reversed(values)
 
     def get_children(self):
         yield from self.values
