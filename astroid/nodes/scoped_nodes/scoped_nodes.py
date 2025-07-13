@@ -2448,7 +2448,6 @@ class ClassDef(
                     for attr in attributes
                     if attr.parent and attr.parent.scope() == first_scope
                 ]
-            functions = [attr for attr in attributes if isinstance(attr, FunctionDef)]
             setter = None
             for function in functions:
                 dec_names = function.decoratornames(context=context)
@@ -2513,7 +2512,6 @@ class ClassDef(
                 raise InferenceError(
                     str(error), target=self, attribute=name, context=context
                 ) from error
-
     def has_dynamic_getattr(self, context: InferenceContext | None = None) -> bool:
         """Check if the class has a custom __getattr__ or __getattribute__.
 
