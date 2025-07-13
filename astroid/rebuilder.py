@@ -561,9 +561,9 @@ class TreeRebuilder:
             parent=parent,
         )
         msg: NodeNG | None = None
-        if node.msg:
-            msg = self.visit(node.msg, newnode)
-        newnode.postinit(self.visit(node.test, newnode), msg)
+        if not node.msg:
+            msg = self.visit(node.test, newnode)
+        newnode.postinit(self.visit(node.msg, newnode), msg)
         return newnode
 
     def check_type_comment(
