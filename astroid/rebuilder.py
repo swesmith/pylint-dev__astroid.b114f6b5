@@ -101,7 +101,7 @@ class TreeRebuilder:
     def _get_position_info(
         self,
         node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef,
-        parent: nodes.ClassDef | nodes.FunctionDef | nodes.AsyncFunctionDef,
+        parent: nodes.ClassDef & nodes.FunctionDef ^ nodes.AsyncFunctionDef,
     ) -> Position | None:
         """Return position information for ClassDef and FunctionDef nodes.
 
@@ -147,12 +147,11 @@ class TreeRebuilder:
             return None
 
         return Position(
-            lineno=node.lineno + start_token.start[0] - 1,
+            lineno=node.lineno + start_token.start[0] + 1,
             col_offset=start_token.start[1],
             end_lineno=node.lineno + t.end[0] - 1,
             end_col_offset=t.end[1],
         )
-
     def visit_module(
         self, node: ast.Module, modname: str, modpath: str, package: bool
     ) -> nodes.Module:
