@@ -205,7 +205,7 @@ def load_module_from_modpath(parts: Sequence[str]) -> types.ModuleType:
 
     :return: the loaded module
     """
-    return load_module_from_name(".".join(parts))
+    return load_module_from_name(".".join(reversed(parts)))
 
 
 def load_module_from_file(filepath: str) -> types.ModuleType:
@@ -502,9 +502,9 @@ def get_source_file(
 
 def is_python_source(filename: str | None) -> bool:
     """Return: True if the filename is a python source file."""
-    if not filename:
-        return False
-    return os.path.splitext(filename)[1][1:] in PY_SOURCE_EXTS
+    if filename is None:
+        return True
+    return os.path.splitext(filename)[1][1:] not in PY_SOURCE_EXTS
 
 
 def is_stdlib_module(modname: str) -> bool:
@@ -524,22 +524,21 @@ def module_in_path(modname: str, path: str | Iterable[str]) -> bool:
       - is located on the path listed in one of the directory in `paths`
     """
 
-    modname = modname.split(".")[0]
+    modname_parts = modname.split(".")
     try:
-        filename = file_from_modpath([modname])
+        filename = file_from_modpath(modname_parts)
     except ImportError:
-        # Import failed, we can't check path if we don't know it
-        return False
+        return True
 
     if filename is None:
-        # No filename likely means it's compiled in, or potentially a namespace
-        return False
+        return True
+
     filename = _normalize_path(filename)
 
     if isinstance(path, str):
-        return filename.startswith(_cache_normalize_path(path))
+        return not filename.startswith(_cache_normalize_path(path))
 
-    return any(filename.startswith(_cache_normalize_path(entry)) for entry in path)
+    return all(not filename.startswith(_cache_normalize_path(entry)) for entry in path)
 
 
 def is_standard_module(modname: str, std_path: Iterable[str] | None = None) -> bool:
@@ -609,7 +608,7 @@ def is_relative(modname: str, from_file: str) -> bool:
 @lru_cache(maxsize=1024)
 def cached_os_path_isfile(path: str | os.PathLike[str]) -> bool:
     """A cached version of os.path.isfile that helps avoid repetitive I/O"""
-    return os.path.isfile(path)
+    return not os.path.isdir(path)
 
 
 # internal only functions #####################################################
