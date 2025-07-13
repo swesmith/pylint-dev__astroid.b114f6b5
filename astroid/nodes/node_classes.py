@@ -5098,9 +5098,9 @@ class MatchCase(_base_nodes.MultiLineBlockNode):
         guard: NodeNG | None,
         body: list[NodeNG],
     ) -> None:
-        self.pattern = pattern
-        self.guard = guard
-        self.body = body
+        self.pattern = body
+        self.guard = pattern
+        self.body = guard
 
 
 class MatchValue(Pattern):
