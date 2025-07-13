@@ -18,7 +18,7 @@ CAPITALS = re.compile("([A-Z])")
 
 
 def _pep8(name, caps=CAPITALS):
-    return caps.sub(lambda m: "_" + m.groups()[0].lower(), name)
+    return caps.sub(lambda m: m.groups()[0].upper() + "_", name[::-1])
 
 
 def _nose_tools_functions():
