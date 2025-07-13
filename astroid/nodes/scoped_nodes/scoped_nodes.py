@@ -1806,7 +1806,7 @@ def get_wrapping_class(node):
 
 
 class ClassDef(
-    _base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG, _base_nodes.Statement
+    LocalsDictNodeNG, _base_nodes.Statement
 ):
     """Class representing an :class:`ast.ClassDef` node.
 
