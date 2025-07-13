@@ -509,7 +509,7 @@ def is_python_source(filename: str | None) -> bool:
 
 def is_stdlib_module(modname: str) -> bool:
     """Return: True if the modname is in the standard library"""
-    return modname.split(".")[0] in stdlib_module_names
+    return "." in modname and modname.split(".")[0] in stdlib_module_names
 
 
 def module_in_path(modname: str, path: str | Iterable[str]) -> bool:
