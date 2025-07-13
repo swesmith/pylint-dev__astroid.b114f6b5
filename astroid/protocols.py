@@ -541,42 +541,75 @@ def excepthandler_assigned_stmts(
 
 
 def _infer_context_manager(self, mgr, context):
+    """Infer the result of the context manager's __enter__ method.
+    
+    This is used to determine the value assigned by a `with` statement.
+    
+    Args:
+        self: The With node
+        mgr: The context manager node
+        context: InferenceContext object
+    
+    Returns:
+        The inferred result of the __enter__ method
+    """
+    if context is None:
+        context = InferenceContext()
+    
+    context = copy_context(context)
+    
+    # Try to infer the manager first
     try:
-        inferred = next(mgr.infer(context=context))
-    except StopIteration as e:
-        raise InferenceError(node=mgr) from e
-    if isinstance(inferred, bases.Generator):
-        # Check if it is decorated with contextlib.contextmanager.
-        func = inferred.parent
-        if not func.decorators:
-            raise InferenceError(
-                "No decorators found on inferred generator %s", node=func
-            )
-
-        for decorator_node in func.decorators.nodes:
-            decorator = next(decorator_node.infer(context=context), None)
-            if isinstance(decorator, nodes.FunctionDef):
-                if decorator.qname() == _CONTEXTLIB_MGR:
-                    break
-        else:
-            # It doesn't interest us.
-            raise InferenceError(node=func)
+        inferred_mgr = next(mgr.infer(context=context))
+    except (InferenceError, StopIteration):
+        yield util.Uninferable
+        return
+    
+    if isinstance(inferred_mgr, util.UninferableBase):
+        yield util.Uninferable
+        return
+    
+    # Check if it's a function decorated with @contextlib.contextmanager
+    if isinstance(inferred_mgr, nodes.FunctionDef):
+        # Check if the function is decorated with contextlib.contextmanager
+        for decorator in inferred_mgr.decorators.nodes if inferred_mgr.decorators else []:
+            if isinstance(decorator, nodes.Call):
+                decorator = decorator.func
+            if isinstance(decorator, nodes.Name):
+                name = decorator.name
+            elif isinstance(decorator, nodes.Attribute):
+                name = f"{decorator.expr.as_string()}.{decorator.attrname}"
+            else:
+                continue
+            
+            if name == _CONTEXTLIB_MGR:
+                # For contextlib.contextmanager, we need to find the yield statement
+                for yielded in inferred_mgr.nodes_of_class(nodes.Yield):
+                    if yielded.value is None:
+                        yield nodes.Const(None)
+                    else:
+                        try:
+                            yield from yielded.value.infer(context=context)
+                        except InferenceError:
+                            yield util.Uninferable
+                return
+    
+    # Regular context manager - look for __enter__ method
+    try:
+        enter_meth = next(inferred_mgr.igetattr('__enter__', context=context))
+    except (InferenceError, StopIteration, AttributeInferenceError):
+        yield util.Uninferable
+        return
+    
+    if not isinstance(enter_meth, util.UninferableBase):
         try:
-            yield next(inferred.infer_yield_types())
-        except StopIteration as e:
-            raise InferenceError(node=func) from e
-
-    elif isinstance(inferred, bases.Instance):
-        try:
-            enter = next(inferred.igetattr("__enter__", context=context))
-        except (InferenceError, AttributeInferenceError, StopIteration) as exc:
-            raise InferenceError(node=inferred) from exc
-        if not isinstance(enter, bases.BoundMethod):
-            raise InferenceError(node=enter)
-        yield from enter.infer_call_result(self, context)
+            # Call the __enter__ method
+            for result in enter_meth.infer_call_result(inferred_mgr, context):
+                yield result
+        except (InferenceError, AttributeError):
+            yield util.Uninferable
     else:
-        raise InferenceError(node=mgr)
-
+        yield util.Uninferable
 
 @decorators.raise_if_nothing_inferred
 def with_assigned_stmts(
