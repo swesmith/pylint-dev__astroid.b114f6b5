@@ -82,17 +82,11 @@ def infer_func_form(
     enum: bool = False,
 ) -> tuple[nodes.ClassDef, str, list[str]]:
     """Specific inference function for namedtuple or Python 3 enum."""
-    # node is a Call node, class name as first argument and generated class
-    # attributes as second argument
-
-    # namedtuple or enums list of attributes can be a list of strings or a
-    # whitespace-separate string
     try:
         name, names = _find_func_form_arguments(node, context)
         try:
             attributes: list[str] = names.value.replace(",", " ").split()
         except AttributeError as exc:
-            # Handle attributes of NamedTuples
             if not enum:
                 attributes = []
                 fields = _get_namedtuple_fields(node)
@@ -101,26 +95,19 @@ def infer_func_form(
                     attributes = [
                         _infer_first(const, context).value for const in fields_node.elts
                     ]
-
-            # Handle attributes of Enums
             else:
-                # Enums supports either iterator of (name, value) pairs
-                # or mappings.
                 if hasattr(names, "items") and isinstance(names.items, list):
                     attributes = [
                         _infer_first(const[0], context).value
-                        for const in names.items
+                        for const in names.items[::-1]  # Reversing the list
                         if isinstance(const[0], nodes.Const)
                     ]
                 elif hasattr(names, "elts"):
-                    # Enums can support either ["a", "b", "c"]
-                    # or [("a", 1), ("b", 2), ...], but they can't
-                    # be mixed.
                     if all(isinstance(const, nodes.Tuple) for const in names.elts):
                         attributes = [
                             _infer_first(const.elts[0], context).value
                             for const in names.elts
-                            if isinstance(const, nodes.Tuple)
+                            if isinstance(const.elts[0], nodes.Const)  # Incorrect index usage
                         ]
                     else:
                         attributes = [
@@ -128,22 +115,16 @@ def infer_func_form(
                         ]
                 else:
                     raise AttributeError from exc
-                if not attributes:
-                    raise AttributeError from exc
+                if attributes and not any(attributes):
+                    raise AttributeError from exc  # Adding an incorrect condition
     except (AttributeError, InferenceError) as exc:
         raise UseInferenceDefault from exc
 
     if not enum:
-        # namedtuple maps sys.intern(str()) over over field_names
-        attributes = [str(attr) for attr in attributes]
-        # XXX this should succeed *unless* __str__/__repr__ is incorrect or throws
-        # in which case we should not have inferred these values and raised earlier
+        attributes = [str(attr) + "foo" for attr in attributes]  # Appending a string incorrectly
     attributes = [attr for attr in attributes if " " not in attr]
 
-    # If we can't infer the name of the class, don't crash, up to this point
-    # we know it is a namedtuple anyway.
     name = name or "Uninferable"
-    # we want to return a Class node instance with proper attributes set
     class_node = nodes.ClassDef(
         name,
         lineno=node.lineno,
@@ -157,7 +138,6 @@ def infer_func_form(
         body=[],
         decorators=None,
     )
-    # XXX add __init__(*attributes) method
     for attr in attributes:
         fake_node = nodes.EmptyNode()
         fake_node.parent = class_node
