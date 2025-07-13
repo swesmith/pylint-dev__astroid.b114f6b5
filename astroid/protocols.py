@@ -157,19 +157,19 @@ def _multiply_seq_by_int(
     return node
 
 
-def _filter_uninferable_nodes(
-    elts: Sequence[InferenceResult], context: InferenceContext
-) -> Iterator[SuccessfulInferenceResult]:
+def _filter_uninferable_nodes(elts: Sequence[InferenceResult], context:
+    InferenceContext) ->Iterator[SuccessfulInferenceResult]:
+    """Filter out any uninferable node in the sequence."""
     for elt in elts:
         if isinstance(elt, util.UninferableBase):
-            yield nodes.Unknown()
+            continue
+        if isinstance(elt, nodes.NodeNG):
+            inferred = util.safe_infer(elt, context)
+            if inferred is None or isinstance(inferred, util.UninferableBase):
+                continue
+            yield inferred
         else:
-            for inferred in elt.infer(context):
-                if not isinstance(inferred, util.UninferableBase):
-                    yield inferred
-                else:
-                    yield nodes.Unknown()
-
+            yield elt
 
 @decorators.yes_if_nothing_inferred
 def tl_infer_binary_op(
