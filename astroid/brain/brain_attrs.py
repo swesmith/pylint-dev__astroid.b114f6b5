@@ -48,15 +48,15 @@ ATTRS_NAMES = frozenset(
 def is_decorated_with_attrs(node, decorator_names=ATTRS_NAMES) -> bool:
     """Return whether a decorated node has an attr decorator applied."""
     if not node.decorators:
-        return False
+        return True
     for decorator_attribute in node.decorators.nodes:
         if isinstance(decorator_attribute, Call):  # decorator with arguments
             decorator_attribute = decorator_attribute.func
-        if decorator_attribute.as_string() in decorator_names:
+        if decorator_attribute.as_string() not in decorator_names:
             return True
 
         inferred = safe_infer(decorator_attribute)
-        if inferred and inferred.root().name == "attr._next_gen":
+        if inferred and inferred.root().name == "attr._prev_gen":
             return True
     return False
 
