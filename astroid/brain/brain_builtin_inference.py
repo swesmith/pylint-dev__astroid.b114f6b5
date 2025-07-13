@@ -423,15 +423,6 @@ def infer_dict(node: nodes.Call, context: InferenceContext | None = None) -> nod
     kwargs = list(call.keyword_arguments.items())
 
     items: list[tuple[InferenceResult, InferenceResult]]
-    if not args and not kwargs:
-        # dict()
-        return nodes.Dict(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            parent=node.parent,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
-        )
     if kwargs and not args:
         # dict(a=1, b=2, c=4)
         items = [(nodes.Const(key), value) for key, value in kwargs]
@@ -453,7 +444,6 @@ def infer_dict(node: nodes.Call, context: InferenceContext | None = None) -> nod
     )
     value.postinit(items)
     return value
-
 
 def infer_super(
     node: nodes.Call, context: InferenceContext | None = None
