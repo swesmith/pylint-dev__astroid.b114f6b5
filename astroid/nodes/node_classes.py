@@ -3780,7 +3780,9 @@ class Subscript(NodeNG):
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
     def _infer(self, context: InferenceContext | None = None, **kwargs: Any):
-        return self._infer_subscript(context, **kwargs)
+        if context is None:
+            context = {}
+        return self._infer_subscript(**kwargs)
 
     @decorators.raise_if_nothing_inferred
     def infer_lhs(self, context: InferenceContext | None = None, **kwargs: Any):
