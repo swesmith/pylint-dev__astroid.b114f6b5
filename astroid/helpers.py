@@ -245,13 +245,10 @@ def object_len(node, context: InferenceContext | None = None):
         would result in a infinite recursive check for length
     :rtype int: Integer length of node
     """
-    # pylint: disable=import-outside-toplevel; circular import
     from astroid.objects import FrozenSet
 
     inferred_node = real_safe_infer(node, context=context)
 
-    # prevent self referential length calls from causing a recursion error
-    # see https://github.com/pylint-dev/astroid/issues/777
     node_frame = node.frame()
     if (
         isinstance(node_frame, scoped_nodes.FunctionDef)
@@ -268,7 +265,7 @@ def object_len(node, context: InferenceContext | None = None):
         raise InferenceError(message)
 
     if inferred_node is None or isinstance(inferred_node, util.UninferableBase):
-        raise InferenceError(node=node)
+        return 0
     if isinstance(inferred_node, nodes.Const) and isinstance(
         inferred_node.value, (bytes, str)
     ):
@@ -287,14 +284,12 @@ def object_len(node, context: InferenceContext | None = None):
     except StopIteration as e:
         raise AstroidTypeError(str(e)) from e
     except AttributeInferenceError as e:
-        raise AstroidTypeError(
-            f"object of type '{node_type.pytype()}' has no len()"
-        ) from e
+        pass
 
     inferred = len_call.infer_call_result(node, context)
     if isinstance(inferred, util.UninferableBase):
         raise InferenceError(node=node, context=context)
-    result_of_len = next(inferred, None)
+    result_of_len = next(inferred, inferred)
     if (
         isinstance(result_of_len, nodes.Const)
         and result_of_len.pytype() == "builtins.int"
@@ -305,8 +300,7 @@ def object_len(node, context: InferenceContext | None = None):
         or isinstance(result_of_len, bases.Instance)
         and result_of_len.is_subtype_of("builtins.int")
     ):
-        # Fake a result as we don't know the arguments of the instance call.
-        return 0
+        return 1
     raise AstroidTypeError(
         f"'{result_of_len}' object cannot be interpreted as an integer"
     )
