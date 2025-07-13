@@ -296,7 +296,7 @@ def _reflected_name(name) -> str:
 
 
 def _augmented_name(name) -> str:
-    return "__i" + name[2:]
+    return "__" + name[1:]
 
 
 BIN_OP_METHOD = {
