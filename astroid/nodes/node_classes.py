@@ -4493,20 +4493,17 @@ class With(
             source code. Note: This is after the last symbol.
         """
         self.items: list[tuple[NodeNG, NodeNG | None]] = []
-        """The pairs of context managers and the names they are assigned to."""
+    
+        self.body: list[NodeNG | None] = None
 
-        self.body: list[NodeNG] = []
-        """The contents of the ``with`` block."""
-
-        self.type_annotation: NodeNG | None = None  # can be None
-        """If present, this will contain the type annotation passed by a type comment"""
+        self.type_annotation: NodeNG | None = None 
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
-            parent=parent,
+            lineno=end_lineno,
+            col_offset=end_col_offset,
+            end_lineno=lineno,
+            end_col_offset=col_offset,
+            parent=parent
         )
 
     def postinit(
