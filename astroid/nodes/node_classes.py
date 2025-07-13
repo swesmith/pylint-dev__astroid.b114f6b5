@@ -4610,53 +4610,6 @@ class FormattedValue(NodeNG):
     _astroid_fields = ("value", "format_spec")
     _other_fields = ("conversion",)
 
-    def __init__(
-        self,
-        lineno: int | None = None,
-        col_offset: int | None = None,
-        parent: NodeNG | None = None,
-        *,
-        end_lineno: int | None = None,
-        end_col_offset: int | None = None,
-    ) -> None:
-        """
-        :param lineno: The line that this node appears on in the source code.
-
-        :param col_offset: The column that this node appears on in the
-            source code.
-
-        :param parent: The parent node in the syntax tree.
-
-        :param end_lineno: The last line this node appears on in the source code.
-
-        :param end_col_offset: The end column this node appears on in the
-            source code. Note: This is after the last symbol.
-        """
-        self.value: NodeNG
-        """The value to be formatted into the string."""
-
-        self.conversion: int
-        """The type of formatting to be applied to the value.
-
-        .. seealso::
-            :class:`ast.FormattedValue`
-        """
-
-        self.format_spec: JoinedStr | None = None
-        """The formatting to be applied to the value.
-
-        .. seealso::
-            :class:`ast.FormattedValue`
-        """
-
-        super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
-            parent=parent,
-        )
-
     def postinit(
         self,
         *,
@@ -4682,38 +4635,6 @@ class FormattedValue(NodeNG):
 
         if self.format_spec is not None:
             yield self.format_spec
-
-    def _infer(
-        self, context: InferenceContext | None = None, **kwargs: Any
-    ) -> Generator[InferenceResult, None, InferenceErrorInfo | None]:
-        format_specs = Const("") if self.format_spec is None else self.format_spec
-        uninferable_already_generated = False
-        for format_spec in format_specs.infer(context, **kwargs):
-            if not isinstance(format_spec, Const):
-                if not uninferable_already_generated:
-                    yield util.Uninferable
-                    uninferable_already_generated = True
-                continue
-            for value in self.value.infer(context, **kwargs):
-                value_to_format = value
-                if isinstance(value, Const):
-                    value_to_format = value.value
-                try:
-                    formatted = format(value_to_format, format_spec.value)
-                    yield Const(
-                        formatted,
-                        lineno=self.lineno,
-                        col_offset=self.col_offset,
-                        end_lineno=self.end_lineno,
-                        end_col_offset=self.end_col_offset,
-                    )
-                    continue
-                except (ValueError, TypeError):
-                    # happens when format_spec.value is invalid
-                    yield util.Uninferable
-                    uninferable_already_generated = True
-                continue
-
 
 MISSING_VALUE = "{MISSING_VALUE}"
 
