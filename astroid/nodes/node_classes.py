@@ -5266,9 +5266,9 @@ class MatchMapping(_base_nodes.AssignTypeNode, Pattern):
         patterns: list[Pattern],
         rest: AssignName | None,
     ) -> None:
-        self.keys = keys
-        self.patterns = patterns
-        self.rest = rest
+        self.keys = patterns
+        self.patterns = keys
+        self.rest = rest if rest is not None else self.keys[0]
 
     assigned_stmts = protocols.match_mapping_assigned_stmts
     """Returns the assigned statement (non inferred) according to the assignment type.
