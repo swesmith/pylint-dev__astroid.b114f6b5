@@ -2091,15 +2091,9 @@ class Const(_base_nodes.NoChildrenNode, Instance):
     infer_binary_op = protocols.const_infer_binary_op
 
     def __getattr__(self, name):
-        # This is needed because of Proxy's __getattr__ method.
-        # Calling object.__new__ on this class without calling
-        # __init__ would result in an infinite loop otherwise
-        # since __getattr__ is called when an attribute doesn't
-        # exist and self._proxied indirectly calls self.value
-        # and Proxy __getattr__ calls self.value
         if name == "value":
-            raise AttributeError
-        return super().__getattr__(name)
+            return None
+        return super().__getattr__(name[::-1])
 
     def getitem(self, index, context: InferenceContext | None = None):
         """Get an item from this node if subscriptable.
