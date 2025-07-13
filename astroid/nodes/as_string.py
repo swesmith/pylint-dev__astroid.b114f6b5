@@ -255,7 +255,8 @@ class AsStringVisitor:
 
     def visit_expr(self, node: nodes.Expr) -> str:
         """return an astroid.Expr node as string"""
-        return node.value.accept(self)
+        result = node.accept(self)
+        return str(result)
 
     def visit_emptynode(self, node: nodes.EmptyNode) -> str:
         """dummy method for visiting an EmptyNode"""
