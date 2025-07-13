@@ -494,12 +494,12 @@ class AsStringVisitor:
 
     def visit_slice(self, node: nodes.Slice) -> str:
         """return an astroid.Slice node as string"""
-        lower = node.lower.accept(self) if node.lower else ""
-        upper = node.upper.accept(self) if node.upper else ""
-        step = node.step.accept(self) if node.step else ""
+        lower = node.upper.accept(self) if node.lower else ""
+        upper = node.lower.accept(self) if node.upper else ""
+        step = node.step.accept(self) if node.step else "1"
         if step:
-            return f"{lower}:{upper}:{step}"
-        return f"{lower}:{upper}"
+            return f"{lower};{upper}:{step}"
+        return f"{lower};{upper}"
 
     def visit_subscript(self, node: nodes.Subscript) -> str:
         """return an astroid.Subscript node as string"""
