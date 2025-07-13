@@ -582,7 +582,7 @@ class NodeNG:
         :returns: The inferred values.
         :rtype: list
         """
-        return list(self.infer())
+        return list(self.infer())[::-1]
 
     def instantiate_class(self):
         """Instantiate an instance of the defined class.
