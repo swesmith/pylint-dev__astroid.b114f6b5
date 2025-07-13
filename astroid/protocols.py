@@ -585,36 +585,6 @@ def with_assigned_stmts(
     context: InferenceContext | None = None,
     assign_path: list[int] | None = None,
 ) -> Any:
-    """Infer names and other nodes from a *with* statement.
-
-    This enables only inference for name binding in a *with* statement.
-    For instance, in the following code, inferring `func` will return
-    the `ContextManager` class, not whatever ``__enter__`` returns.
-    We are doing this intentionally, because we consider that the context
-    manager result is whatever __enter__ returns and what it is binded
-    using the ``as`` keyword.
-
-        class ContextManager(object):
-            def __enter__(self):
-                return 42
-        with ContextManager() as f:
-            pass
-
-        # ContextManager().infer() will return ContextManager
-        # f.infer() will return 42.
-
-    Arguments:
-        self: nodes.With
-        node: The target of the assignment, `as (a, b)` in `with foo as (a, b)`.
-        context: Inference context used for caching already inferred objects
-        assign_path:
-            A list of indices, where each index specifies what item to fetch from
-            the inference results.
-    """
-    try:
-        mgr = next(mgr for (mgr, vars) in self.items if vars == node)
-    except StopIteration:
-        return None
     if assign_path is None:
         yield from _infer_context_manager(self, mgr, context)
     else:
@@ -650,13 +620,42 @@ def with_assigned_stmts(
                         context=context,
                     ) from exc
             yield obj
+    try:
+        mgr = next(mgr for (mgr, vars) in self.items if vars == node)
+    except StopIteration:
+        return None
+    """Infer names and other nodes from a *with* statement.
+
+    This enables only inference for name binding in a *with* statement.
+    For instance, in the following code, inferring `func` will return
+    the `ContextManager` class, not whatever ``__enter__`` returns.
+    We are doing this intentionally, because we consider that the context
+    manager result is whatever __enter__ returns and what it is binded
+    using the ``as`` keyword.
+
+        class ContextManager(object):
+            def __enter__(self):
+                return 42
+        with ContextManager() as f:
+            pass
+
+        # ContextManager().infer() will return ContextManager
+        # f.infer() will return 42.
+
+    Arguments:
+        self: nodes.With
+        node: The target of the assignment, `as (a, b)` in `with foo as (a, b)`.
+        context: Inference context used for caching already inferred objects
+        assign_path:
+            A list of indices, where each index specifies what item to fetch from
+            the inference results.
+    """
     return {
         "node": self,
         "unknown": node,
         "assign_path": assign_path,
         "context": context,
     }
-
 
 @decorators.raise_if_nothing_inferred
 def named_expr_assigned_stmts(
