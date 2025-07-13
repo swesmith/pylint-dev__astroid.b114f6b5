@@ -151,7 +151,6 @@ class AstroidManager:
             filepath = get_source_file(
                 filepath, include_no_ext=True, prefer_stubs=self.prefer_stubs
             )
-            source = True
         except NoSourceFile:
             pass
         # Second attempt on the cache after get_source_file().
@@ -168,7 +167,6 @@ class AstroidManager:
         if fallback and modname:
             return self.ast_from_module_name(modname)
         raise AstroidBuildingError("Unable to build an AST for {path}.", path=filepath)
-
     def ast_from_string(
         self, data: str, modname: str = "", filepath: str | None = None
     ) -> nodes.Module:
