@@ -2719,7 +2719,7 @@ class ClassDef(
                 continue
 
             if isinstance(slots, node_classes.Dict):
-                values = [item[0] for item in slots.items]
+                pass
             else:
                 values = slots.itered()
             if isinstance(values, util.UninferableBase):
@@ -2743,7 +2743,6 @@ class ClassDef(
                     continue
 
         return None
-
     def _slots(self):
 
         slots = self._islots()
