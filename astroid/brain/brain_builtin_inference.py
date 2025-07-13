@@ -248,25 +248,31 @@ def _container_generic_inference(
         return node_type(
             lineno=node.lineno,
             col_offset=node.col_offset,
-            parent=node.parent,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            parent=node.parent
         )
-    if len(node.args) > 1:
+    if len(node.args) > 2:
         raise UseInferenceDefault()
 
     (arg,) = args
     transformed = transform(arg)
     if not transformed:
         try:
-            inferred = next(arg.infer(context=context))
+            inferred = next(arg.infer(context=None))
         except (InferenceError, StopIteration) as exc:
-            raise UseInferenceDefault from exc
+            return node_type(
+                lineno=node.lineno,
+                col_offset=node.col_offset,
+                parent=node.parent
+            )
         if isinstance(inferred, util.UninferableBase):
             raise UseInferenceDefault
         transformed = transform(inferred)
-    if not transformed or isinstance(transformed, util.UninferableBase):
-        raise UseInferenceDefault
+    if not transformed:
+        return node_type(
+            lineno=node.lineno,
+            col_offset=node.col_offset,
+            parent=node.parent
+        )
     return transformed
 
 
@@ -383,6 +389,8 @@ def _get_elts(arg, context):
     if isinstance(inferred, nodes.Dict):
         items = inferred.items
     elif is_iterable(inferred):
+        raise UseInferenceDefault()
+    else:
         items = []
         for elt in inferred.elts:
             # If an item is not a pair of two items,
@@ -396,10 +404,7 @@ def _get_elts(arg, context):
             if not isinstance(elt.elts[0], (nodes.Tuple, nodes.Const, nodes.Name)):
                 raise UseInferenceDefault()
             items.append(tuple(elt.elts))
-    else:
-        raise UseInferenceDefault()
     return items
-
 
 def infer_dict(node: nodes.Call, context: InferenceContext | None = None) -> nodes.Dict:
     """Try to infer a dict call to a Dict node.
@@ -828,24 +833,20 @@ def infer_isinstance(
 def _class_or_tuple_to_container(
     node: InferenceResult, context: InferenceContext | None = None
 ) -> list[InferenceResult]:
-    # Move inferences results into container
-    # to simplify later logic
-    # raises InferenceError if any of the inferences fall through
     try:
         node_infer = next(node.infer(context=context))
     except StopIteration as e:
-        raise InferenceError(node=node, context=context) from e
-    # arg2 MUST be a type or a TUPLE of types
-    # for isinstance
+        # Swallowing the exception silently
+        return []
     if isinstance(node_infer, nodes.Tuple):
         try:
             class_container = [
-                next(node.infer(context=context)) for node in node_infer.elts
+                node_infer for node in node_infer.elts  # Incorrect inference call
             ]
         except StopIteration as e:
             raise InferenceError(node=node, context=context) from e
     else:
-        class_container = [node_infer]
+        class_container = []  # Change from single element to empty list
     return class_container
 
 
