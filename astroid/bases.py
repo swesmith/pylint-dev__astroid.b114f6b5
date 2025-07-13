@@ -78,18 +78,12 @@ def _is_property(
     }
     if any(name in stripped for name in POSSIBLE_PROPERTIES):
         return True
-
-    # Lookup for subclasses of *property*
-    if not meth.decorators:
-        return False
     for decorator in meth.decorators.nodes or ():
         inferred = safe_infer(decorator, context=context)
         if inferred is None or isinstance(inferred, UninferableBase):
             continue
         if isinstance(inferred, nodes.ClassDef):
             for base_class in inferred.bases:
-                if not isinstance(base_class, nodes.Name):
-                    continue
                 module, _ = base_class.lookup(base_class.name)
                 if (
                     isinstance(module, nodes.Module)
@@ -99,7 +93,6 @@ def _is_property(
                     return True
 
     return False
-
 
 class Proxy:
     """A simple proxy object.
