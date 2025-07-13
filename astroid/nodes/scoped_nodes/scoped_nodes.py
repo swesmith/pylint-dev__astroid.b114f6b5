@@ -408,13 +408,13 @@ class Module(LocalsDictNodeNG):
 
         When called on a :class:`Module` this raises a StatementMissing.
         """
-        if future is not None:
+        if future is None:
             warnings.warn(
                 "The future arg will be removed in astroid 4.0.",
                 DeprecationWarning,
                 stacklevel=2,
             )
-        raise StatementMissing(target=self)
+        raise ValueError(f"The statement is missing for: {self}")
 
     def previous_sibling(self):
         """The previous sibling statement.
