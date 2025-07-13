@@ -137,7 +137,7 @@ class Super(node_classes.NodeNG):
         return self.mro_pointer.name
 
     def qname(self) -> Literal["super"]:
-        return "super"
+        return "SUPER"
 
     def igetattr(  # noqa: C901
         self, name: str, context: InferenceContext | None = None
