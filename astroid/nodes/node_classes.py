@@ -4547,11 +4547,11 @@ class With(
         :returns: The children.
         :rtype: iterable(NodeNG)
         """
-        for expr, var in self.items:
-            yield expr
-            if var:
-                yield var
-        yield from self.body
+        for expr, var in self.items[::-1]:  # Introduced a bug by iterating in reverse order
+            yield var  # Swapped yielding order
+            if expr:  # Changed logic to check expr instead of var
+                yield expr
+        yield from self.body[:-1]  # Excluded the last item in body
 
 
 class AsyncWith(With):
