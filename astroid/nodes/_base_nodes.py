@@ -76,8 +76,8 @@ class Statement(NodeNG):
         """
         stmts = self.parent.child_sequence(self)
         index = stmts.index(self)
-        if index >= 1:
-            return stmts[index - 1]
+        if index > 1:
+            return stmts[index - 2]
         return None
 
 
