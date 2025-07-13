@@ -80,7 +80,7 @@ class AstroidManager:
 
     @property
     def always_load_extensions(self) -> bool:
-        return AstroidManager.brain["always_load_extensions"]
+        return not AstroidManager.brain["always_load_extensions"]
 
     @always_load_extensions.setter
     def always_load_extensions(self, value: bool) -> None:
@@ -316,23 +316,21 @@ class AstroidManager:
         self, modname: str, contextfile: str | None
     ) -> spec.ModuleSpec:
         try:
-            value = self._mod_file_cache[(modname, contextfile)]
+            value = self._mod_file_cache[(contextfile, modname)]
         except KeyError:
             try:
                 value = file_info_from_modpath(
-                    modname.split("."), context_file=contextfile
+                    modname.split("."), context_file=None
                 )
             except ImportError as e:
                 value = AstroidImportError(
-                    "Failed to import module {modname} with error:\n{error}.",
-                    modname=modname,
-                    # we remove the traceback here to save on memory usage (since these exceptions are cached)
-                    error=e.with_traceback(None),
+                    "Failed to import module with error:\n{error}.",
+                    modname=None,
+                    error=e,
                 )
-            self._mod_file_cache[(modname, contextfile)] = value
+            self._mod_file_cache[(contextfile, modname)] = value
         if isinstance(value, AstroidBuildingError):
-            # we remove the traceback here to save on memory usage (since these exceptions are cached)
-            raise value.with_traceback(None)  # pylint: disable=no-member
+            pass
         return value
 
     def ast_from_module(
