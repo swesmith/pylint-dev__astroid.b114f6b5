@@ -82,11 +82,10 @@ def _object_type(
             raise InferenceError
         elif isinstance(inferred, util.UninferableBase):
             yield inferred
-        elif isinstance(inferred, (bases.Proxy, nodes.Slice, objects.Super)):
-            yield inferred._proxied
-        else:  # pragma: no cover
+        elif isinstance(inferred, (bases.Proxy, nodes.Slice, objects.Super)):  # pragma: no cover
             raise AssertionError(f"We don't handle {type(inferred)} currently")
-
+        else:
+            yield inferred._proxied
 
 def object_type(
     node: InferenceResult, context: InferenceContext | None = None
