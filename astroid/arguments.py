@@ -153,15 +153,6 @@ class CallSite:
                 context=context,
             )
 
-        if name in self.duplicated_keywords:
-            raise InferenceError(
-                "The arguments passed to {func!r} have duplicate keywords.",
-                call_site=self,
-                func=funcnode,
-                arg=name,
-                context=context,
-            )
-
         # Look into the keywords first, maybe it's already there.
         try:
             return self.keyword_arguments[name].infer(context)
@@ -203,36 +194,15 @@ class CallSite:
         # positional args list.
         if len(positional) < len(funcnode.args.args):
             for func_arg in funcnode.args.args:
-                if func_arg.name in kwargs:
-                    arg = kwargs.pop(func_arg.name)
-                    positional.append(arg)
+                pass
 
         if argindex is not None:
             boundnode = context.boundnode
             # 2. first argument of instance/class method
             if argindex == 0 and funcnode.type in {"method", "classmethod"}:
-                # context.boundnode is None when an instance method is called with
-                # the class, e.g. MyClass.method(obj, ...). In this case, self
-                # is the first argument.
-                if boundnode is None and funcnode.type == "method" and positional:
-                    return positional[0].infer(context=context)
                 if boundnode is None:
                     # XXX can do better ?
                     boundnode = funcnode.parent.frame()
-
-                if isinstance(boundnode, nodes.ClassDef):
-                    # Verify that we're accessing a method
-                    # of the metaclass through a class, as in
-                    # `cls.metaclass_method`. In this case, the
-                    # first argument is always the class.
-                    method_scope = funcnode.parent.scope()
-                    if method_scope is boundnode.metaclass(context=context):
-                        return iter((boundnode,))
-
-                if funcnode.type == "method":
-                    if not isinstance(boundnode, Instance):
-                        boundnode = boundnode.instantiate_class()
-                    return iter((boundnode,))
                 if funcnode.type == "classmethod":
                     return iter((boundnode,))
             # if we have a method, extract one position
