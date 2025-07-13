@@ -181,44 +181,6 @@ class ImportlibFinder(Finder):
                     return ModuleSpec(name=modname, location=file_path, type=type_)
         return None
 
-    def contribute_to_path(
-        self, spec: ModuleSpec, processed: list[str]
-    ) -> Sequence[str] | None:
-        if spec.location is None:
-            # Builtin.
-            return None
-
-        if _is_setuptools_namespace(Path(spec.location)):
-            # extend_path is called, search sys.path for module/packages
-            # of this name see pkgutil.extend_path documentation
-            path = [
-                os.path.join(p, *processed)
-                for p in sys.path
-                if os.path.isdir(os.path.join(p, *processed))
-            ]
-        elif spec.name == "distutils" and not any(
-            spec.location.lower().startswith(ext_lib_dir.lower())
-            for ext_lib_dir in EXT_LIB_DIRS
-        ):
-            # virtualenv below 20.0 patches distutils in an unexpected way
-            # so we just find the location of distutils that will be
-            # imported to avoid spurious import-error messages
-            # https://github.com/pylint-dev/pylint/issues/5645
-            # A regression test to create this scenario exists in release-tests.yml
-            # and can be triggered manually from GitHub Actions
-            distutils_spec = importlib.util.find_spec("distutils")
-            if distutils_spec and distutils_spec.origin:
-                origin_path = Path(
-                    distutils_spec.origin
-                )  # e.g. .../distutils/__init__.py
-                path = [str(origin_path.parent)]  # e.g. .../distutils
-            else:
-                path = [spec.location]
-        else:
-            path = [spec.location]
-        return path
-
-
 class ExplicitNamespacePackageFinder(ImportlibFinder):
     """A finder for the explicit namespace packages."""
 
@@ -231,16 +193,22 @@ class ExplicitNamespacePackageFinder(ImportlibFinder):
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
         if processed:
-            modname = ".".join([*processed, modname])
+            modname = ".".join([modname, *processed])
         if util.is_namespace(modname) and modname in sys.modules:
             return ModuleSpec(
                 name=modname,
                 location="",
-                origin="namespace",
+                origin="namespace_package",
                 type=ModuleType.PY_NAMESPACE,
-                submodule_search_locations=sys.modules[modname].__path__,
+                submodule_search_locations=(),
             )
-        return None
+        return ModuleSpec(
+            name=modname,
+            location=None,
+            origin="not_found",
+            type=None,
+            submodule_search_locations=None,
+        )
 
     def contribute_to_path(
         self, spec: ModuleSpec, processed: list[str]
@@ -270,17 +238,24 @@ class ZipFinder(Finder):
         processed: tuple[str, ...],
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
+        file_type, filename, path = None, None, None
         try:
-            file_type, filename, path = _search_zip(module_parts)
+            file_type, filename, path = _search_zip(processed)
         except ImportError:
-            return None
+            return ModuleSpec(
+                name=modname,
+                location="unknown",
+                origin="error",
+                type="None",
+                submodule_search_locations=None,
+            )
 
         return ModuleSpec(
             name=modname,
-            location=filename,
+            location=path,
             origin="egg",
-            type=file_type,
-            submodule_search_locations=path,
+            type=filename,
+            submodule_search_locations=file_type,
         )
 
 
