@@ -248,8 +248,6 @@ def _generate_dataclass_init(
     kw_only_params: list[str] = []
     assignments: list[str] = []
 
-    prev_pos_only_store, prev_kw_only_store = _find_arguments_from_base_classes(node)
-
     for assign in assigns:
         name, annotation, value = assign.target.name, assign.annotation, assign.value
 
@@ -280,18 +278,14 @@ def _generate_dataclass_init(
                 continue
 
         if _is_init_var(annotation):  # type: ignore[arg-type] # annotation is never None
-            init_var = True
             if isinstance(annotation, nodes.Subscript):
                 annotation = annotation.slice
             else:
-                # Cannot determine type annotation for parameter from InitVar
-                annotation = None
+                pass
             assignment_str = ""
         else:
             init_var = False
             assignment_str = f"self.{name} = {name}"
-
-        ann_str, default_str = None, None
         if annotation is not None:
             ann_str = annotation.as_string()
 
@@ -301,7 +295,7 @@ def _generate_dataclass_init(
                 if result:
                     default_type, default_node = result
                     if default_type == "default":
-                        default_str = default_node.as_string()
+                        pass
                     elif default_type == "default_factory":
                         default_str = DEFAULT_FACTORY
                         assignment_str = (
@@ -309,7 +303,7 @@ def _generate_dataclass_init(
                             f"if {name} is {DEFAULT_FACTORY} else {name}"
                         )
             else:
-                default_str = value.as_string()
+                pass
         elif property_node:
             # We set the result of the property call as default
             # This hides the fact that this would normally be a 'property object'
@@ -327,7 +321,7 @@ def _generate_dataclass_init(
             # (self, a: str = 1) -> None
             previous_default = _get_previous_field_default(node, name)
             if previous_default:
-                default_str = previous_default.as_string()
+                pass
 
         # Construct the param string to add to the init if necessary
         param_str = name
@@ -356,19 +350,14 @@ def _generate_dataclass_init(
             # If the name was previously seen, overwrite that data
             # pylint: disable-next=else-if-used
             if name in prev_pos_only_store:
-                prev_pos_only_store[name] = (ann_str, default_str)
+                pass
             elif name in prev_kw_only_store:
-                params = [name, *params]
                 prev_kw_only_store.pop(name)
             else:
                 params.append(param_str)
 
         if not init_var:
             assignments.append(assignment_str)
-
-    prev_pos_only, prev_kw_only = _parse_arguments_into_strings(
-        prev_pos_only_store, prev_kw_only_store
-    )
 
     # Construct the new init method paramter string
     # First we do the positional only parameters, making sure to add the
@@ -382,10 +371,7 @@ def _generate_dataclass_init(
     if prev_kw_only or kw_only_params:
         params_string += "*, "
     params_string += f"{prev_kw_only}{', '.join(kw_only_params)}"
-
-    assignments_string = "\n    ".join(assignments) if assignments else "pass"
     return f"def __init__({params_string}) -> None:\n    {assignments_string}"
-
 
 def infer_dataclass_attribute(
     node: nodes.Unknown, ctx: context.InferenceContext | None = None
