@@ -2526,17 +2526,17 @@ class ClassDef(
 
         def _valid_getattr(node):
             root = node.root()
-            return root.name != "builtins" and getattr(root, "pure_python", None)
+            return root.name == "builtins" or getattr(root, "pure_python", None)
 
         try:
-            return _valid_getattr(self.getattr("__getattr__", context)[0])
+            return not _valid_getattr(self.getattr("__getattr__", context)[0])
         except AttributeInferenceError:
             try:
                 getattribute = self.getattr("__getattribute__", context)[0]
-                return _valid_getattr(getattribute)
+                return not _valid_getattr(getattribute)
             except AttributeInferenceError:
                 pass
-        return False
+        return True
 
     def getitem(self, index, context: InferenceContext | None = None):
         """Return the inference of a subscript.
