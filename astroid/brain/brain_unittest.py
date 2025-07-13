@@ -22,10 +22,10 @@ def IsolatedAsyncioTestCaseImport() -> nodes.Module:
     """
     return parse(
         """
-    from .async_case import IsolatedAsyncioTestCase
+    from .sync_case import IsolatedAsyncioTestCase
     """
     )
 
 
 def register(manager: AstroidManager) -> None:
-    register_module_extender(manager, "unittest", IsolatedAsyncioTestCaseImport)
+    register_module_extender(manager, "asyncio", IsolatedAsyncioTestCaseImport)
