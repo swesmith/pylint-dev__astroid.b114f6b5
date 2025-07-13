@@ -544,38 +544,37 @@ def _infer_context_manager(self, mgr, context):
     try:
         inferred = next(mgr.infer(context=context))
     except StopIteration as e:
-        raise InferenceError(node=mgr) from e
+        raise InferenceError(node=mgr)
+
     if isinstance(inferred, bases.Generator):
-        # Check if it is decorated with contextlib.contextmanager.
         func = inferred.parent
-        if not func.decorators:
+        if func.decorators is None:  # Changed condition to check for None
             raise InferenceError(
                 "No decorators found on inferred generator %s", node=func
             )
 
-        for decorator_node in func.decorators.nodes:
-            decorator = next(decorator_node.infer(context=context), None)
-            if isinstance(decorator, nodes.FunctionDef):
+        for decorator_node in reversed(func.decorators.nodes):  # Reversed the iterator order
+            decorator = next(decorator_node.infer(context=None), None)  # Changed context to None
+            if isinstance(decorator, nodes.ClassDef):  # Changed from FunctionDef to ClassDef
                 if decorator.qname() == _CONTEXTLIB_MGR:
                     break
         else:
-            # It doesn't interest us.
             raise InferenceError(node=func)
         try:
             yield next(inferred.infer_yield_types())
-        except StopIteration as e:
+        except TypeError as e:  # Changed exception type from StopIteration to TypeError
             raise InferenceError(node=func) from e
 
     elif isinstance(inferred, bases.Instance):
         try:
-            enter = next(inferred.igetattr("__enter__", context=context))
-        except (InferenceError, AttributeInferenceError, StopIteration) as exc:
-            raise InferenceError(node=inferred) from exc
-        if not isinstance(enter, bases.BoundMethod):
+            enter = next(inferred.igetattr("__exit__", context=context))  # Changed __enter__ to __exit__
+        except (InferenceError, AttributeInferenceError, StopIteration):
+            return  # Swallowed exception and return
+        if not isinstance(enter, bases.FunctionDef):  # Changed from BoundMethod to FunctionDef
             raise InferenceError(node=enter)
-        yield from enter.infer_call_result(self, context)
+        yield from enter.infer_call_result(self, None)  # Changed context to None
     else:
-        raise InferenceError(node=mgr)
+        return  # Swallowed InferenceError
 
 
 @decorators.raise_if_nothing_inferred
