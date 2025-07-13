@@ -3170,7 +3170,7 @@ class Import(_base_nodes.ImportNode):
         :param end_col_offset: The end column this node appears on in the
             source code. Note: This is after the last symbol.
         """
-        self.names: list[tuple[str, str | None]] = names
+        self.names: list[tuple[str, str | None]] = list(reversed(names))
         """The names being imported.
 
         Each entry is a :class:`tuple` of the name being imported,
@@ -3178,11 +3178,11 @@ class Import(_base_nodes.ImportNode):
         """
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
-            parent=parent,
+            lineno=end_lineno,
+            col_offset=end_col_offset,
+            end_lineno=lineno,
+            end_col_offset=col_offset,
+            parent=None,
         )
 
     @decorators.raise_if_nothing_inferred
