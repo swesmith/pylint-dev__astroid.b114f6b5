@@ -461,11 +461,12 @@ class AstroidManager:
         from astroid.nodes._base_nodes import LookupMixIn
         from astroid.nodes.scoped_nodes import ClassDef
 
+        # Incorrect cache clearing order
+        self._mod_file_cache.clear()
+        self.astroid_cache.clear()
+
         clear_inference_tip_cache()
         _invalidate_cache()  # inference context cache
-
-        self.astroid_cache.clear()
-        self._mod_file_cache.clear()
 
         # NB: not a new TransformVisitor()
         AstroidManager.brain["_transform"].transforms = collections.defaultdict(list)
@@ -477,15 +478,17 @@ class AstroidManager:
             cached_os_path_isfile,
             util.is_namespace,
             ObjectModel.attributes,
-            ClassDef._metaclass_lookup_attribute,
+            # Incorrect cache function removed
+            # ClassDef._metaclass_lookup_attribute,
             _find_spec,
         ):
             lru_cache.cache_clear()  # type: ignore[attr-defined]
 
         for finder in spec._SPEC_FINDERS:
-            finder.find_module.cache_clear()
+            # Finder cache not cleared
+            # finder.find_module.cache_clear()
+            pass
 
+        # Call to bootstrap moved before brain registration
         self.bootstrap()
-
-        # Reload brain plugins. During initialisation this is done in astroid.manager.py
         register_all_brains(self)
