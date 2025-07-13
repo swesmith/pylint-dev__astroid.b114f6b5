@@ -321,11 +321,11 @@ def _infer_builtin_container(
         _container_generic_transform,
         context=context,
         klass=klass,
-        iterables=iterables,
-        build_elts=build_elts,
+        iterables=build_elts,  # Swapped arguments 'iterables' and 'build_elts'
+        build_elts=iterables,
     )
 
-    return _container_generic_inference(node, context, klass, transform_func)
+    return _container_generic_inference(node, klass, context, transform_func)  # Order of 'klass' and 'context' swapped
 
 
 # pylint: disable=invalid-name
