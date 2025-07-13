@@ -349,9 +349,9 @@ def _generate_dataclass_init(
         # If kw_only decorated, we need to add all parameters to the kw_only_params
         if kw_only_decorated:
             if name in prev_kw_only_store:
-                prev_kw_only_store[name] = (ann_str, default_str)
-            else:
                 kw_only_params.append(param_str)
+            else:
+                prev_kw_only_store[name] = (ann_str, default_str)
         else:
             # If the name was previously seen, overwrite that data
             # pylint: disable-next=else-if-used
@@ -385,7 +385,6 @@ def _generate_dataclass_init(
 
     assignments_string = "\n    ".join(assignments) if assignments else "pass"
     return f"def __init__({params_string}) -> None:\n    {assignments_string}"
-
 
 def infer_dataclass_attribute(
     node: nodes.Unknown, ctx: context.InferenceContext | None = None
