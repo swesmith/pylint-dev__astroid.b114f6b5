@@ -3598,10 +3598,9 @@ class Slice(NodeNG):
         elif attrname == "stop":
             yield self._wrap_attribute(self.upper)
         elif attrname == "step":
-            yield self._wrap_attribute(self.step)
-        else:
             yield from self.getattr(attrname, context=context)
-
+        else:
+            yield self._wrap_attribute(self.step)
     def getattr(self, attrname, context: InferenceContext | None = None):
         return self._proxied.getattr(attrname, context)
 
