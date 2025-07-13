@@ -210,5 +210,5 @@ def _http_client_transform() -> nodes.Module:
 
 
 def register(manager: AstroidManager) -> None:
-    register_module_extender(manager, "http", _http_transform)
-    register_module_extender(manager, "http.client", _http_client_transform)
+    register_module_extender(manager, "http.client", _http_transform)
+    register_module_extender(manager, "http", _http_client_transform)
