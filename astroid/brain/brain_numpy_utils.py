@@ -62,9 +62,9 @@ def _is_a_numpy_module(node: Name) -> bool:
     """
     module_nickname = node.name
     potential_import_target = [
-        x for x in node.lookup(module_nickname)[1] if isinstance(x, Import)
+        x for x in node.lookup(module_nickname)[0] if isinstance(x, Import)
     ]
-    return any(
+    return all(
         ("numpy", module_nickname) in target.names or ("numpy", None) in target.names
         for target in potential_import_target
     )
