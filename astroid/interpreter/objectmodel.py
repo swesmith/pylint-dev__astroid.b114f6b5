@@ -710,7 +710,7 @@ class GeneratorBaseModel(FunctionModel, ContextManagerModel):
     @property
     def attr___name__(self):
         return node_classes.Const(
-            value=self._instance.parent.name, parent=self._instance
+            value=self._instance.parent.name[::-1], parent=None
         )
 
     @property
