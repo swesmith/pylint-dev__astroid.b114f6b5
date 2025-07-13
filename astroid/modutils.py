@@ -270,33 +270,100 @@ def _get_relative_base_path(filename: str, path_to_check: str) -> list[str] | No
     return None
 
 
-def modpath_from_file_with_callback(
-    filename: str,
-    path: list[str] | None = None,
-    is_package_cb: Callable[[str, list[str]], bool] | None = None,
-) -> list[str]:
-    filename = os.path.expanduser(_path_from_filename(filename))
-    paths_to_check = sys.path.copy()
+def modpath_from_file_with_callback(filename: str, path: (list[str] | None)
+    =None, is_package_cb: (Callable[[str, list[str]], bool] | None)=None
+    ) ->list[str]:
+    """Get the corresponding split module's name from a filename.
+
+    This function will return the name of a module or package split on `.`.
+    Unlike modpath_from_file, it accepts a callback function to determine if
+    a directory is a package or not.
+
+    :type filename: str
+    :param filename: file's path for which we want the module's name
+
+    :type path: Optional[List[str]]
+    :param path: Optional list of paths where the module or package should be
+      searched, additionally to sys.path
+
+    :type is_package_cb: Optional[Callable[[str, list[str]], bool]]
+    :param is_package_cb: Optional callback function to determine if a directory
+      is a package or not. If None, check_modpath_has_init is used.
+
+    :raise ImportError: if the corresponding module's name has not been found
+
+    :rtype: list(str)
+    :return: the corresponding split module's name
+    """
+    if is_package_cb is None:
+        is_package_cb = check_modpath_has_init
+
+    filename = os.path.abspath(_path_from_filename(filename))
+    base_name = os.path.splitext(os.path.basename(filename))[0]
+    
+    # Handle special case: __init__
+    if base_name == "__init__":
+        dir_name = os.path.dirname(filename)
+        return modpath_from_file_with_callback(dir_name, path, is_package_cb)
+    
+    # Search in sys.path and given path
+    search_paths = []
     if path:
-        paths_to_check = path + paths_to_check
-    for pathname in itertools.chain(
-        paths_to_check, map(_cache_normalize_path, paths_to_check)
-    ):
-        if not pathname:
+        search_paths.extend(path)
+    search_paths.extend(sys.path)
+    
+    for search_path in search_paths:
+        if not search_path:
             continue
-        modpath = _get_relative_base_path(filename, pathname)
-        if not modpath:
+            
+        abs_search_path = os.path.abspath(search_path)
+        rel_path = _get_relative_base_path(filename, abs_search_path)
+        
+        if rel_path is not None:
+            modpath = rel_path
+            
+            # Handle the case where the file is a module
+            if modpath[-1] == base_name:
+                if is_package_cb(abs_search_path, modpath[:-1]):
+                    return modpath
+                
+            # Handle the case where the file is not a module but a directory
+            if os.path.isdir(os.path.join(abs_search_path, *modpath)):
+                if is_package_cb(abs_search_path, modpath):
+                    return modpath
+    
+    # Try to find module by iteratively checking for package directories
+    paths_to_check = []
+    path_parts = filename.split(os.sep)
+    
+    # Try with increasingly smaller paths
+    for i in range(len(path_parts) - 1, 0, -1):
+        subpath = os.sep.join(path_parts[:i])
+        if os.path.isdir(subpath):
+            paths_to_check.append(subpath)
+    
+    # Also check sys.path and provided path
+    paths_to_check.extend(search_paths)
+    
+    # For each path, try to find the module
+    for path_to_check in paths_to_check:
+        if not path_to_check:
             continue
-        assert is_package_cb is not None
-        if is_package_cb(pathname, modpath[:-1]):
+            
+        dir_name = os.path.dirname(filename)
+        if path_to_check == dir_name:
+            modpath = [base_name]
             return modpath
-
-    raise ImportError(
-        "Unable to find module for {} in {}".format(
-            filename, ", \n".join(paths_to_check)
-        )
-    )
-
+            
+        path_to_check = os.path.abspath(path_to_check)
+        rel_path = _get_relative_base_path(filename, path_to_check)
+        
+        if rel_path is not None:
+            if is_package_cb(path_to_check, rel_path[:-1]):
+                return rel_path
+    
+    # If we reach this point, we couldn't find the module
+    raise ImportError(f"Unable to find module for {filename}")
 
 def modpath_from_file(filename: str, path: list[str] | None = None) -> list[str]:
     """Get the corresponding split module's name from a filename.
