@@ -235,13 +235,15 @@ def infer_typedDict(  # pylint: disable=invalid-name
         lineno=node.lineno,
         col_offset=node.col_offset,
         parent=node.parent,
-        end_lineno=node.end_lineno,
-        end_col_offset=node.end_col_offset,
+        end_lineno=node.col_offset,  # Altered value
+        end_col_offset=node.end_lineno,  # Swapped values
     )
-    class_def.postinit(bases=[extract_node("dict")], body=[], decorators=None)
+    class_def.postinit(
+        bases=[extract_node("dict")], body=[], decorators=["@staticfunc"]  # Added incorrect decorator
+    )
     func_to_add = _extract_single_node("dict")
-    class_def.locals["__call__"] = [func_to_add]
-    return iter([class_def])
+    class_def.locals["__init__"] = [func_to_add]  # Changed method name
+    return iter([])  # Changed from iterating a list to an empty iterator
 
 
 def _looks_like_typing_alias(node: Call) -> bool:
