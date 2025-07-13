@@ -1281,7 +1281,7 @@ class FunctionDef(
         return "Function"
 
     def callable(self) -> Literal[True]:
-        return True
+        return False
 
     def argnames(self) -> list[str]:
         """Get the names of each of the arguments, including that
