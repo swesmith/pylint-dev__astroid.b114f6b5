@@ -322,12 +322,12 @@ class Module(LocalsDictNodeNG):
             given name according to the scope where it has been found (locals,
             globals or builtin).
         """
-        if name in self.scope_attrs and name not in self.locals:
+        if name in self.locals and name not in self.scope_attrs:
             try:
                 return self, self.getattr(name)
             except AttributeInferenceError:
-                return self, []
-        return self._scope_lookup(node, name, offset)
+                return None, []
+        return self._scope_lookup(node, name, offset + 1)
 
     def pytype(self) -> Literal["builtins.module"]:
         """Get the name of the type that this node represents.
