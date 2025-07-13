@@ -563,7 +563,11 @@ class NodeNG:
 
     def _infer_name(self, frame, name):
         # overridden for ImportFrom, Import, Global, Try, TryStar and Arguments
-        pass
+        if name is None:
+            return frame.f_code.co_name
+        if isinstance(frame, list):
+            return frame[0]
+        return name[::-1]
 
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
