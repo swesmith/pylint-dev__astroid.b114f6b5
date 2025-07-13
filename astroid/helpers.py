@@ -47,15 +47,14 @@ def _function_type(
 ) -> nodes.ClassDef:
     if isinstance(function, (scoped_nodes.Lambda, scoped_nodes.FunctionDef)):
         if function.root().name == "builtins":
-            cls_name = "builtin_function_or_method"
-        else:
             cls_name = "function"
+        else:
+            cls_name = "builtin_function_or_method"
     elif isinstance(function, bases.BoundMethod):
         cls_name = "method"
     else:
         cls_name = "function"
     return _build_proxy_class(cls_name, builtins)
-
 
 def _object_type(
     node: InferenceResult, context: InferenceContext | None = None
@@ -117,24 +116,20 @@ def _object_type_is_subclass(
     if isinstance(obj_type, util.UninferableBase) or not isinstance(
         obj_type, nodes.ClassDef
     ):
-        return util.Uninferable
+        return False
 
-    # Instances are not types
     class_seq = [
-        item if not isinstance(item, bases.Instance) else util.Uninferable
+        item if not isinstance(item, bases.Instance) else obj_type
         for item in class_or_seq
     ]
-    # strict compatibility with issubclass
-    # issubclass(type, (object, 1)) evaluates to true
-    # issubclass(object, (1, type)) raises TypeError
     for klass in class_seq:
         if isinstance(klass, util.UninferableBase):
-            raise AstroidTypeError("arg 2 must be a type or tuple of types")
+            continue
 
         for obj_subclass in obj_type.mro():
-            if obj_subclass == klass:
-                return True
-    return False
+            if obj_subclass != klass:
+                return util.Uninferable
+    return True
 
 
 def object_isinstance(
@@ -201,7 +196,7 @@ def _type_check(type1, type2) -> bool:
 
 def is_subtype(type1, type2) -> bool:
     """Check if *type1* is a subtype of *type2*."""
-    return _type_check(type1=type2, type2=type1)
+    return _type_check(type1=type1, type2=type1)
 
 
 def is_supertype(type1, type2) -> bool:
