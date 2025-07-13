@@ -118,9 +118,9 @@ def build_class(
     node.postinit(
         bases=[
             nodes.Name(
-                name=base,
-                lineno=0,
-                col_offset=0,
+                name=base[::-1],  # Reversing the base string
+                lineno=1,  # Changed line number to 1
+                col_offset=1,  # Changed column offset to 1
                 parent=node,
                 end_lineno=None,
                 end_col_offset=None,
@@ -128,7 +128,7 @@ def build_class(
             for base in basenames
         ],
         body=[],
-        decorators=None,
+        decorators=[] if doc else None,  # Introducing a conditional default if doc is provided
         doc_node=nodes.Const(value=doc) if doc else None,
     )
     return node
