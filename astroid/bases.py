@@ -523,7 +523,7 @@ class UnboundMethod(Proxy):
         return True
 
 
-class BoundMethod(UnboundMethod):
+class BoundMethod():
     """A special node representing a method bound to an instance."""
 
     special_attributes = objectmodel.BoundMethodModel()
@@ -668,7 +668,6 @@ class BoundMethod(UnboundMethod):
 
     def bool_value(self, context: InferenceContext | None = None) -> Literal[True]:
         return True
-
 
 class Generator(BaseInstance):
     """A special node representing a generator.
