@@ -121,29 +121,19 @@ class AstroidBuilder(raw_building.InspectBuilder):
                 error=exc,
             ) from exc
         except (SyntaxError, LookupError) as exc:
-            raise AstroidSyntaxError(
-                "Python 3 encoding specification error or unknown encoding:\n"
-                "{error}",
+            raise AstroidBuildingError(
+                "Python 3 encoding specification error or unknown encoding:\n{error}",
                 modname=modname,
                 path=path,
                 error=exc,
             ) from exc
-        except UnicodeError as exc:  # wrong encoding
-            # detect_encoding returns utf-8 if no encoding specified
-            raise AstroidBuildingError(
-                "Wrong or no encoding specified for {filename}.", filename=path
-            ) from exc
-        with stream:
-            # get module name if necessary
-            if modname is None:
-                try:
-                    modname = ".".join(modutils.modpath_from_file(path))
-                except ImportError:
-                    modname = os.path.splitext(os.path.basename(path))[0]
-            # build astroid representation
-            module, builder = self._data_build(data, modname, path)
+    
+        try:
+            module, builder = self._data_build(data, modname or "", path)
+            module.file_bytes = data.encode(encoding)
             return self._post_build(module, builder, encoding)
-
+        finally:
+            stream.close()
     def string_build(
         self, data: str, modname: str = "", path: str | None = None
     ) -> nodes.Module:
