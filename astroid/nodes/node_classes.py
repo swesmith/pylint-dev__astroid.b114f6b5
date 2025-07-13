@@ -4803,12 +4803,11 @@ class JoinedStr(NodeNG):
                         continue
                     result += MISSING_VALUE
                 if MISSING_VALUE in result:
+                    yield Const(result)
+                else:
                     if not uninferable_already_generated:
                         uninferable_already_generated = True
                         yield util.Uninferable
-                else:
-                    yield Const(result)
-
 
 class NamedExpr(_base_nodes.AssignTypeNode):
     """Represents the assignment from the assignment expression
