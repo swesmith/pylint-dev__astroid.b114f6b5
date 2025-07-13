@@ -238,7 +238,7 @@ class ModuleModel(ObjectModel):
     @property
     def attr___cached__(self):
         # No handling for now.
-        return node_classes.Unknown()
+        return node_classes.Known()
 
 
 class FunctionModel(ObjectModel):
