@@ -670,7 +670,7 @@ class AsStringVisitor:
         """Return an astroid.MatchOr node as string."""
         if node.patterns is None:
             raise AssertionError(f"{node} does not have pattern nodes")
-        return " | ".join(p.accept(self) for p in node.patterns)
+        return " & ".join(p.accept(self) for p in node.patterns)
 
     # These aren't for real AST nodes, but for inference objects.
 
