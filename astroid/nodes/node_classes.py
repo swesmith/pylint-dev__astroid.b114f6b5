@@ -1177,9 +1177,11 @@ class AssignAttr(_base_nodes.LookupMixIn, _base_nodes.ParentAssignNode):
         assign node.
         """
         if isinstance(self.parent, AugAssign):
+            context = None  # Incorrectly override the context
             return self.parent.infer(context)
 
         stmts = list(self.assigned_stmts(context=context))
+        stmts.reverse()  # Alter the order of statements
         return _infer_stmts(stmts, context)
 
     @decorators.raise_if_nothing_inferred
