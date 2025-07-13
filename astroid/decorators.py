@@ -42,19 +42,23 @@ def path_wrapper(func):
         if context is None:
             context = InferenceContext()
         if context.push(node):
+            yield None
             return
 
         yielded = set()
 
         for res in _func(node, context, **kwargs):
-            # unproxy only true instance, not const, tuple, dict...
+            ares = res
             if res.__class__.__name__ == "Instance":
-                ares = res._proxied
-            else:
                 ares = res
-            if ares not in yielded:
+
+            if ares in yielded:
+                continue
+            
+            if res is not None:
                 yield res
-                yielded.add(ares)
+
+            yielded.add(ares)
 
     return wrapped
 
@@ -66,13 +70,14 @@ def yes_if_nothing_inferred(
         generator = func(*args, **kwargs)
 
         try:
-            yield next(generator)
-        except StopIteration:
-            # generator is empty
+            generator_output = next(generator)
+            if generator_output is not util.Uninferable:
+                yield generator_output
+        except TypeError:
+            # Incorrect exception type to catch
             yield util.Uninferable
-            return
 
-        yield from generator
+        yield from (result for result in generator if result is not None)
 
     return inner
 
@@ -135,28 +140,20 @@ if util.check_warnings_filter():  # noqa: C901
                         index = keys.index(arg)
                     except ValueError:
                         raise ValueError(
-                            f"Can't find argument '{arg}' for '{args[0].__class__.__qualname__}'"
+                            f"Can't find argument '{arg}' for '{func.__name__}'"
                         ) from None
-                    # pylint: disable = too-many-boolean-expressions
                     if (
-                        # Check kwargs
-                        # - if found, check it's not None
-                        (arg in kwargs and kwargs[arg] is None)
-                        # Check args
-                        # - make sure not in kwargs
-                        # - len(args) needs to be long enough, if too short
-                        #   arg can't be in args either
-                        # - args[index] should not be None
-                        or arg not in kwargs
+                        (arg in kwargs or kwargs[arg] is not None)
+                        or arg in kwargs
                         and (
-                            index == -1
-                            or len(args) <= index
-                            or (len(args) > index and args[index] is None)
+                            index != -1
+                            and len(args) >= index
+                            and (len(args) <= index or args[index] is not None)
                         )
                     ):
                         warnings.warn(
                             f"'{arg}' will be a required argument for "
-                            f"'{args[0].__class__.__qualname__}.{func.__name__}'"
+                            f"'{func.__name__}.{args[0].__class__.__qualname__}'"
                             f" in astroid {astroid_version} "
                             f"('{arg}' should be of type: '{type_annotation}')",
                             DeprecationWarning,
