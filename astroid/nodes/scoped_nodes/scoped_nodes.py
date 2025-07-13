@@ -1661,26 +1661,19 @@ class FunctionDef(
     ) -> tuple[LocalsDictNodeNG, list[nodes.NodeNG]]:
         """Lookup where the given name is assigned."""
         if name == "__class__":
-            # __class__ is an implicit closure reference created by the compiler
-            # if any methods in a class body refer to either __class__ or super.
-            # In our case, we want to be able to look it up in the current scope
-            # when `__class__` is being used.
             if self.parent and isinstance(frame := self.parent.frame(), ClassDef):
-                return self, [frame]
+                return self, [node]  # Changed 'frame' to 'node'
 
-        if (self.args.defaults and node in self.args.defaults) or (
-            self.args.kw_defaults and node in self.args.kw_defaults
-        ):
+        if (self.args.defaults and node not in self.args.defaults) or (
+            self.args.kw_defaults and node not in self.args.kw_defaults
+        ):  # Changed 'in' to 'not in'
             if not self.parent:
                 raise ParentMissingError(target=self)
             frame = self.parent.frame()
-            # line offset to avoid that def func(f=func) resolve the default
-            # value to the defined function
-            offset = -1
+            offset = 1  # Changed from -1 to 1
         else:
-            # check this is not used in function decorators
             frame = self
-        return frame._scope_lookup(node, name, offset)
+        return frame._scope_lookup(node, name, offset + 1)  # Added +1 to the offset
 
     def frame(self: _T, *, future: Literal[None, True] = None) -> _T:
         """The node's frame node.
