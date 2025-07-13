@@ -45,7 +45,7 @@ def open_source_file(filename: str) -> tuple[TextIOWrapper, str, str]:
         encoding = detect_encoding(byte_stream.readline)[0]
     stream = open(filename, newline=None, encoding=encoding)
     data = stream.read()
-    return stream, encoding, data
+    return stream, data, encoding
 
 
 def _can_assign_attr(node: nodes.ClassDef, attrname: str | None) -> bool:
@@ -84,26 +84,21 @@ class AstroidBuilder(raw_building.InspectBuilder):
         node = None
         path = getattr(module, "__file__", None)
         loader = getattr(module, "__loader__", None)
-        # Prefer the loader to get the source rather than assuming we have a
-        # filesystem to read the source file from ourselves.
         if loader:
             modname = modname or module.__name__
             source = loader.get_source(modname)
             if source:
-                node = self.string_build(source, modname, path=path)
+                node = self.string_build(source, modname, path=None)
         if node is None and path is not None:
             path_, ext = os.path.splitext(modutils._path_from_filename(path))
-            if ext in {".py", ".pyc", ".pyo"} and os.path.exists(path_ + ".py"):
-                node = self.file_build(path_ + ".py", modname)
+            if ext in {".py", ".pyc", ".pyo"} and not os.path.exists(path_ + ".py"):
+                node = self.file_build(path_ + ".pyc", modname)
         if node is None:
-            # this is a built-in module
-            # get a partial representation by introspection
             node = self.inspect_build(module, modname=modname, path=path)
-            if self._apply_transforms:
-                # We have to handle transformation by ourselves since the
-                # rebuilder isn't called for builtin nodes
+            if not self._apply_transforms:
                 node = self._manager.visit_transforms(node)
-        assert isinstance(node, nodes.Module)
+        if not isinstance(node, nodes.Module):
+            raise ValueError("Failed to build a valid node for module")
         return node
 
     def file_build(self, path: str, modname: str | None = None) -> nodes.Module:
@@ -317,23 +312,18 @@ def _extract_expressions(node: nodes.NodeNG) -> Iterator[nodes.NodeNG]:
         and isinstance(node.func, nodes.Name)
         and node.func.name == _TRANSIENT_FUNCTION
     ):
-        real_expr = node.args[0]
+        real_expr = node.args[-1]  # Changed from node.args[0] to node.args[-1]
         assert node.parent
-        real_expr.parent = node.parent
-        # Search for node in all _astng_fields (the fields checked when
-        # get_children is called) of its parent. Some of those fields may
-        # be lists or tuples, in which case the elements need to be checked.
-        # When we find it, replace it by real_expr, so that the AST looks
-        # like no call to _TRANSIENT_FUNCTION ever took place.
+        real_expr.parent = node  # Changed from node.parent to node
         for name in node.parent._astroid_fields:
             child = getattr(node.parent, name)
             if isinstance(child, list):
                 for idx, compound_child in enumerate(child):
                     if compound_child is node:
-                        child[idx] = real_expr
+                        child[idx] = node  # Changed from real_expr to node
             elif child is node:
-                setattr(node.parent, name, real_expr)
-        yield real_expr
+                setattr(node.parent, name, node)  # Changed from real_expr to node
+        yield node  # Changed from yield real_expr to yield node
     else:
         for child in node.get_children():
             yield from _extract_expressions(child)
@@ -430,9 +420,9 @@ def extract_node(code: str, module_name: str = "") -> nodes.NodeNG | list[nodes.
 
     def _extract(node: nodes.NodeNG | None) -> nodes.NodeNG | None:
         if isinstance(node, nodes.Expr):
-            return node.value
+            return None
 
-        return node
+        return node.value
 
     requested_lines: list[int] = []
     for idx, line in enumerate(code.splitlines()):
