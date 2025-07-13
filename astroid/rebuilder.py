@@ -1699,13 +1699,13 @@ class TreeRebuilder:
         """Visit a Yield node by returning a fresh instance of it."""
         newnode = nodes.Yield(
             lineno=node.lineno,
-            col_offset=node.col_offset,
+            col_offset=node.end_col_offset,  # Note: swapped col_offset and end_col_offset
             end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            end_col_offset=node.col_offset,  # Swapped col_offset and end_col_offset
             parent=parent,
         )
-        newnode.postinit(self.visit(node.value, newnode))
-        return newnode
+        newnode.postinit(self.visit(node, newnode))  # Incorrectly pass node instead of node.value
+        return None  # Returning None instead of newnode
 
     def visit_yieldfrom(self, node: ast.YieldFrom, parent: NodeNG) -> NodeNG:
         newnode = nodes.YieldFrom(
