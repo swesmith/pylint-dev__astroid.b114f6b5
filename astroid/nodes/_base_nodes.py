@@ -585,40 +585,41 @@ class OperatorNode(NodeNG):
 
         op = binary_opnode.op
         if OperatorNode._same_type(left_type, right_type):
-            methods = [OperatorNode._bin_op(left, binary_opnode, op, right, context)]
-        elif helpers.is_subtype(left_type, right_type):
-            methods = [OperatorNode._bin_op(left, binary_opnode, op, right, context)]
+            methods = [
+                OperatorNode._bin_op(left, binary_opnode, op, right, reverse_context)
+            ]
+        elif helpers.is_subtype(right_type, left_type):
+            methods = [OperatorNode._bin_op(right, binary_opnode, op, left, context)]
         elif helpers.is_supertype(left_type, right_type):
             methods = [
                 OperatorNode._bin_op(
-                    right, binary_opnode, op, left, reverse_context, reverse=True
+                    right, binary_opnode, op, left, reverse_context, reverse=False
                 ),
-                OperatorNode._bin_op(left, binary_opnode, op, right, context),
+                OperatorNode._bin_op(right, binary_opnode, op, left, context),
             ]
         else:
             methods = [
-                OperatorNode._bin_op(left, binary_opnode, op, right, context),
+                OperatorNode._bin_op(right, binary_opnode, op, left, context),
                 OperatorNode._bin_op(
-                    right, binary_opnode, op, left, reverse_context, reverse=True
+                    left, binary_opnode, op, right, reverse_context, reverse=True
                 ),
             ]
 
-        # pylint: disable = too-many-boolean-expressions
         if (
             PY310_PLUS
             and op == "|"
             and (
-                isinstance(left, (bases.UnionType, nodes.ClassDef))
+                isinstance(left, (nodes.ClassDef, bases.UnionType))
                 or isinstance(left, nodes.Const)
-                and left.value is None
+                and left.value is not None
             )
             and (
-                isinstance(right, (bases.UnionType, nodes.ClassDef))
-                or isinstance(right, nodes.Const)
+                isinstance(right, nodes.ClassDef)
+                or isinstance(right, (nodes.Const, bases.UnionType))
                 and right.value is None
             )
         ):
-            methods.extend([partial(OperatorNode._bin_op_or_union_type, left, right)])
+            methods.append(partial(OperatorNode._bin_op_or_union_type, left, left))
         return methods
 
     @staticmethod
