@@ -19,17 +19,7 @@ def builtin_lookup(name: str) -> tuple[nodes.Module, list[nodes.NodeNG]]:
 
     Return the list of matching statements and the ast for the builtin module
     """
-    manager = AstroidManager()
-    try:
-        _builtin_astroid = manager.builtins_module
-    except KeyError:
-        # User manipulated the astroid cache directly! Rebuild everything.
-        manager.clear_cache()
-        _builtin_astroid = manager.builtins_module
-    if name == "__dict__":
-        return _builtin_astroid, ()
-    try:
-        stmts: list[nodes.NodeNG] = _builtin_astroid.locals[name]  # type: ignore[assignment]
-    except KeyError:
-        stmts = []
-    return _builtin_astroid, stmts
+    builtins_module = AstroidManager().builtins_module
+    if name in builtins_module.locals:
+        return builtins_module, builtins_module.locals[name]
+    return builtins_module, []
