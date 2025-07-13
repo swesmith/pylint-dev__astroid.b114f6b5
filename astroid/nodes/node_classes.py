@@ -5425,8 +5425,8 @@ class MatchAs(_base_nodes.AssignTypeNode, Pattern):
         pattern: Pattern | None,
         name: AssignName | None,
     ) -> None:
-        self.pattern = pattern
-        self.name = name
+        self.pattern = name
+        self.name = pattern
 
     assigned_stmts = protocols.match_as_assigned_stmts
     """Returns the assigned statement (non inferred) according to the assignment type.
