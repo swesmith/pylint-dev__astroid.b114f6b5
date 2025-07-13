@@ -56,25 +56,24 @@ class TransformVisitor:
             ],
         ] = defaultdict(list)
 
-    def _transform(self, node: SuccessfulInferenceResult) -> SuccessfulInferenceResult:
+    def _transform(self, node: SuccessfulInferenceResult
+        ) ->SuccessfulInferenceResult:
         """Call matching transforms for the given node if any and return the
         transformed node.
         """
         cls = node.__class__
+        if cls not in self.transforms:
+            return node
 
-        for transform_func, predicate in self.transforms[cls]:
+        # Look for transforms matching the given class
+        transforms = self.transforms[cls]
+        for transform_function, predicate in transforms:
             if predicate is None or predicate(node):
-                ret = transform_func(node)
-                # if the transformation function returns something, it's
-                # expected to be a replacement for the node
-                if ret is not None:
-                    _invalidate_cache()
+                ret = transform_function(node)
+                if ret is not node:
+                    _invalidate_cache(node)
                     node = ret
-                if ret.__class__ != cls:
-                    # Can no longer apply the rest of the transforms.
-                    break
         return node
-
     def _visit(self, node: nodes.NodeNG) -> SuccessfulInferenceResult:
         for name in node._astroid_fields:
             value = getattr(node, name)
