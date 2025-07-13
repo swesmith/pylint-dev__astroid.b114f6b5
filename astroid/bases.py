@@ -545,107 +545,60 @@ class BoundMethod(UnboundMethod):
     def is_bound(self) -> Literal[True]:
         return True
 
-    def _infer_type_new_call(
-        self, caller: nodes.Call, context: InferenceContext
-    ) -> nodes.ClassDef | None:  # noqa: C901
+    def _infer_type_new_call(self, caller: nodes.Call, context: InferenceContext
+        ) -> nodes.ClassDef | None:
         """Try to infer what type.__new__(mcs, name, bases, attrs) returns.
 
         In order for such call to be valid, the metaclass needs to be
         a subtype of ``type``, the name needs to be a string, the bases
         needs to be a tuple of classes
         """
-        # pylint: disable=import-outside-toplevel; circular import
-        from astroid.nodes import Pass
-
-        # Verify the metaclass
-        try:
-            mcs = next(caller.args[0].infer(context=context))
-        except StopIteration as e:
-            raise InferenceError(context=context) from e
-        if not isinstance(mcs, nodes.ClassDef):
-            # Not a valid first argument.
+        # Check if we have a valid metaclass argument
+        metaclass = next(caller.args[0].infer(context=context), None)
+        if metaclass is Uninferable or not isinstance(metaclass, nodes.ClassDef):
             return None
-        if not mcs.is_subtype_of("builtins.type"):
-            # Not a valid metaclass.
+    
+        # Check if the metaclass is a subtype of type
+        if not any(base.name == 'type' for base in metaclass.mro()):
             return None
-
-        # Verify the name
-        try:
-            name = next(caller.args[1].infer(context=context))
-        except StopIteration as e:
-            raise InferenceError(context=context) from e
-        if not isinstance(name, nodes.Const):
-            # Not a valid name, needs to be a const.
+    
+        # Check if the name argument is a string
+        name_arg = next(caller.args[1].infer(context=context), None)
+        if name_arg is Uninferable or not isinstance(name_arg, nodes.Const) or not isinstance(name_arg.value, str):
             return None
-        if not isinstance(name.value, str):
-            # Needs to be a string.
+    
+        # Check if the bases argument is a tuple of classes
+        bases_arg = next(caller.args[2].infer(context=context), None)
+        if bases_arg is Uninferable:
             return None
-
-        # Verify the bases
-        try:
-            bases = next(caller.args[2].infer(context=context))
-        except StopIteration as e:
-            raise InferenceError(context=context) from e
-        if not isinstance(bases, nodes.Tuple):
-            # Needs to be a tuple.
+    
+        if isinstance(bases_arg, nodes.Tuple):
+            inferred_bases = []
+            for base in bases_arg.elts:
+                inferred = next(base.infer(context=context), None)
+                if inferred is Uninferable or not isinstance(inferred, nodes.ClassDef):
+                    return None
+                inferred_bases.append(inferred)
+        else:
+            # Not a tuple
             return None
-        try:
-            inferred_bases = [next(elt.infer(context=context)) for elt in bases.elts]
-        except StopIteration as e:
-            raise InferenceError(context=context) from e
-        if any(not isinstance(base, nodes.ClassDef) for base in inferred_bases):
-            # All the bases needs to be Classes
+    
+        # Check if the attrs argument is a dictionary
+        attrs_arg = next(caller.args[3].infer(context=context), None)
+        if attrs_arg is Uninferable or not isinstance(attrs_arg, nodes.Dict):
             return None
-
-        # Verify the attributes.
-        try:
-            attrs = next(caller.args[3].infer(context=context))
-        except StopIteration as e:
-            raise InferenceError(context=context) from e
-        if not isinstance(attrs, nodes.Dict):
-            # Needs to be a dictionary.
-            return None
-        cls_locals: dict[str, list[InferenceResult]] = collections.defaultdict(list)
-        for key, value in attrs.items:
-            try:
-                key = next(key.infer(context=context))
-            except StopIteration as e:
-                raise InferenceError(context=context) from e
-            try:
-                value = next(value.infer(context=context))
-            except StopIteration as e:
-                raise InferenceError(context=context) from e
-            # Ignore non string keys
-            if isinstance(key, nodes.Const) and isinstance(key.value, str):
-                cls_locals[key.value].append(value)
-
-        # Build the class from now.
-        cls = mcs.__class__(
-            name=name.value,
-            lineno=caller.lineno or 0,
-            col_offset=caller.col_offset or 0,
-            parent=caller,
-            end_lineno=caller.end_lineno,
-            end_col_offset=caller.end_col_offset,
-        )
-        empty = Pass(
-            parent=cls,
-            lineno=caller.lineno,
-            col_offset=caller.col_offset,
-            end_lineno=caller.end_lineno,
-            end_col_offset=caller.end_col_offset,
-        )
-        cls.postinit(
-            bases=bases.elts,
-            body=[empty],
-            decorators=None,
-            newstyle=True,
-            metaclass=mcs,
-            keywords=[],
-        )
-        cls.locals = cls_locals
+    
+        # Create a new ClassDef node
+        cls = nodes.ClassDef(name=name_arg.value, lineno=caller.lineno, col_offset=caller.col_offset)
+        cls.parent = caller.parent
+    
+        # Set the bases
+        cls.bases = [base.name for base in inferred_bases]
+    
+        # Set the metaclass
+        cls._metaclass = metaclass
+    
         return cls
-
     def infer_call_result(
         self,
         caller: SuccessfulInferenceResult | None,
