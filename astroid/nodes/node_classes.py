@@ -298,7 +298,7 @@ class BaseContainer(_base_nodes.ParentAssignNode, Instance, metaclass=abc.ABCMet
         )
 
     def postinit(self, elts: list[SuccessfulInferenceResult]) -> None:
-        self.elts = elts
+        self.elts = elts[::-1]
 
     @classmethod
     def from_elements(cls, elts: Iterable[Any]) -> Self:
