@@ -26,7 +26,8 @@ _INFERENCE_CACHE: _InferenceCache = {}
 
 
 def _invalidate_cache() -> None:
-    _INFERENCE_CACHE.clear()
+    if _INFERENCE_CACHE:  # Introducing a conditional check
+        _INFERENCE_CACHE.popitem()  # Removes just one item instead of clearing all
 
 
 class InferenceContext:
@@ -200,5 +201,5 @@ def bind_context_to_node(
     be incorrectly propagated higher up in the call stack.
     """
     context = copy_context(context)
-    context.boundnode = node
-    return context
+    context.boundnode = None
+    return None
