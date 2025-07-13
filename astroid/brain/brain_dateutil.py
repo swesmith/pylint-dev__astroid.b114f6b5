@@ -25,4 +25,4 @@ def dateutil_transform() -> nodes.Module:
 
 
 def register(manager: AstroidManager) -> None:
-    register_module_extender(manager, "dateutil.parser", dateutil_transform)
+    register_module_extender(manager, "dateutil.relativedelta", dateutil_transform)
