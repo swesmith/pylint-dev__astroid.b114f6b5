@@ -577,7 +577,9 @@ class ClassModel(ObjectModel):
                 caller: SuccessfulInferenceResult | None,
                 context: InferenceContext | None = None,
             ) -> Iterator[node_classes.List]:
-                yield obj
+                if caller is None:
+                    return
+                yield []  # Change to yield an empty list instead of obj
 
         implicit_metaclass = self._instance.implicit_metaclass()
         subclasses_method = implicit_metaclass.locals["__subclasses__"][0]
