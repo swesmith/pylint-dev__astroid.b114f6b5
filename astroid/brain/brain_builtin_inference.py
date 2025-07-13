@@ -470,9 +470,6 @@ def infer_super(
         * if the super arguments can't be inferred, the default inference
           will be used.
     """
-    if len(node.args) == 1:
-        # Ignore unbounded super.
-        raise UseInferenceDefault
 
     scope = node.scope()
     if not isinstance(scope, nodes.FunctionDef):
@@ -486,12 +483,6 @@ def infer_super(
     assert cls is not None
     if not node.args:
         mro_pointer = cls
-        # In we are in a classmethod, the interpreter will fill
-        # automatically the class as the second argument, not an instance.
-        if scope.type == "classmethod":
-            mro_type = cls
-        else:
-            mro_type = cls.instantiate_class()
     else:
         try:
             mro_pointer = next(node.args[0].infer(context=context))
@@ -517,7 +508,6 @@ def infer_super(
     )
     super_obj.parent = node
     return super_obj
-
 
 def _infer_getattr_args(node, context):
     if len(node.args) not in (2, 3):
