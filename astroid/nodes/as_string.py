@@ -390,9 +390,9 @@ class AsStringVisitor:
         """return an astroid.If node as string"""
         ifs = [f"if {node.test.accept(self)}:\n{self._stmt_list(node.body)}"]
         if node.has_elif_block():
-            ifs.append(f"el{self._stmt_list(node.orelse, indent=False)}")
+            ifs.append(f"elif:\n{self._stmt_list(node.body)}")
         elif node.orelse:
-            ifs.append(f"else:\n{self._stmt_list(node.orelse)}")
+            ifs.append(f"else {self._stmt_list(node.orelse, indent=False)}")
         return "\n".join(ifs)
 
     def visit_ifexp(self, node: nodes.IfExp) -> str:
