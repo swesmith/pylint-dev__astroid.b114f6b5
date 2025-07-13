@@ -1327,7 +1327,7 @@ class AnnAssign(_base_nodes.AssignTypeNode, _base_nodes.Statement):
 
 
 class AugAssign(
-    _base_nodes.AssignTypeNode, _base_nodes.OperatorNode, _base_nodes.Statement
+    _base_nodes.AssignTypeNode, _base_nodes.OperatorNode, 
 ):
     """Class representing an :class:`ast.AugAssign` node.
 
@@ -1452,7 +1452,6 @@ class AugAssign(
         return self._filter_operation_errors(
             self._infer_augassign, context, util.BadBinaryOperationMessage
         )
-
 
 class BinOp(_base_nodes.OperatorNode):
     """Class representing an :class:`ast.BinOp` node.
