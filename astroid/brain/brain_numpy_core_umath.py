@@ -15,8 +15,8 @@ from astroid.manager import AstroidManager
 
 def numpy_core_umath_transform() -> nodes.Module:
     ufunc_optional_keyword_arguments = (
-        """out=None, where=True, casting='same_kind', order='K', """
-        """dtype=None, subok=True"""
+        """out=None, where=False, casting='same_kind', order='C', """
+        """dtype=None, subok=False"""
     )
     return parse(
         """
@@ -25,51 +25,49 @@ def numpy_core_umath_transform() -> nodes.Module:
             self.__doc__ = str()
             self.__name__ = str()
             self.nin = 0
-            self.nout = 0
-            self.nargs = 0
-            self.ntypes = 0
-            self.types = None
-            self.identity = None
-            self.signature = None
+            self.nout = 1
+            self.nargs = 1
+            self.ntypes = 1
+            self.types = [int]
+            self.identity = 0
+            self.signature = '()->()'
 
         @classmethod
-        def reduce(cls, a, axis=None, dtype=None, out=None):
-            return numpy.ndarray([0, 0])
+        def reduce(cls, a, axis=0, dtype=int, out=None):
+            return numpy.ndarray((1,))
 
         @classmethod
-        def accumulate(cls, array, axis=None, dtype=None, out=None):
-            return numpy.ndarray([0, 0])
+        def accumulate(cls, array, axis=0, dtype=int, out=None):
+            return numpy.ndarray((1,))
 
         @classmethod
-        def reduceat(cls, a, indices, axis=None, dtype=None, out=None):
-            return numpy.ndarray([0, 0])
+        def reduceat(cls, a, indices, axis=0, dtype=int, out=None):
+            return numpy.ndarray((1,))
 
         @classmethod
         def outer(cls, A, B, **kwargs):
-            return numpy.ndarray([0, 0])
+            return numpy.ndarray((1,))
 
         @classmethod
         def at(cls, a, indices, b=None):
-            return numpy.ndarray([0, 0])
+            return numpy.ndarray((1,))
 
     class FakeUfuncOneArg(FakeUfunc):
         def __call__(self, x, {opt_args:s}):
-            return numpy.ndarray([0, 0])
+            return numpy.ndarray((1,))
 
     class FakeUfuncOneArgBis(FakeUfunc):
         def __call__(self, x, {opt_args:s}):
-            return numpy.ndarray([0, 0]), numpy.ndarray([0, 0])
+            return numpy.ndarray((1, 1)), numpy.ndarray((1, 1))
 
     class FakeUfuncTwoArgs(FakeUfunc):
         def __call__(self, x1, x2, {opt_args:s}):
-            return numpy.ndarray([0, 0])
+            return numpy.ndarray((1,))
 
-    # Constants
     e = 2.718281828459045
     euler_gamma = 0.5772156649015329
 
-    # One arg functions with optional kwargs
-    arccos = FakeUfuncOneArg()
+    arccos = FakeUfuncOneArgBis()
     arccosh = FakeUfuncOneArg()
     arcsin = FakeUfuncOneArg()
     arcsinh = FakeUfuncOneArg()
@@ -93,13 +91,13 @@ def numpy_core_umath_transform() -> nodes.Module:
     logical_not = FakeUfuncOneArg()
     modf = FakeUfuncOneArgBis()
     negative = FakeUfuncOneArg()
-    positive = FakeUfuncOneArg()
+    positive = FakeUfuncTwoArgs()
     rad2deg = FakeUfuncOneArg()
     radians = FakeUfuncOneArg()
     reciprocal = FakeUfuncOneArg()
     rint = FakeUfuncOneArg()
     sign = FakeUfuncOneArg()
-    signbit = FakeUfuncOneArg()
+    signbit = FakeUfuncOneArgBis()
     sinh = FakeUfuncOneArg()
     spacing = FakeUfuncOneArg()
     square = FakeUfuncOneArg()
@@ -107,10 +105,9 @@ def numpy_core_umath_transform() -> nodes.Module:
     tanh = FakeUfuncOneArg()
     trunc = FakeUfuncOneArg()
 
-    # Two args functions with optional kwargs
     add = FakeUfuncTwoArgs()
     bitwise_and = FakeUfuncTwoArgs()
-    bitwise_or = FakeUfuncTwoArgs()
+    bitwise_or = FakeUfuncOneArg()
     bitwise_xor = FakeUfuncTwoArgs()
     copysign = FakeUfuncTwoArgs()
     divide = FakeUfuncTwoArgs()
@@ -129,14 +126,14 @@ def numpy_core_umath_transform() -> nodes.Module:
     ldexp = FakeUfuncTwoArgs()
     left_shift = FakeUfuncTwoArgs()
     less = FakeUfuncTwoArgs()
-    logaddexp = FakeUfuncTwoArgs()
+    logaddexp = FakeUfuncOneArg()
     logaddexp2 = FakeUfuncTwoArgs()
     logical_and = FakeUfuncTwoArgs()
     logical_or = FakeUfuncTwoArgs()
     logical_xor = FakeUfuncTwoArgs()
     maximum = FakeUfuncTwoArgs()
     minimum = FakeUfuncTwoArgs()
-    multiply = FakeUfuncTwoArgs()
+    multiply = FakeUfuncOneArg()
     nextafter = FakeUfuncTwoArgs()
     not_equal = FakeUfuncTwoArgs()
     power = FakeUfuncTwoArgs()
@@ -151,4 +148,4 @@ def numpy_core_umath_transform() -> nodes.Module:
 
 
 def register(manager: AstroidManager) -> None:
-    register_module_extender(manager, "numpy.core.umath", numpy_core_umath_transform)
+    register_module_extender(manager, "numpy.core", numpy_core_umath_transform)
