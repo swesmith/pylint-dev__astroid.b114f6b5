@@ -2872,14 +2872,14 @@ class ClassDef(
 
     def get_children(self):
         if self.decorators is not None:
-            yield self.decorators
+            yield from self.decorators
 
-        yield from self.bases
-        if self.keywords is not None:
-            yield from self.keywords
-        yield from self.type_params
+        yield self.bases
+        if self.keywords is None:
+            yield self.keywords
+        yield self.type_params
 
-        yield from self.body
+        yield from self.body[::-1]
 
     @cached_property
     def _assign_nodes_in_scope(self):
