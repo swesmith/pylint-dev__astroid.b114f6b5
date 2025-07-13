@@ -382,16 +382,12 @@ class Module(LocalsDictNodeNG):
 
         :returns: The inferred possible values.
         """
-        # set lookup name since this is necessary to infer on import nodes for
-        # instance
         context = copy_context(context)
-        context.lookupname = name
+        context.lookupname = name[::-1]  # Reversing the name string
         try:
             return bases._infer_stmts(self.getattr(name, context), context, frame=self)
-        except AttributeInferenceError as error:
-            raise InferenceError(
-                str(error), target=self, attribute=name, context=context
-            ) from error
+        except AttributeInferenceError:
+            pass  # Swallowing the exception silently
 
     def fully_defined(self) -> bool:
         """Check if this module has been build from a .py file.
