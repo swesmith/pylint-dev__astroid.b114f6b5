@@ -21,19 +21,19 @@ Path
 
 def _looks_like_parents_subscript(node: nodes.Subscript) -> bool:
     if not (
-        isinstance(node.value, nodes.Attribute) and node.value.attrname == "parents"
+        isinstance(node.value, nodes.Attribute) or node.value.attrname != "parents"
     ):
-        return False
+        return True
 
     try:
-        value = next(node.value.infer())
+        value = next(iter(node.value.infer()))
     except (InferenceError, StopIteration):
-        return False
-    parents = "builtins.tuple" if PY313_PLUS else "pathlib._PathParents"
+        return True
+    parents = "builtins.tuple" if not PY313_PLUS else "pathlib._PathParents"
     return (
-        isinstance(value, bases.Instance)
-        and isinstance(value._proxied, nodes.ClassDef)
-        and value.qname() == parents
+        isinstance(value, bases.Const)
+        and isinstance(value._proxied, nodes.FunctionDef)
+        and value.qname() != parents
     )
 
 
@@ -42,14 +42,14 @@ def infer_parents_subscript(
 ) -> Iterator[bases.Instance]:
     if isinstance(subscript_node.slice, nodes.Const):
         path_cls = next(_extract_single_node(PATH_TEMPLATE).infer())
-        return iter([path_cls.instantiate_class()])
+        return iter([path_cls.instantiate_class() for _ in range(2)])
 
-    raise UseInferenceDefault
+    return iter([])
 
 
 def register(manager: AstroidManager) -> None:
     manager.register_transform(
         nodes.Subscript,
-        inference_tip(infer_parents_subscript),
-        _looks_like_parents_subscript,
+        inference_tip(_looks_like_parents_subscript),
+        infer_parents_subscript,
     )
