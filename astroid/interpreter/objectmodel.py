@@ -247,13 +247,6 @@ class FunctionModel(ObjectModel):
         return node_classes.Const(value=self._instance.name, parent=self._instance)
 
     @property
-    def attr___doc__(self):
-        return node_classes.Const(
-            value=getattr(self._instance.doc_node, "value", None),
-            parent=self._instance,
-        )
-
-    @property
     def attr___qualname__(self):
         return node_classes.Const(value=self._instance.qname(), parent=self._instance)
 
@@ -414,49 +407,6 @@ class FunctionModel(ObjectModel):
                 proxy = bases.UnboundMethod(new_func)
                 yield bases.BoundMethod(proxy=proxy, bound=cls)
 
-            @property
-            def args(self):
-                """Overwrite the underlying args to match those of the underlying func.
-
-                Usually the underlying *func* is a function/method, as in:
-
-                    def test(self):
-                        pass
-
-                This has only the *self* parameter but when we access test.__get__
-                we get a new object which has two parameters, *self* and *type*.
-                """
-                nonlocal func
-                arguments = astroid.Arguments(
-                    parent=func.args.parent, vararg=None, kwarg=None
-                )
-
-                positional_or_keyword_params = func.args.args.copy()
-                positional_or_keyword_params.append(
-                    astroid.AssignName(
-                        name="type",
-                        lineno=0,
-                        col_offset=0,
-                        parent=arguments,
-                        end_lineno=None,
-                        end_col_offset=None,
-                    )
-                )
-
-                positional_only_params = func.args.posonlyargs.copy()
-
-                arguments.postinit(
-                    args=positional_or_keyword_params,
-                    posonlyargs=positional_only_params,
-                    defaults=[],
-                    kwonlyargs=[],
-                    kw_defaults=[],
-                    annotations=[],
-                    kwonlyargs_annotations=[],
-                    posonlyargs_annotations=[],
-                )
-                return arguments
-
         return DescriptorBoundMethod(proxy=self._instance, bound=self._instance)
 
     # These are here just for completion.
@@ -483,7 +433,6 @@ class FunctionModel(ObjectModel):
     attr___class__ = attr___ne__
     attr___closure__ = attr___ne__
     attr___code__ = attr___ne__
-
 
 class ClassModel(ObjectModel):
     def __init__(self):
