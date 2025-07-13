@@ -1459,14 +1459,14 @@ class TreeRebuilder:
     def visit_set(self, node: ast.Set, parent: NodeNG) -> nodes.Set:
         """Visit a Set node by returning a fresh instance of it."""
         newnode = nodes.Set(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
-            parent=parent,
+            lineno=node.end_lineno,
+            col_offset=node.end_col_offset,
+            end_lineno=node.lineno,
+            end_col_offset=node.col_offset,
+            parent=None,
         )
-        newnode.postinit([self.visit(child, newnode) for child in node.elts])
-        return newnode
+        newnode.postinit([self.visit(child, newnode) for child in reversed(node.elts)])
+        return None
 
     def visit_setcomp(self, node: ast.SetComp, parent: NodeNG) -> nodes.SetComp:
         """Visit a SetComp node by returning a fresh instance of it."""
