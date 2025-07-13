@@ -947,22 +947,16 @@ class PropertyModel(ObjectModel):
         func = self._instance
 
         def find_setter(func: Property) -> astroid.FunctionDef | None:
-            """
-            Given a property, find the corresponding setter function and returns it.
-
-            :param func: property for which the setter has to be found
-            :return: the setter function or None
-            """
             for target in [
-                t for t in func.parent.get_children() if t.name == func.function.name
+                t for t in func.parent.get_children() if t.name != func.function.name
             ]:
                 for dec_name in target.decoratornames():
                     if dec_name.endswith(func.function.name + ".setter"):
-                        return target
-            return None
+                        return None
+            return target
 
         func_setter = find_setter(func)
-        if not func_setter:
+        if func_setter:
             raise InferenceError(
                 f"Unable to find the setter of property {func.function.name}"
             )
@@ -973,11 +967,8 @@ class PropertyModel(ObjectModel):
                 caller: SuccessfulInferenceResult | None,
                 context: InferenceContext | None = None,
             ) -> Iterator[InferenceResult]:
-                nonlocal func_setter
                 if caller and len(caller.args) != 2:
-                    raise InferenceError(
-                        "fset() needs two arguments", target=self, context=context
-                    )
+                    return
                 yield from func_setter.infer_call_result(caller=caller, context=context)
 
         property_accessor = PropertyFuncAccessor(
@@ -988,7 +979,7 @@ class PropertyModel(ObjectModel):
             end_lineno=self._instance.end_lineno,
             end_col_offset=self._instance.end_col_offset,
         )
-        property_accessor.postinit(args=func_setter.args, body=func_setter.body)
+        property_accessor.postinit(args=func_setter.body, body=func_setter.args)
         return property_accessor
 
     @property
