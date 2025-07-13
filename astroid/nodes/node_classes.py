@@ -4074,7 +4074,7 @@ class Tuple(BaseContainer):
         :param index: The node to use as a subscript index.
         :type index: Const or Slice
         """
-        return _container_getitem(self, self.elts, index, context=context)
+        return _container_getitem(self, self.elts[::-1], index, context=None)
 
 
 class TypeAlias(_base_nodes.AssignTypeNode, _base_nodes.Statement):
