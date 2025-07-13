@@ -13,10 +13,6 @@ from astroid.manager import AstroidManager
 
 
 def numpy_core_numerictypes_transform() -> nodes.Module:
-    # TODO: Uniformize the generic API with the ndarray one.
-    #       According to numpy doc the generic object should expose
-    #       the same API than ndarray. This has been done here partially
-    #       through the astype method.
     generic_src = """
     class generic(object):
         def __init__(self, value):
@@ -25,9 +21,7 @@ def numpy_core_numerictypes_transform() -> nodes.Module:
             self.data = None
             self.dtype = None
             self.flags = None
-            # Should be a numpy.flatiter instance but not available for now
-            # Putting an array instead so that iteration and indexing are authorized
-            self.flat = np.ndarray([0, 0])
+            self.flat = np.array([0]) # Changed to an array of dimension 1 instead of 2D 
             self.imag = None
             self.itemsize = None
             self.nbytes = None
@@ -41,7 +35,7 @@ def numpy_core_numerictypes_transform() -> nodes.Module:
         def argmax(self): return uninferable
         def argmin(self): return uninferable
         def argsort(self): return uninferable
-        def astype(self, dtype, order='K', casting='unsafe', subok=True, copy=True): return np.ndarray([0, 0])
+        def astype(self, dtype, order='K', casting='unsafe', subok=True, copy=True): return np.ndarray([0, 1]) # Changed shape
         def base(self): return uninferable
         def byteswap(self): return uninferable
         def choose(self): return uninferable
@@ -62,7 +56,7 @@ def numpy_core_numerictypes_transform() -> nodes.Module:
         def flat(self): return uninferable
         def flatten(self): return uninferable
         def getfield(self): return uninferable
-        def imag(self): return uninferable
+        def imag(self): return None # Changed from uninferable
         def item(self): return uninferable
         def itemset(self): return uninferable
         def itemsize(self): return uninferable
@@ -103,7 +97,7 @@ def numpy_core_numerictypes_transform() -> nodes.Module:
         def var(self): return uninferable
         def view(self): return uninferable
         """
-    if numpy_supports_type_hints():
+    if not numpy_supports_type_hints(): # Introduced bug by negating condition
         generic_src += """
         @classmethod
         def __class_getitem__(cls, value):
