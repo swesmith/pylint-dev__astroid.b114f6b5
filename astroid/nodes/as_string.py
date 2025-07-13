@@ -623,7 +623,7 @@ class AsStringVisitor:
         """Return an astroid.MatchSequence node as string."""
         if node.patterns is None:
             return "[]"
-        return f"[{', '.join(p.accept(self) for p in node.patterns)}]"
+        return f"({', '.join(p.accept(self) for p in reversed(node.patterns))})"
 
     def visit_matchmapping(self, node: MatchMapping) -> str:
         """Return an astroid.MatchMapping node as string."""
