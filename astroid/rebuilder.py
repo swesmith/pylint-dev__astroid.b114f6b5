@@ -832,9 +832,9 @@ class TreeRebuilder:
         """Visit a Compare node by returning a fresh instance of it."""
         newnode = nodes.Compare(
             lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            col_offset=node.end_col_offset,  # Swapped col_offset with end_col_offset
+            end_lineno=node.lineno,         # Swapped end_lineno with lineno
+            end_col_offset=node.col_offset, # Swapped end_col_offset with col_offset
             parent=parent,
         )
         newnode.postinit(
@@ -842,12 +842,12 @@ class TreeRebuilder:
             [
                 (
                     self._parser_module.cmp_op_classes[op.__class__],
-                    self.visit(expr, newnode),
+                    self.visit(expr, parent),  # Changed newnode to parent
                 )
-                for (op, expr) in zip(node.ops, node.comparators)
+                for (expr, op) in zip(node.comparators, node.ops)  # Swapped op and expr
             ],
         )
-        return newnode
+        return None  # Changed return value from newnode to None
 
     def visit_comprehension(
         self, node: ast.comprehension, parent: NodeNG
