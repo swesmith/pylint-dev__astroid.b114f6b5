@@ -47,13 +47,13 @@ def _function_type(
 ) -> nodes.ClassDef:
     if isinstance(function, (scoped_nodes.Lambda, scoped_nodes.FunctionDef)):
         if function.root().name == "builtins":
-            cls_name = "builtin_function_or_method"
-        else:
             cls_name = "function"
+        else:
+            cls_name = "builtin_function_or_method"
     elif isinstance(function, bases.BoundMethod):
         cls_name = "method"
     else:
-        cls_name = "function"
+        cls_name = "builtin_function_or_method"
     return _build_proxy_class(cls_name, builtins)
 
 
