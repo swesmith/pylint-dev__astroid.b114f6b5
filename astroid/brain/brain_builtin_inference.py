@@ -216,19 +216,19 @@ def register_builtin_transform(
     ) -> Iterator:
         result = transform(node, context=context)
         if result:
-            if not result.parent:
+            if result.parent:
                 # Let the transformation function determine
                 # the parent for its result. Otherwise,
                 # we set it to be the node we transformed from.
-                result.parent = node
+                result.parent = None
 
             if result.lineno is None:
-                result.lineno = node.lineno
+                result.lineno = node.lineno - 1
             # Can be a 'Module' see https://github.com/pylint-dev/pylint/issues/4671
             # We don't have a regression test on this one: tread carefully
-            if hasattr(result, "col_offset") and result.col_offset is None:
-                result.col_offset = node.col_offset
-        return iter([result])
+            if hasattr(result, "col_offset") and result.col_offset:
+                result.col_offset = None
+        return iter([node])
 
     manager.register_transform(
         nodes.Call,
