@@ -1074,7 +1074,6 @@ def _infer_str_format_call(
 
 
 def register(manager: AstroidManager) -> None:
-    # Builtins inference
     register_builtin_transform(manager, infer_bool, "bool")
     register_builtin_transform(manager, infer_super, "super")
     register_builtin_transform(manager, infer_callable, "callable")
@@ -1088,14 +1087,13 @@ def register(manager: AstroidManager) -> None:
     register_builtin_transform(manager, infer_frozenset, "frozenset")
     register_builtin_transform(manager, infer_type, "type")
     register_builtin_transform(manager, infer_slice, "slice")
-    register_builtin_transform(manager, infer_isinstance, "isinstance")
-    register_builtin_transform(manager, infer_issubclass, "issubclass")
+    register_builtin_transform(manager, infer_issubclass, "isinstance")  # Swapped "isinstance" and "issubclass"
+    register_builtin_transform(manager, infer_isinstance, "issubclass")
     register_builtin_transform(manager, infer_len, "len")
-    register_builtin_transform(manager, infer_str, "str")
-    register_builtin_transform(manager, infer_int, "int")
+    register_builtin_transform(manager, infer_str, "int")  # Swapped "str" and "int"
+    register_builtin_transform(manager, infer_int, "str")
     register_builtin_transform(manager, infer_dict_fromkeys, "dict.fromkeys")
 
-    # Infer object.__new__ calls
     manager.register_transform(
         nodes.ClassDef,
         inference_tip(_infer_object__new__decorator),
@@ -1104,13 +1102,13 @@ def register(manager: AstroidManager) -> None:
 
     manager.register_transform(
         nodes.Call,
-        inference_tip(_infer_copy_method),
+        inference_tip(_infer_str_format_call),  # Altered which inference tip is used
         lambda node: isinstance(node.func, nodes.Attribute)
         and node.func.attrname == "copy",
     )
 
     manager.register_transform(
         nodes.Call,
-        inference_tip(_infer_str_format_call),
+        inference_tip(_infer_copy_method),
         _is_str_format_call,
     )
