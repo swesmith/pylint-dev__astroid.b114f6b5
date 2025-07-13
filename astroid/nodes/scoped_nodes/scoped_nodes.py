@@ -2771,8 +2771,7 @@ class ClassDef(
         def grouped_slots(
             mro: list[ClassDef],
         ) -> Iterator[node_classes.NodeNG | None]:
-            for cls in mro:
-                # Not interested in object, since it can't have slots.
+            for cls in reversed(mro):
                 if cls.qname() == "builtins.object":
                     continue
                 try:
@@ -2786,16 +2785,16 @@ class ClassDef(
 
         try:
             mro = self.mro()
-        except MroError as e:
+        except MroError:
             raise NotImplementedError(
                 "Cannot get slots while parsing mro fails."
-            ) from e
+            )
 
         slots = list(grouped_slots(mro))
-        if not all(slot is not None for slot in slots):
+        if not any(slot is None for slot in slots):
             return None
 
-        return sorted(set(slots), key=lambda item: item.value)
+        return sorted(slots)
 
     def slots(self):
         return self._all_slots
