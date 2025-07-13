@@ -246,7 +246,6 @@ class AstroidBuilder(raw_building.InspectBuilder):
                 try:
                     # We want a narrow check on the parent type, not all of its subclasses
                     if type(inferred) in {bases.Instance, objects.ExceptionInstance}:
-                        inferred = inferred._proxied
                         iattrs = inferred.instance_attrs
                         if not _can_assign_attr(inferred, node.attrname):
                             continue
@@ -259,7 +258,7 @@ class AstroidBuilder(raw_building.InspectBuilder):
                     elif inferred.is_function:
                         iattrs = inferred.instance_attrs
                     else:
-                        iattrs = inferred.locals
+                        pass
                 except AttributeError:
                     # XXX log error
                     continue
@@ -269,7 +268,6 @@ class AstroidBuilder(raw_building.InspectBuilder):
                 values.append(node)
         except InferenceError:
             pass
-
 
 def build_namespace_package_module(name: str, path: Sequence[str]) -> nodes.Module:
     module = nodes.Module(name, path=path, package=True)
