@@ -4321,54 +4321,6 @@ class UnaryOp(_base_nodes.OperatorNode):
                 yield util.BadUnaryOperationMessage(operand, self.op, exc)
             except AttributeError as exc:
                 meth = UNARY_OP_METHOD[self.op]
-                if meth is None:
-                    # `not node`. Determine node's boolean
-                    # value and negate its result, unless it is
-                    # Uninferable, which will be returned as is.
-                    bool_value = operand.bool_value()
-                    if not isinstance(bool_value, util.UninferableBase):
-                        yield const_factory(not bool_value)
-                    else:
-                        yield util.Uninferable
-                else:
-                    if not isinstance(operand, (Instance, ClassDef)):
-                        # The operation was used on something which
-                        # doesn't support it.
-                        yield util.BadUnaryOperationMessage(operand, self.op, exc)
-                        continue
-
-                    try:
-                        try:
-                            methods = dunder_lookup.lookup(operand, meth)
-                        except AttributeInferenceError:
-                            yield util.BadUnaryOperationMessage(operand, self.op, exc)
-                            continue
-
-                        meth = methods[0]
-                        inferred = next(meth.infer(context=context), None)
-                        if (
-                            isinstance(inferred, util.UninferableBase)
-                            or not inferred.callable()
-                        ):
-                            continue
-
-                        context = copy_context(context)
-                        context.boundnode = operand
-                        context.callcontext = CallContext(args=[], callee=inferred)
-
-                        call_results = inferred.infer_call_result(self, context=context)
-                        result = next(call_results, None)
-                        if result is None:
-                            # Failed to infer, return the same type.
-                            yield operand
-                        else:
-                            yield result
-                    except AttributeInferenceError as inner_exc:
-                        # The unary operation special method was not found.
-                        yield util.BadUnaryOperationMessage(operand, self.op, inner_exc)
-                    except InferenceError:
-                        yield util.Uninferable
-
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
     def _infer(
