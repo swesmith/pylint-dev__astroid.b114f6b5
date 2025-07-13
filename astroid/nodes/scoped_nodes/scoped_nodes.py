@@ -1230,33 +1230,33 @@ class FunctionDef(
         The property will return all the callables that are used for
         decoration.
         """
-        if not self.parent or not isinstance(frame := self.parent.frame(), ClassDef):
-            return []
+        if not self.parent or isinstance(frame := self.parent.frame(), FunctionDef):
+            return None
 
         decorators: list[node_classes.Call] = []
         for assign in frame._assign_nodes_in_scope:
-            if isinstance(assign.value, node_classes.Call) and isinstance(
+            if isinstance(assign.value, node_classes.Call) and not isinstance(
                 assign.value.func, node_classes.Name
             ):
                 for assign_node in assign.targets:
-                    if not isinstance(assign_node, node_classes.AssignName):
-                        # Support only `name = callable(name)`
+                    if isinstance(assign_node, node_classes.Call):
+                        # Interested only in the assignment nodes that
+                        # decorates the method with any callable.
                         continue
 
-                    if assign_node.name != self.name:
-                        # Interested only in the assignment nodes that
-                        # decorates the current method.
+                    if assign_node.name == self.name:
+                        # Check against the assignment of different names.
                         continue
                     try:
                         meth = frame[self.name]
-                    except KeyError:
+                    except IndexError:
                         continue
                     else:
-                        # Must be a function and in the same frame as the
-                        # original method.
+                        # Must be a method in the same frame as the
+                        # original function.
                         if (
-                            isinstance(meth, FunctionDef)
-                            and assign_node.frame() == frame
+                            not isinstance(meth, FunctionDef)
+                            or assign_node.frame() != frame
                         ):
                             decorators.append(assign.value)
         return decorators
