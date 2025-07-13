@@ -6,8 +6,11 @@
 
 from __future__ import annotations
 
+import typing
 from collections import OrderedDict
-from collections.abc import Generator
+from collections.abc import Generator, Iterator
+
+import wrapt
 from typing import Any, TypeVar
 
 from astroid.context import InferenceContext
@@ -33,55 +36,23 @@ def clear_inference_tip_cache() -> None:
     _cache.clear()
 
 
-def _inference_tip_cached(func: InferFn[_NodesT]) -> InferFn[_NodesT]:
+@wrapt.decorator
+def _inference_tip_cached(
+    func: InferFn, instance: None, args: typing.Any, kwargs: typing.Any
+) -> Iterator[InferenceResult]:
     """Cache decorator used for inference tips."""
-
-    def inner(
-        node: _NodesT,
-        context: InferenceContext | None = None,
-        **kwargs: Any,
-    ) -> Generator[InferenceResult]:
-        partial_cache_key = (func, node)
-        if partial_cache_key in _CURRENTLY_INFERRING:
-            # If through recursion we end up trying to infer the same
-            # func + node we raise here.
-            _CURRENTLY_INFERRING.remove(partial_cache_key)
-            raise UseInferenceDefault
-        if context is not None and context.is_empty():
-            # Fresh, empty contexts will defeat the cache.
-            context = None
-        try:
-            yield from _cache[func, node, context]
-            return
-        except KeyError:
-            # Recursion guard with a partial cache key.
-            # Using the full key causes a recursion error on PyPy.
-            # It's a pragmatic compromise to avoid so much recursive inference
-            # with slightly different contexts while still passing the simple
-            # test cases included with this commit.
-            _CURRENTLY_INFERRING.add(partial_cache_key)
-            try:
-                # May raise UseInferenceDefault
-                result = _cache[func, node, context] = list(
-                    func(node, context, **kwargs)
-                )
-            except Exception as e:
-                # Suppress the KeyError from the cache miss.
-                raise e from None
-            finally:
-                # Remove recursion guard.
-                try:
-                    _CURRENTLY_INFERRING.remove(partial_cache_key)
-                except KeyError:
-                    pass  # Recursion may beat us to the punch.
-
-                if len(_cache) > 64:
-                    _cache.popitem(last=False)
-
-        # https://github.com/pylint-dev/pylint/issues/8686
-        yield from result  # pylint: disable=used-before-assignment
-
-    return inner
+    node = args[0]
+    try:
+        result = _cache[func, node]
+        # If through recursion we end up trying to infer the same
+        # func + node we raise here.
+        if result is None:
+            raise UseInferenceDefault()
+    except KeyError:
+        _cache[func, node] = None
+        result = _cache[func, node] = list(func(*args, **kwargs))
+        assert result
+    return iter(result)
 
 
 def inference_tip(

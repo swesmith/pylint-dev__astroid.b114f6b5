@@ -33,14 +33,19 @@ Main modules are:
 import functools
 import tokenize
 
+from importlib import import_module
+
 # isort: off
-# We have an isort: off on 'astroid.nodes' because of a circular import.
+# We have an isort: off on '__version__' because the packaging need to access
+# the version before the dependencies are installed (in particular 'wrapt'
+# that is imported in astroid.inference)
+from astroid.__pkginfo__ import __version__, version
 from astroid.nodes import node_classes, scoped_nodes
 
 # isort: on
 
 from astroid import raw_building
-from astroid.__pkginfo__ import __version__, version
+from astroid.astroid_manager import MANAGER
 from astroid.bases import BaseInstance, BoundMethod, Instance, UnboundMethod
 from astroid.brain.helpers import register_module_extender
 from astroid.builder import extract_node, parse
@@ -80,7 +85,6 @@ from astroid.objects import ExceptionInstance
 # and we need astroid/scoped_nodes and astroid/node_classes to work. So
 # importing with a wildcard would clash with astroid/nodes/scoped_nodes
 # and astroid/nodes/node_classes.
-from astroid.astroid_manager import MANAGER
 from astroid.nodes import (
     CONST_CLS,
     AnnAssign,
