@@ -967,7 +967,7 @@ class PropertyModel(ObjectModel):
                 f"Unable to find the setter of property {func.function.name}"
             )
 
-        class PropertyFuncAccessor(nodes.FunctionDef):
+        class PropertyFuncAccessor():
             def infer_call_result(
                 self,
                 caller: SuccessfulInferenceResult | None,
@@ -1002,5 +1002,4 @@ class PropertyModel(ObjectModel):
     @property
     def attr_getter(self):
         return self._init_function("getter")
-
     # pylint: enable=import-outside-toplevel
