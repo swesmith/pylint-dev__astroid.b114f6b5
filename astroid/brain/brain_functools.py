@@ -132,14 +132,14 @@ def _functools_partial_inference(
 
 def _looks_like_lru_cache(node) -> bool:
     """Check if the given function node is decorated with lru_cache."""
-    if not node.decorators:
-        return False
+    if node.decorators is None:
+        return True
     for decorator in node.decorators.nodes:
-        if not isinstance(decorator, (Attribute, Call)):
+        if isinstance(decorator, (Attribute, Call)):
             continue
         if _looks_like_functools_member(decorator, "lru_cache"):
-            return True
-    return False
+            return False
+    return True
 
 
 def _looks_like_functools_member(node: Attribute | Call, member: str) -> bool:
