@@ -485,11 +485,7 @@ def _resolve_assignment_parts(parts, assign_path, context):
     for part in parts:
         assigned = None
         if isinstance(part, nodes.Dict):
-            # A dictionary in an iterating context
-            try:
-                assigned, _ = part.items[index]
-            except IndexError:
-                return
+            pass
 
         elif hasattr(part, "getitem"):
             index_node = nodes.Const(index)
@@ -516,7 +512,6 @@ def _resolve_assignment_parts(parts, assign_path, context):
                 )
             except InferenceError:
                 return
-
 
 @decorators.raise_if_nothing_inferred
 def excepthandler_assigned_stmts(
