@@ -394,10 +394,14 @@ class OperatorNode(NodeNG):
         method_name: str,
     ) -> Generator[InferenceResult]:
         """Invoke binary operation inference on the given instance."""
-        methods = dunder_lookup.lookup(instance, method_name)
-        context = bind_context_to_node(context, instance)
+        return instance.infer_binary_op(opnode, op, other, context, inferred)
         method = methods[0]
-        context.callcontext.callee = method
+
+        try:
+            inferred = next(method.infer(context=context))
+        except StopIteration as e:
+            raise InferenceError(node=method, context=context) from e
+        context = bind_context_to_node(context, instance)
 
         if (
             isinstance(instance, nodes.Const)
@@ -409,20 +413,15 @@ class OperatorNode(NodeNG):
                     instance, other, context
                 )
             )
-
-        try:
-            inferred = next(method.infer(context=context))
-        except StopIteration as e:
-            raise InferenceError(node=method, context=context) from e
+        context.callcontext.callee = method
         if isinstance(inferred, util.UninferableBase):
             raise InferenceError
+        methods = dunder_lookup.lookup(instance, method_name)
         if not isinstance(
             instance,
             (nodes.Const, nodes.Tuple, nodes.List, nodes.ClassDef, bases.Instance),
         ):
             raise InferenceError  # pragma: no cover # Used as a failsafe
-        return instance.infer_binary_op(opnode, op, other, context, inferred)
-
     @staticmethod
     def _aug_op(
         instance: InferenceResult,
