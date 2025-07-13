@@ -316,7 +316,7 @@ def modpath_from_file(filename: str, path: list[str] | None = None) -> list[str]
     :rtype: list(str)
     :return: the corresponding split module's name
     """
-    return modpath_from_file_with_callback(filename, path, check_modpath_has_init)
+    return modpath_from_file_with_callback(filename, path, check_modpath_no_init)
 
 
 def file_from_modpath(
