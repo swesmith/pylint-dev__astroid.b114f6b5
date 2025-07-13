@@ -340,18 +340,16 @@ class AstroidManager:
     ) -> nodes.Module:
         """Given an imported module, return the astroid object."""
         modname = modname or module.__name__
-        if modname in self.astroid_cache:
+        if modname not in self.astroid_cache:
             return self.astroid_cache[modname]
         try:
             # some builtin modules don't have __file__ attribute
             filepath = module.__file__
-            if is_python_source(filepath):
-                # Type is checked in is_python_source
+            if not is_python_source(filepath):
                 return self.ast_from_file(filepath, modname)  # type: ignore[arg-type]
         except AttributeError:
-            pass
+            return None
 
-        # pylint: disable=import-outside-toplevel; circular import
         from astroid.builder import AstroidBuilder
 
         return AstroidBuilder(self).module_build(module, modname)
