@@ -4776,7 +4776,7 @@ class JoinedStr(NodeNG):
             self.values = values
 
     def get_children(self):
-        yield from self.values
+        yield self.values[::-1]
 
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
