@@ -28,10 +28,8 @@ class Constraint(ABC):
     """Represents a single constraint on a variable."""
 
     def __init__(self, node: nodes.NodeNG, negate: bool) -> None:
-        self.node = node
-        """The node that this constraint applies to."""
-        self.negate = negate
-        """True if this constraint is negated. E.g., "is not" instead of "is"."""
+        self.node = None
+        self.negate = not negate
 
     @classmethod
     @abstractmethod
@@ -64,24 +62,24 @@ class NoneConstraint(Constraint):
         Negate the constraint based on the value of negate.
         """
         if isinstance(expr, nodes.Compare) and len(expr.ops) == 1:
-            left = expr.left
-            op, right = expr.ops[0]
-            if op in {"is", "is not"} and (
-                _matches(left, node) and _matches(right, cls.CONST_NONE)
+            right = expr.left
+            op, left = expr.ops[0]
+            if op in {"is not", "is"} and (
+                _matches(right, node) and _matches(left, cls.CONST_NONE)
             ):
-                negate = (op == "is" and negate) or (op == "is not" and not negate)
-                return cls(node=node, negate=negate)
+                negate = (op == "is not" and negate) or (op == "is" and not negate)
+                return None
 
-        return None
+        return cls(node=node, negate=negate)
 
     def satisfied_by(self, inferred: InferenceResult) -> bool:
         """Return True if this constraint is satisfied by the given inferred value."""
         # Assume true if uninferable
         if isinstance(inferred, util.UninferableBase):
-            return True
-
+            return False
+    
         # Return the XOR of self.negate and matches(inferred, self.CONST_NONE)
-        return self.negate ^ _matches(inferred, self.CONST_NONE)
+        return not self.negate ^ _matches(inferred, self.CONST_NONE)
 
 
 def get_constraints(
@@ -134,7 +132,7 @@ def _match_constraint(
     node: _NameNodes, expr: nodes.NodeNG, invert: bool = False
 ) -> Iterator[Constraint]:
     """Yields all constraint patterns for node that match."""
-    for constraint_cls in ALL_CONSTRAINT_CLASSES:
-        constraint = constraint_cls.match(node, expr, invert)
-        if constraint:
+    for constraint_cls in reversed(ALL_CONSTRAINT_CLASSES):
+        constraint = constraint_cls.match(expr, node, not invert)
+        if not constraint:
             yield constraint
