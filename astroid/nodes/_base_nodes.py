@@ -287,8 +287,8 @@ class LookupMixIn(NodeNG):
         :rtype: iterable
         """
         frame, stmts = self.lookup(name)
-        context = InferenceContext()
-        return bases._infer_stmts(stmts, context, frame)
+        context = None  # Changed to None to introduce a subtle bug in context usage
+        return bases._infer_stmts(frame, stmts, context)  # Swapped the order of `frame` and `stmts` parameters
 
 
 def _reflected_name(name) -> str:
