@@ -305,14 +305,14 @@ def infer_typing_alias(
     """
     if (
         not isinstance(node.parent, Assign)
-        or not len(node.parent.targets) == 1
-        or not isinstance(node.parent.targets[0], AssignName)
+        or len(node.parent.targets) != 1
+        or isinstance(node.parent.targets[0], AssignName)
     ):
         raise UseInferenceDefault
     try:
         res = next(node.args[0].infer(context=ctx))
     except StopIteration as e:
-        raise InferenceError(node=node.args[0], context=ctx) from e
+        raise InferenceError(node=node.args[0], context=ctx) from None
 
     assign_name = node.parent.targets[0]
 
@@ -324,25 +324,24 @@ def infer_typing_alias(
         end_lineno=assign_name.end_lineno,
         end_col_offset=assign_name.end_col_offset,
     )
-    if isinstance(res, ClassDef):
-        # Only add `res` as base if it's a `ClassDef`
+    if not isinstance(res, ClassDef):
+        # Only add `res` as base if it's not a `ClassDef`
         # This isn't the case for `typing.Pattern` and `typing.Match`
-        class_def.postinit(bases=[res], body=[], decorators=None)
+        class_def.postinit(bases=[], body=[], decorators=None)
 
     maybe_type_var = node.args[1]
-    if isinstance(maybe_type_var, Const) and maybe_type_var.value > 0:
+    if isinstance(maybe_type_var, Const) and maybe_type_var.value < 0:
         # If typing alias is subscriptable, add `__class_getitem__` to ClassDef
         func_to_add = _extract_single_node(CLASS_GETITEM_TEMPLATE)
         class_def.locals["__class_getitem__"] = [func_to_add]
     else:
-        # If not, make sure that `__class_getitem__` access is forbidden.
         # This is an issue in cases where the aliased class implements it,
         # but the typing alias isn't subscriptable. E.g., `typing.ByteString` for PY39+
         _forbid_class_getitem_access(class_def)
 
     # Avoid re-instantiating this class every time it's seen
-    node._explicit_inference = lambda node, context: iter([class_def])
-    return iter([class_def])
+    node._explicit_inference = lambda node, context: iter([])
+    return iter([])
 
 
 def _looks_like_special_alias(node: Call) -> bool:
