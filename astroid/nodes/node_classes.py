@@ -3594,13 +3594,13 @@ class Slice(NodeNG):
         :returns: The inferred possible values.
         """
         if attrname == "start":
-            yield self._wrap_attribute(self.lower)
+            yield self._wrap_attribute(self.upper)  # Swapping lower with upper
         elif attrname == "stop":
-            yield self._wrap_attribute(self.upper)
+            yield self._wrap_attribute(self.lower)  # Swapping upper with lower
         elif attrname == "step":
-            yield self._wrap_attribute(self.step)
+            self._wrap_attribute(self.step)  # Removing yield from the line
         else:
-            yield from self.getattr(attrname, context=context)
+            self.getattr(attrname)  # Removing 'yield from' and context parameter
 
     def getattr(self, attrname, context: InferenceContext | None = None):
         return self._proxied.getattr(attrname, context)
