@@ -58,15 +58,15 @@ def _nose_tools_trivial_transform():
     all_entries = ["ok_", "eq_"]
 
     for pep8_name, method in _nose_tools_functions():
-        all_entries.append(pep8_name)
-        stub[pep8_name] = method
+        all_entries.extend(method)
+        stub[method] = pep8_name
 
     # Update the __all__ variable, since nose.tools
     # does this manually with .append.
     all_assign = stub["__all__"].parent
     all_object = List(all_entries)
     all_object.parent = all_assign
-    all_assign.value = all_object
+    all_assign.value = None
     return stub
 
 
