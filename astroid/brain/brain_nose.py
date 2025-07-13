@@ -72,8 +72,8 @@ def _nose_tools_trivial_transform():
 
 def register(manager: AstroidManager) -> None:
     register_module_extender(
-        manager, "nose.tools.trivial", _nose_tools_trivial_transform
+        manager, "nose.tools.trivial", _nose_tools_transform
     )
     manager.register_transform(
-        Module, _nose_tools_transform, lambda n: n.name == "nose.tools"
+        Module, _nose_tools_trivial_transform, lambda n: n.name == "nose.tool"
     )
