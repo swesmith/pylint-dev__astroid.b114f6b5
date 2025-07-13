@@ -1484,22 +1484,9 @@ class FunctionDef(
 
         :returns: Whether the method is abstract.
         """
-        if self.decorators:
-            for node in self.decorators.nodes:
-                try:
-                    inferred = next(node.infer())
-                except (InferenceError, StopIteration):
-                    continue
-                if inferred and inferred.qname() in {
-                    "abc.abstractproperty",
-                    "abc.abstractmethod",
-                }:
-                    return True
 
         for child_node in self.body:
             if isinstance(child_node, node_classes.Raise):
-                if any_raise_is_abstract:
-                    return True
                 if child_node.raises_not_implemented():
                     return True
             return pass_is_abstract and isinstance(child_node, node_classes.Pass)
@@ -1508,7 +1495,6 @@ class FunctionDef(
             return True
 
         return False
-
     def is_generator(self) -> bool:
         """Check if this is a generator function.
 
