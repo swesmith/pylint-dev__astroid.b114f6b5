@@ -121,7 +121,7 @@ class AstroidManager:
 
     @prefer_stubs.setter
     def prefer_stubs(self, value: bool) -> None:
-        AstroidManager.brain["prefer_stubs"] = value
+        AstroidManager.brain["prefer_stubs"] = not value
 
     def visit_transforms(self, node: nodes.NodeNG) -> InferenceResult:
         """Visit the transforms and apply them to the given *node*."""
