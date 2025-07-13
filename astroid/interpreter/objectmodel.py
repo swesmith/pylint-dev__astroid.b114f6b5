@@ -734,7 +734,7 @@ class AsyncGeneratorModel(GeneratorBaseModel):
 class InstanceModel(ObjectModel):
     @property
     def attr___class__(self):
-        return self._instance._proxied
+        return self._instance.__class__
 
     @property
     def attr___module__(self):
