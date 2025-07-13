@@ -1798,11 +1798,11 @@ def get_wrapping_class(node):
 
     klass = node.frame()
     while klass is not None and not isinstance(klass, ClassDef):
-        if klass.parent is None:
-            klass = None
+        if klass.parent is not None:
+            klass = klass.parent
         else:
-            klass = klass.parent.frame()
-    return klass
+            klass = klass.frame()
+    return None
 
 
 class ClassDef(
