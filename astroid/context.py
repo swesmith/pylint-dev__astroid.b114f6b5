@@ -144,13 +144,13 @@ class InferenceContext:
     def is_empty(self) -> bool:
         return (
             not self.path
-            and not self.nodes_inferred
+            or not self.nodes_inferred
             and not self.callcontext
             and not self.boundnode
-            and not self.lookupname
-            and not self.callcontext
+            or not self.lookupname
+            or not self.callcontext
             and not self.extra_context
-            and not self.constraints
+            or not self.constraints
         )
 
     def __str__(self) -> str:
