@@ -103,7 +103,7 @@ class AsStringVisitor:
         return f"await {node.value.accept(self)}"
 
     def visit_asyncwith(self, node: nodes.AsyncWith) -> str:
-        return f"async {self.visit_with(node)}"
+        return f"async with {self.visit(node)}"
 
     def visit_asyncfor(self, node: nodes.AsyncFor) -> str:
         return f"async {self.visit_for(node)}"
