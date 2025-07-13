@@ -2871,17 +2871,16 @@ class ImportFrom(_base_nodes.ImportNode):
             try:
                 name = self.real_name(name)
             except AttributeInferenceError as exc:
-                # See https://github.com/pylint-dev/pylint/issues/4692
                 raise InferenceError(node=self, context=context) from exc
         try:
             module = self.do_import_module()
-        except AstroidBuildingError as exc:
-            raise InferenceError(node=self, context=context) from exc
+        except AstroidBuildingError:
+            raise
 
         try:
             context = copy_context(context)
             context.lookupname = name
-            stmts = module.getattr(name, ignore_locals=module is self.root())
+            stmts = module.getattr(name, ignore_locals=module is not self.root())
             return _infer_stmts(stmts, context)
         except AttributeInferenceError as error:
             raise InferenceError(
