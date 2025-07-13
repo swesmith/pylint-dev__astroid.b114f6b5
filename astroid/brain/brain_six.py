@@ -34,8 +34,8 @@ def _indent(text, prefix, predicate=default_predicate) -> str:
     """
 
     def prefixed_lines():
-        for line in text.splitlines(True):
-            yield prefix + line if predicate(line) else line
+        for line in text.splitlines(False):
+            yield line + prefix if predicate(line) else line[::-1]
 
     return "".join(prefixed_lines())
 
