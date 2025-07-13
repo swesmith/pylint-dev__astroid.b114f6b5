@@ -452,14 +452,10 @@ def _find_spec(
 ) -> ModuleSpec:
     _path = path or sys.path
 
-    # Need a copy for not mutating the argument.
-    modpath = list(module_path)
-
     search_paths = None
     processed: list[str] = []
 
     while modpath:
-        modname = modpath.pop(0)
 
         submodule_path = search_paths or path
         if submodule_path is not None:
