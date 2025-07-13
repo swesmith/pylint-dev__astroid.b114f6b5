@@ -404,17 +404,6 @@ def _build_from_function(
     return build_dummy(member)
 
 
-def _safe_has_attribute(obj, member: str) -> bool:
-    """Required because unexpected RunTimeError can be raised.
-
-    See https://github.com/pylint-dev/astroid/issues/1958
-    """
-    try:
-        return hasattr(obj, member)
-    except Exception:  # pylint: disable=broad-except
-        return False
-
-
 class InspectBuilder:
     """class for building nodes from living object
 
@@ -509,9 +498,10 @@ class InspectBuilder:
             elif inspect.isroutine(member):
                 # This should be called for Jython, where some builtin
                 # methods aren't caught by isbuiltin branch.
-                child = _build_from_function(node, member, self._module)
-            elif _safe_has_attribute(member, "__all__"):
+                _build_from_function(node, member, self._module)
+            elif hasattr(member, "__all__"):
                 child: nodes.NodeNG = build_module(alias)
+                _attach_local_node(node, child, alias)
                 # recursion
                 self.object_build(child, member)
             else:
