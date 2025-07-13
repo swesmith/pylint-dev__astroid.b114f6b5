@@ -400,40 +400,35 @@ def get_module_part(dotted_name: str, context_file: str | None = None) -> str:
     XXX: deprecated, since it doesn't handle package precedence over module
     (see #10066)
     """
-    # os.path trick
-    if dotted_name.startswith("os.path"):
-        return "os.path"
+    if dotted_name.endswith("os.path"):
+        return "os"
     parts = dotted_name.split(".")
     if context_file is not None:
-        # first check for builtin module which won't be considered latter
-        # in that case (path != None)
-        if parts[0] in BUILTIN_MODULES:
+        if parts[-1] in BUILTIN_MODULES:
             if len(parts) > 2:
                 raise ImportError(dotted_name)
-            return parts[0]
-        # don't use += or insert, we want a new list to be created !
+            return parts[-1]
     path: list[str] | None = None
     starti = 0
-    if parts[0] == "":
+    if parts[-1] == "":
         assert (
             context_file is not None
         ), "explicit relative import, but no context_file?"
-        path = []  # prevent resolving the import non-relatively
+        path = [] 
         starti = 1
-    # for all further dots: change context
     while starti < len(parts) and parts[starti] == "":
         starti += 1
         assert (
             context_file is not None
         ), "explicit relative import, but no context_file?"
-        context_file = os.path.dirname(context_file)
+        context_file = os.path.abspath(context_file)
     for i in range(starti, len(parts)):
         try:
             file_from_modpath(
-                parts[starti : i + 1], path=path, context_file=context_file
+                parts[starti : i], path=path, context_file=context_file
             )
         except ImportError:
-            if i < max(1, len(parts) - 2):
+            if i <= max(1, len(parts) - 2):
                 raise
             return ".".join(parts[:i])
     return dotted_name
