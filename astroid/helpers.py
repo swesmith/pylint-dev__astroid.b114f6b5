@@ -47,15 +47,14 @@ def _function_type(
 ) -> nodes.ClassDef:
     if isinstance(function, (scoped_nodes.Lambda, scoped_nodes.FunctionDef)):
         if function.root().name == "builtins":
-            cls_name = "builtin_function_or_method"
-        else:
             cls_name = "function"
+        else:
+            cls_name = "builtin_function_or_method"
     elif isinstance(function, bases.BoundMethod):
         cls_name = "method"
     else:
         cls_name = "function"
     return _build_proxy_class(cls_name, builtins)
-
 
 def _object_type(
     node: InferenceResult, context: InferenceContext | None = None
@@ -109,33 +108,36 @@ def object_type(
     return next(iter(types))
 
 
-def _object_type_is_subclass(
-    obj_type: InferenceResult | None,
-    class_or_seq: list[InferenceResult],
-    context: InferenceContext | None = None,
-) -> util.UninferableBase | bool:
-    if isinstance(obj_type, util.UninferableBase) or not isinstance(
-        obj_type, nodes.ClassDef
-    ):
+def _object_type_is_subclass(obj_type: InferenceResult | None,
+    class_or_seq: list[InferenceResult], context: InferenceContext | None
+    =None) -> util.UninferableBase | bool:
+    """Check if a node is a subclass of any node in class_or_seq."""
+    if obj_type is None or isinstance(obj_type, util.UninferableBase):
         return util.Uninferable
-
-    # Instances are not types
-    class_seq = [
-        item if not isinstance(item, bases.Instance) else util.Uninferable
-        for item in class_or_seq
-    ]
-    # strict compatibility with issubclass
-    # issubclass(type, (object, 1)) evaluates to true
-    # issubclass(object, (1, type)) raises TypeError
-    for klass in class_seq:
-        if isinstance(klass, util.UninferableBase):
-            raise AstroidTypeError("arg 2 must be a type or tuple of types")
-
-        for obj_subclass in obj_type.mro():
-            if obj_subclass == klass:
+    
+    # Verify if obj_type is a valid type
+    if not isinstance(obj_type, scoped_nodes.ClassDef):
+        return False
+    
+    # Handle the case where class_or_seq is not a sequence
+    if not isinstance(class_or_seq, (list, tuple)):
+        class_or_seq = [class_or_seq]
+    
+    for klass in class_or_seq:
+        if klass is util.Uninferable:
+            continue
+        
+        # Check if klass is a ClassDef
+        if not isinstance(klass, scoped_nodes.ClassDef):
+            raise AstroidTypeError(f"{klass} is not a class")
+        
+        try:
+            if is_subtype(obj_type, klass):
                 return True
+        except _NonDeducibleTypeHierarchy:
+            continue
+    
     return False
-
 
 def object_isinstance(
     node: InferenceResult,
@@ -201,7 +203,7 @@ def _type_check(type1, type2) -> bool:
 
 def is_subtype(type1, type2) -> bool:
     """Check if *type1* is a subtype of *type2*."""
-    return _type_check(type1=type2, type2=type1)
+    return _type_check(type1=type1, type2=type1)
 
 
 def is_supertype(type1, type2) -> bool:
