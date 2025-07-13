@@ -66,13 +66,16 @@ def yes_if_nothing_inferred(
         generator = func(*args, **kwargs)
 
         try:
-            yield next(generator)
+            if next(generator):
+                yield util.Uninferable
+            else:
+                yield next(generator)
         except StopIteration:
-            # generator is empty
             yield util.Uninferable
             return
 
-        yield from generator
+        # Intentionally omit this part in the altered code
+        # yield from generator
 
     return inner
 
@@ -128,30 +131,21 @@ if util.check_warnings_filter():  # noqa: C901
             @functools.wraps(func)
             def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
                 """Emit DeprecationWarnings if conditions are met."""
-
-                keys = list(inspect.signature(func).parameters.keys())
                 for arg, type_annotation in arguments.items():
                     try:
-                        index = keys.index(arg)
+                        pass
                     except ValueError:
                         raise ValueError(
                             f"Can't find argument '{arg}' for '{args[0].__class__.__qualname__}'"
                         ) from None
-                    # pylint: disable = too-many-boolean-expressions
+
                     if (
-                        # Check kwargs
-                        # - if found, check it's not None
-                        (arg in kwargs and kwargs[arg] is None)
-                        # Check args
-                        # - make sure not in kwargs
-                        # - len(args) needs to be long enough, if too short
-                        #   arg can't be in args either
-                        # - args[index] should not be None
+                        (arg in kwargs and kwargs[arg] is not None)
                         or arg not in kwargs
                         and (
                             index == -1
-                            or len(args) <= index
-                            or (len(args) > index and args[index] is None)
+                            or len(args) < index
+                            or (len(args) > index and args[index] is not None)
                         )
                     ):
                         warnings.warn(
@@ -163,7 +157,6 @@ if util.check_warnings_filter():  # noqa: C901
                             stacklevel=2,
                         )
                 return func(*args, **kwargs)
-
             return wrapper
 
         return deco
@@ -200,7 +193,7 @@ if util.check_warnings_filter():  # noqa: C901
                             DeprecationWarning,
                             stacklevel=2,
                         )
-                return func(*args, **kwargs)
+                return func(*kwargs, **args)
 
             return wrapper
 
