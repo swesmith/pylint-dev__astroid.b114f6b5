@@ -385,44 +385,49 @@ class OperatorNode(NodeNG):
             return (util.Uninferable,)
 
     @staticmethod
-    def _invoke_binop_inference(
-        instance: InferenceResult,
-        opnode: nodes.AugAssign | nodes.BinOp,
-        op: str,
-        other: InferenceResult,
-        context: InferenceContext,
-        method_name: str,
-    ) -> Generator[InferenceResult]:
+    def _invoke_binop_inference(instance: InferenceResult, opnode: nodes.
+        AugAssign | nodes.BinOp, op: str, other: InferenceResult, context:
+        InferenceContext, method_name: str) -> Generator[InferenceResult]:
         """Invoke binary operation inference on the given instance."""
-        methods = dunder_lookup.lookup(instance, method_name)
-        context = bind_context_to_node(context, instance)
-        method = methods[0]
-        context.callcontext.callee = method
-
-        if (
-            isinstance(instance, nodes.Const)
-            and isinstance(instance.value, str)
-            and op == "%"
-        ):
-            return iter(
-                OperatorNode._infer_old_style_string_formatting(
-                    instance, other, context
-                )
-            )
-
+        # For special case of string formatting
+        if isinstance(instance, nodes.Const) and isinstance(instance.value, str) and op == "%":
+            yield from OperatorNode._infer_old_style_string_formatting(instance, other, context)
+            return
+    
+        # Look for the method in the instance's attributes
         try:
-            inferred = next(method.infer(context=context))
-        except StopIteration as e:
-            raise InferenceError(node=method, context=context) from e
-        if isinstance(inferred, util.UninferableBase):
-            raise InferenceError
-        if not isinstance(
-            instance,
-            (nodes.Const, nodes.Tuple, nodes.List, nodes.ClassDef, bases.Instance),
-        ):
-            raise InferenceError  # pragma: no cover # Used as a failsafe
-        return instance.infer_binary_op(opnode, op, other, context, inferred)
-
+            methods = dunder_lookup.lookup(instance, method_name)
+        except (AttributeInferenceError, InferenceError):
+            return
+    
+        # Try to infer the result of calling the method with the other operand
+        for method in methods:
+            try:
+                context = bind_context_to_node(context, instance)
+                inferred = next(method.infer(context=context))
+                if inferred is util.Uninferable:
+                    yield util.Uninferable
+                    continue
+            
+                # If the method is just a function, not a bound method, we need to
+                # manually pass the instance as self
+                if isinstance(inferred, nodes.FunctionDef):
+                    # Create a new context for the function call
+                    call_context = CallContext(args=[other])
+                    new_context = context.clone()
+                    new_context.callcontext = call_context
+                    new_context.boundnode = instance
+                
+                    yield from inferred.infer_call_result(self=instance, caller=opnode, context=new_context)
+                else:
+                    # Create a new context for the method call
+                    call_context = CallContext(args=[other])
+                    new_context = context.clone()
+                    new_context.callcontext = call_context
+                
+                    yield from inferred(caller=opnode, context=new_context)
+            except (AttributeInferenceError, InferenceError):
+                continue
     @staticmethod
     def _aug_op(
         instance: InferenceResult,
