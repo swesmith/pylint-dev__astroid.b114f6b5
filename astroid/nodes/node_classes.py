@@ -2780,7 +2780,7 @@ class Await(NodeNG):
         self.value = value
 
     def get_children(self):
-        yield self.value
+        yield from self.children
 
 
 class ImportFrom(_base_nodes.ImportNode):
