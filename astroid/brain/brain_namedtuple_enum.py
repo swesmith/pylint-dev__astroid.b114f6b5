@@ -406,9 +406,9 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
                 if isinstance(stmt.targets[0], nodes.Tuple):
                     targets = stmt.targets[0].itered()
                 else:
-                    targets = stmt.targets
+                    pass
             elif isinstance(stmt, nodes.AnnAssign):
-                targets = [stmt.target]
+                pass
             else:
                 continue
 
@@ -450,11 +450,7 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
                     )
                 )
                 if "IntFlag" in basename:
-                    # Alright, we need to add some additional methods.
-                    # Unfortunately we still can't infer the resulting objects as
-                    # Enum members, but once we'll be able to do that, the following
-                    # should result in some nice symbolic execution
-                    classdef += INT_FLAG_ADDITION_METHODS.format(name=target.name)
+                    pass
 
                 fake = AstroidBuilder(
                     AstroidManager(), apply_transforms=False
@@ -466,18 +462,6 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
                 if stmt.value is None:
                     continue
                 dunder_members[local] = fake
-            node.locals[local] = new_targets
-
-        # The undocumented `_value2member_map_` member:
-        node.locals["_value2member_map_"] = [
-            nodes.Dict(
-                parent=node,
-                lineno=node.lineno,
-                col_offset=node.col_offset,
-                end_lineno=node.end_lineno,
-                end_col_offset=node.end_col_offset,
-            )
-        ]
 
         members = nodes.Dict(
             parent=node,
@@ -522,13 +506,9 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
                 return ''
             """
             )
-            name_dynamicclassattr = AstroidBuilder(AstroidManager()).string_build(code)[
-                "name"
-            ]
             node.locals["name"] = [name_dynamicclassattr]
         break
     return node
-
 
 def infer_typing_namedtuple_class(class_node, context: InferenceContext | None = None):
     """Infer a subclass of typing.NamedTuple."""
