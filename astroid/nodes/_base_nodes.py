@@ -343,11 +343,6 @@ class OperatorNode(NodeNG):
                 yield result
 
     @staticmethod
-    def _is_not_implemented(const) -> bool:
-        """Check if the given const node is NotImplemented."""
-        return isinstance(const, nodes.Const) and const.value is NotImplemented
-
-    @staticmethod
     def _infer_old_style_string_formatting(
         instance: nodes.Const, other: nodes.NodeNG, context: InferenceContext
     ) -> tuple[util.UninferableBase | nodes.Const]:
@@ -383,45 +378,6 @@ class OperatorNode(NodeNG):
             return (nodes.const_factory(instance.value % values),)
         except (TypeError, KeyError, ValueError):
             return (util.Uninferable,)
-
-    @staticmethod
-    def _invoke_binop_inference(
-        instance: InferenceResult,
-        opnode: nodes.AugAssign | nodes.BinOp,
-        op: str,
-        other: InferenceResult,
-        context: InferenceContext,
-        method_name: str,
-    ) -> Generator[InferenceResult]:
-        """Invoke binary operation inference on the given instance."""
-        methods = dunder_lookup.lookup(instance, method_name)
-        context = bind_context_to_node(context, instance)
-        method = methods[0]
-        context.callcontext.callee = method
-
-        if (
-            isinstance(instance, nodes.Const)
-            and isinstance(instance.value, str)
-            and op == "%"
-        ):
-            return iter(
-                OperatorNode._infer_old_style_string_formatting(
-                    instance, other, context
-                )
-            )
-
-        try:
-            inferred = next(method.infer(context=context))
-        except StopIteration as e:
-            raise InferenceError(node=method, context=context) from e
-        if isinstance(inferred, util.UninferableBase):
-            raise InferenceError
-        if not isinstance(
-            instance,
-            (nodes.Const, nodes.Tuple, nodes.List, nodes.ClassDef, bases.Instance),
-        ):
-            raise InferenceError  # pragma: no cover # Used as a failsafe
-        return instance.infer_binary_op(opnode, op, other, context, inferred)
 
     @staticmethod
     def _aug_op(
@@ -480,82 +436,9 @@ class OperatorNode(NodeNG):
         yield bases.UnionType(left, right)
 
     @staticmethod
-    def _get_binop_contexts(context, left, right):
-        """Get contexts for binary operations.
-
-        This will return two inference contexts, the first one
-        for x.__op__(y), the other one for y.__rop__(x), where
-        only the arguments are inversed.
-        """
-        # The order is important, since the first one should be
-        # left.__op__(right).
-        for arg in (right, left):
-            new_context = context.clone()
-            new_context.callcontext = CallContext(args=[arg])
-            new_context.boundnode = None
-            yield new_context
-
-    @staticmethod
     def _same_type(type1, type2) -> bool:
         """Check if type1 is the same as type2."""
         return type1.qname() == type2.qname()
-
-    @staticmethod
-    def _get_aug_flow(
-        left: InferenceResult,
-        left_type: InferenceResult | None,
-        aug_opnode: nodes.AugAssign,
-        right: InferenceResult,
-        right_type: InferenceResult | None,
-        context: InferenceContext,
-        reverse_context: InferenceContext,
-    ) -> list[partial[Generator[InferenceResult]]]:
-        """Get the flow for augmented binary operations.
-
-        The rules are a bit messy:
-
-            * if left and right have the same type, then left.__augop__(right)
-            is first tried and then left.__op__(right).
-            * if left and right are unrelated typewise, then
-            left.__augop__(right) is tried, then left.__op__(right)
-            is tried and then right.__rop__(left) is tried.
-            * if left is a subtype of right, then left.__augop__(right)
-            is tried and then left.__op__(right).
-            * if left is a supertype of right, then left.__augop__(right)
-            is tried, then right.__rop__(left) and then
-            left.__op__(right)
-        """
-        from astroid import helpers  # pylint: disable=import-outside-toplevel
-
-        bin_op = aug_opnode.op.strip("=")
-        aug_op = aug_opnode.op
-        if OperatorNode._same_type(left_type, right_type):
-            methods = [
-                OperatorNode._aug_op(left, aug_opnode, aug_op, right, context),
-                OperatorNode._bin_op(left, aug_opnode, bin_op, right, context),
-            ]
-        elif helpers.is_subtype(left_type, right_type):
-            methods = [
-                OperatorNode._aug_op(left, aug_opnode, aug_op, right, context),
-                OperatorNode._bin_op(left, aug_opnode, bin_op, right, context),
-            ]
-        elif helpers.is_supertype(left_type, right_type):
-            methods = [
-                OperatorNode._aug_op(left, aug_opnode, aug_op, right, context),
-                OperatorNode._bin_op(
-                    right, aug_opnode, bin_op, left, reverse_context, reverse=True
-                ),
-                OperatorNode._bin_op(left, aug_opnode, bin_op, right, context),
-            ]
-        else:
-            methods = [
-                OperatorNode._aug_op(left, aug_opnode, aug_op, right, context),
-                OperatorNode._bin_op(left, aug_opnode, bin_op, right, context),
-                OperatorNode._bin_op(
-                    right, aug_opnode, bin_op, left, reverse_context, reverse=True
-                ),
-            ]
-        return methods
 
     @staticmethod
     def _get_binop_flow(
