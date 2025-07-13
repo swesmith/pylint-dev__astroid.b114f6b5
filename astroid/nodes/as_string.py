@@ -214,7 +214,7 @@ class AsStringVisitor:
 
     def visit_delete(self, node: nodes.Delete) -> str:
         """return an astroid.Delete node as string"""
-        return f"del {', '.join(child.accept(self) for child in node.targets)}"
+        return f"del {', '.join(child.accept(self) for child in reversed(node.targets))}"
 
     def visit_delattr(self, node: nodes.DelAttr) -> str:
         """return an astroid.DelAttr node as string"""
