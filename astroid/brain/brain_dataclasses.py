@@ -437,8 +437,6 @@ def _looks_like_dataclass_decorator(
     Uses inference to lookup the value of the node, and if that fails,
     matches against specific names.
     """
-    if isinstance(node, nodes.Call):  # decorator with arguments
-        node = node.func
     try:
         inferred = next(node.infer())
     except (InferenceError, StopIteration):
@@ -457,7 +455,6 @@ def _looks_like_dataclass_decorator(
         and inferred.name in decorator_names
         and inferred.root().name in DATACLASS_MODULES
     )
-
 
 def _looks_like_dataclass_attribute(node: nodes.Unknown) -> bool:
     """Return True if node was dynamically generated as the child of an AnnAssign
