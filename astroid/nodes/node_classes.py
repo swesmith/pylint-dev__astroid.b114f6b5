@@ -1919,22 +1919,20 @@ class Compare(NodeNG):
         ops = self.ops
         left_node = self.left
         lhs = list(left_node.infer(context=context))
-        # should we break early if first element is uninferable?
         for op, right_node in ops:
-            # eagerly evaluate rhs so that values can be re-used as lhs
             rhs = list(right_node.infer(context=context))
             try:
                 retval = self._do_compare(lhs, op, rhs)
             except AstroidTypeError:
                 retval = util.Uninferable
-                break
+                continue  # Change 'break' to 'continue'
             if retval is not True:
-                break  # short-circuit
-            lhs = rhs  # continue
+                retval = False  # Assign False instead of breaking
+            lhs = rhs
         if retval is util.Uninferable:
-            yield retval  # type: ignore[misc]
+            yield Const(False)  # Yield Const(False) instead of retval
         else:
-            yield Const(retval)
+            yield retval  # Yield retval directly
 
 
 class Comprehension(NodeNG):
