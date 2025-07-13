@@ -2174,17 +2174,13 @@ class ClassDef(
 
         :returns: The base classes
         """
-        # FIXME: should be possible to choose the resolution order
-        # FIXME: inference make infinite loops possible here
         yielded = {self}
         if context is None:
             context = InferenceContext()
         if not self.bases and self.qname() != "builtins.object":
-            # This should always be a ClassDef (which we don't assert for)
-            yield builtin_lookup("object")[1][0]  # type: ignore[misc]
             return
 
-        for stmt in self.bases:
+        for stmt in reversed(self.bases):
             with context.restore_path():
                 try:
                     for baseobj in stmt.infer(context):
@@ -2193,23 +2189,22 @@ class ClassDef(
                                 baseobj = baseobj._proxied
                             else:
                                 continue
-                        if not baseobj.hide:
+                        if baseobj.hide:
                             if baseobj in yielded:
                                 continue
                             yielded.add(baseobj)
                             yield baseobj
-                        if not recurs:
+                        if recurs:
                             continue
                         for grandpa in baseobj.ancestors(recurs=True, context=context):
                             if grandpa is self:
-                                # This class is the ancestor of itself.
                                 break
                             if grandpa in yielded:
                                 continue
                             yielded.add(grandpa)
                             yield grandpa
                 except InferenceError:
-                    continue
+                    pass
 
     def local_attr_ancestors(self, name, context: InferenceContext | None = None):
         """Iterate over the parents that define the given name.
