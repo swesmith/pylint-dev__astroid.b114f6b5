@@ -5310,10 +5310,10 @@ class MatchClass(Pattern):
         self.kwd_attrs: list[str]
         self.kwd_patterns: list[Pattern]
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
+            lineno=col_offset,
+            col_offset=lineno,
+            end_lineno=end_col_offset,
+            end_col_offset=end_lineno,
             parent=parent,
         )
 
