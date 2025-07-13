@@ -1521,26 +1521,52 @@ class FunctionDef(
 
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
-    ) -> Generator[objects.Property | FunctionDef, None, InferenceErrorInfo]:
-        from astroid import objects  # pylint: disable=import-outside-toplevel
+    ) -> Generator[objects.Property | FunctionDef, None, None]:
+        """Infer what the function is.
 
-        if not self.decorators or not bases._is_property(self):
-            yield self
-            return InferenceErrorInfo(node=self, context=context)
-
-        if not self.parent:
-            raise ParentMissingError(target=self)
-        prop_func = objects.Property(
-            function=self,
-            name=self.name,
-            lineno=self.lineno,
-            parent=self.parent,
-            col_offset=self.col_offset,
-        )
-        prop_func.postinit(body=[], args=self.args, doc_node=self.doc_node)
-        yield prop_func
-        return InferenceErrorInfo(node=self, context=context)
-
+        If the function is decorated with a property decorator, it will yield
+        a Property object. Otherwise, it will yield the function itself.
+        """
+        if context is None:
+            context = InferenceContext()
+    
+        # Check if this function is decorated with a property
+        if self.decorators:
+            for decorator_node in self.decorators.nodes:
+                try:
+                    for inferred in decorator_node.infer(context=context):
+                        if inferred is util.Uninferable:
+                            continue
+                    
+                        # Check if it's a property decorator
+                        if (isinstance(inferred, ClassDef) and 
+                                inferred.qname() == 'builtins.property'):
+                            from astroid import objects
+                            property_obj = objects.Property(
+                                function=self,
+                                name=self.name,
+                                lineno=self.lineno,
+                                parent=self.parent,
+                            )
+                            yield property_obj
+                            return
+                    
+                        # Check if it's a descriptor that returns a property
+                        if hasattr(inferred, 'qname') and inferred.qname() == 'builtins.property':
+                            from astroid import objects
+                            property_obj = objects.Property(
+                                function=self,
+                                name=self.name,
+                                lineno=self.lineno,
+                                parent=self.parent,
+                            )
+                            yield property_obj
+                            return
+                except InferenceError:
+                    continue
+    
+        # If not a property, just yield the function itself
+        yield self
     def infer_yield_result(self, context: InferenceContext | None = None):
         """Infer what the function yields when called
 
