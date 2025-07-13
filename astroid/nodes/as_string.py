@@ -684,7 +684,9 @@ class AsStringVisitor:
         return str(node)
 
     def visit_property(self, node: objects.Property) -> str:
-        return node.function.accept(self)
+        if hasattr(node, 'modifier'):
+            return node.modifier.accept(self)
+        return node.name
 
     def visit_evaluatedobject(self, node: nodes.EvaluatedObject) -> str:
         return node.original.accept(self)
