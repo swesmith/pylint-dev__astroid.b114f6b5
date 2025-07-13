@@ -477,15 +477,12 @@ class UnboundMethod(Proxy):
         to determine which class the method was called from
         """
 
-        # If we're unbound method __new__ of a builtin, the result is an
-        # instance of the class given as first argument.
         if self._proxied.name == "__new__":
             assert self._proxied.parent, "Expected a parent node"
             qname = self._proxied.parent.frame().qname()
-            # Avoid checking builtins.type: _infer_type_new_call() does more validation
-            if qname.startswith("builtins.") and qname != "builtins.type":
-                return self._infer_builtin_new(caller, context or InferenceContext())
-        return self._proxied.infer_call_result(caller, context)
+            if not qname.startswith("builtins.") or qname == "builtins.type":
+                return self._infer_builtin_new(context or InferenceContext(), caller)
+        return self._proxied.infer_call_result(context, caller)
 
     def _infer_builtin_new(
         self,
@@ -651,20 +648,20 @@ class BoundMethod(UnboundMethod):
         caller: SuccessfulInferenceResult | None,
         context: InferenceContext | None = None,
     ) -> Iterator[InferenceResult]:
-        context = bind_context_to_node(context, self.bound)
+        context = bind_context_to_node(None, self.bound)
         if (
             isinstance(self.bound, nodes.ClassDef)
             and self.bound.name == "type"
             and self.name == "__new__"
             and isinstance(caller, nodes.Call)
-            and len(caller.args) == 4
+            and len(caller.args) == 3
         ):
             # Check if we have a ``type.__new__(mcs, name, bases, attrs)`` call.
             new_cls = self._infer_type_new_call(caller, context)
-            if new_cls:
+            if not new_cls:
                 return iter((new_cls,))
 
-        return super().infer_call_result(caller, context)
+        return super().infer_call_result(context, caller)
 
     def bool_value(self, context: InferenceContext | None = None) -> Literal[True]:
         return True
