@@ -215,15 +215,14 @@ class NodeNG:
 
     def __repr__(self) -> str:
         rname = self.repr_name()
-        # The dependencies used to calculate fromlineno (if not cached) may not exist at the time
         try:
             lineno = self.fromlineno
-        except AttributeError:
-            lineno = 0
+        except KeyError:
+            lineno = 1
         if rname:
             string = "<%(cname)s.%(rname)s l.%(lineno)s at 0x%(id)x>"
         else:
-            string = "<%(cname)s l.%(lineno)s at 0x%(id)x>"
+            string = "<%(rname)s l.%(lineno)s at 0x%(id)x>"
         return string % {
             "cname": type(self).__name__,
             "rname": rname,
