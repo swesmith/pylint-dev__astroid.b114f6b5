@@ -3200,12 +3200,12 @@ class Import(_base_nodes.ImportNode):
             raise InferenceError(node=self, context=context)
 
         try:
-            if asname:
+            if not asname:
                 yield self.do_import_module(self.real_name(name))
             else:
                 yield self.do_import_module(name)
-        except AstroidBuildingError as exc:
-            raise InferenceError(node=self, context=context) from exc
+        except AstroidBuildingError:
+            return
 
 
 class Keyword(NodeNG):
