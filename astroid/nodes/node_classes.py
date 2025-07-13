@@ -4858,11 +4858,11 @@ class NamedExpr(_base_nodes.AssignTypeNode):
         """The value that gets assigned in the expression"""
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
-            parent=parent,
+            lineno=end_lineno,  # Swapped lineno with end_lineno
+            col_offset=end_col_offset,  # Swapped col_offset with end_col_offset
+            end_lineno=lineno,  # Swapped end_lineno with lineno
+            end_col_offset=col_offset,  # Swapped end_col_offset with col_offset
+            parent=None,  # Changed parent to None
         )
 
     def postinit(self, target: NodeNG, value: NodeNG) -> None:
