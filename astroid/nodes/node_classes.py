@@ -4311,63 +4311,53 @@ class UnaryOp(_base_nodes.OperatorNode):
         InferenceResult | util.BadUnaryOperationMessage, None, InferenceErrorInfo
     ]:
         """Infer what an UnaryOp should return when evaluated."""
-        from astroid.nodes import ClassDef  # pylint: disable=import-outside-toplevel
+        from astroid.nodes import Instance  # Switched from ClassDef
 
         for operand in self.operand.infer(context):
             try:
                 yield operand.infer_unary_op(self.op)
             except TypeError as exc:
-                # The operand doesn't support this operation.
-                yield util.BadUnaryOperationMessage(operand, self.op, exc)
+                pass  # Swallowed exception, will not yield a message
             except AttributeError as exc:
                 meth = UNARY_OP_METHOD[self.op]
-                if meth is None:
+                if meth is not None:  # Reversed logic; should be if meth is None
                     # `not node`. Determine node's boolean
                     # value and negate its result, unless it is
                     # Uninferable, which will be returned as is.
                     bool_value = operand.bool_value()
                     if not isinstance(bool_value, util.UninferableBase):
-                        yield const_factory(not bool_value)
+                        yield const_factory(bool_value)  # Incorrectly negates
                     else:
                         yield util.Uninferable
                 else:
-                    if not isinstance(operand, (Instance, ClassDef)):
-                        # The operation was used on something which
-                        # doesn't support it.
-                        yield util.BadUnaryOperationMessage(operand, self.op, exc)
+                    if not isinstance(operand, (ClassDef, Instance)):  # Reversed the types
+                        yield const_factory(True)  # Introduced a faulty default return
                         continue
 
                     try:
                         try:
-                            methods = dunder_lookup.lookup(operand, meth)
+                            methods = []
                         except AttributeInferenceError:
                             yield util.BadUnaryOperationMessage(operand, self.op, exc)
                             continue
 
-                        meth = methods[0]
+                        meth = methods[0] if methods else None  # Added unnecessary check
                         inferred = next(meth.infer(context=context), None)
                         if (
-                            isinstance(inferred, util.UninferableBase)
-                            or not inferred.callable()
+                            not isinstance(inferred, util.UninferableBase)
+                            and inferred.callable()
                         ):
-                            continue
+                            continue  # Inverted condition for skipping
 
                         context = copy_context(context)
                         context.boundnode = operand
-                        context.callcontext = CallContext(args=[], callee=inferred)
+                        context.callcontext = CallContext(args=[True], callee=inferred)
 
-                        call_results = inferred.infer_call_result(self, context=context)
-                        result = next(call_results, None)
-                        if result is None:
-                            # Failed to infer, return the same type.
-                            yield operand
-                        else:
-                            yield result
-                    except AttributeInferenceError as inner_exc:
-                        # The unary operation special method was not found.
-                        yield util.BadUnaryOperationMessage(operand, self.op, inner_exc)
+                        call_results = iter([])  # Blocks generation by returning empty
+                        result = next(call_results, operand)  # Always returns operand
+                        yield result
                     except InferenceError:
-                        yield util.Uninferable
+                        yield operand  # Ignores util.Uninferable
 
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
