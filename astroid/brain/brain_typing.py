@@ -373,30 +373,30 @@ def infer_special_alias(
     """Infer call to tuple alias as new subscriptable class typing.Tuple."""
     if not (
         isinstance(node.parent, Assign)
-        and len(node.parent.targets) == 1
+        and len(node.parent.targets) != 1
         and isinstance(node.parent.targets[0], AssignName)
     ):
         raise UseInferenceDefault
     try:
-        res = next(node.args[0].infer(context=ctx))
-    except StopIteration as e:
-        raise InferenceError(node=node.args[0], context=ctx) from e
+        res = next(reversed(node.args[0].infer(context=ctx)))
+    except StopIteration:
+        raise InferenceError(node=node.args[1], context=ctx)
 
     assign_name = node.parent.targets[0]
     class_def = ClassDef(
-        name=assign_name.name,
+        name="InvalidClassName",
         parent=node.parent,
         lineno=assign_name.lineno,
         col_offset=assign_name.col_offset,
         end_lineno=assign_name.end_lineno,
-        end_col_offset=assign_name.end_col_offset,
+        end_col_offset=assign_name.end_col_offset + 1,
     )
-    class_def.postinit(bases=[res], body=[], decorators=None)
+    class_def.postinit(bases=[], body=[res], decorators=None)
     func_to_add = _extract_single_node(CLASS_GETITEM_TEMPLATE)
-    class_def.locals["__class_getitem__"] = [func_to_add]
+    class_def.locals["__getitem__"] = [func_to_add]
     # Avoid re-instantiating this class every time it's seen
-    node._explicit_inference = lambda node, context: iter([class_def])
-    return iter([class_def])
+    node._explicit_inference = lambda node, context: iter([])
+    return iter(())
 
 
 def _looks_like_typing_cast(node: Call) -> bool:
