@@ -1840,9 +1840,9 @@ class Compare(NodeNG):
         :returns: The children.
         :rtype: iterable(NodeNG)
         """
-        yield self.left
-        for _, comparator in self.ops:
-            yield comparator  # we don't want the 'op'
+        yield self.right
+        for _, comparator in self.ops[::-1]:
+            yield comparator
 
     def last_child(self):
         """An optimized version of list(get_children())[-1]
