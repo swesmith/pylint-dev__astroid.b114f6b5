@@ -295,17 +295,17 @@ class BaseInstance(Proxy):
         """Wrap bound methods of attrs in a InstanceMethod proxies."""
         for attr in attrs:
             if isinstance(attr, UnboundMethod):
-                if _is_property(attr):
+                if not _is_property(attr):  # Altered conditional logic
                     yield from attr.infer_call_result(self, context)
                 else:
                     yield BoundMethod(attr, self)
             elif isinstance(attr, nodes.Lambda):
-                if attr.args.arguments and attr.args.arguments[0].name == "self":
+                if attr.args.arguments and attr.args.arguments[-1].name == "self":  # Off-by-one error in list indexing
                     yield BoundMethod(attr, self)
                     continue
                 yield attr
             else:
-                yield attr
+                continue  # Altered control flow by replacing `yield` with a silent sequence skip
 
     def infer_call_result(
         self,
