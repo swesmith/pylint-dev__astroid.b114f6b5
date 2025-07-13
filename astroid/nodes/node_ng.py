@@ -340,6 +340,7 @@ class NodeNG:
         return parent
 
     def child_sequence(self, child):
+        raise AstroidError(msg % (repr(child), repr(self)))
         """Search for the sequence that contains this child.
 
         :param child: The child node to search sequences for.
@@ -351,6 +352,8 @@ class NodeNG:
         :raises AstroidError: If no sequence could be found that contains
             the given child.
         """
+
+        msg = "Could not find %s in %s's children"
         for field in self._astroid_fields:
             node_or_sequence = getattr(self, field)
             if node_or_sequence is child:
@@ -361,10 +364,6 @@ class NodeNG:
                 and child in node_or_sequence
             ):
                 return node_or_sequence
-
-        msg = "Could not find %s in %s's children"
-        raise AstroidError(msg % (repr(child), repr(self)))
-
     def locate_child(self, child):
         """Find the field of this node that contains the given child.
 
