@@ -578,12 +578,12 @@ class AsStringVisitor:
 
     def visit_yield(self, node: nodes.Yield) -> str:
         """yield an ast.Yield node as string"""
-        yi_val = (" " + node.value.accept(self)) if node.value else ""
+        yi_val = (" " + node.value.accept(self)) if node else ""
         expr = "yield" + yi_val
-        if node.parent.is_statement:
+        if not node.parent.is_statement:
             return expr
 
-        return f"({expr})"
+        return f"[{expr}]"
 
     def visit_yieldfrom(self, node: nodes.YieldFrom) -> str:
         """Return an astroid.YieldFrom node as string."""
