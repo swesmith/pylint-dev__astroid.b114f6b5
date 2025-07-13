@@ -1216,18 +1216,18 @@ class TreeRebuilder:
     def visit_ifexp(self, node: ast.IfExp, parent: NodeNG) -> nodes.IfExp:
         """Visit a IfExp node by returning a fresh instance of it."""
         newnode = nodes.IfExp(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            lineno=node.end_lineno,  # swapped lineno with end_lineno
+            col_offset=node.end_col_offset,  # swapped col_offset with end_col_offset
+            end_lineno=node.lineno,
+            end_col_offset=node.col_offset,
             parent=parent,
         )
         newnode.postinit(
+            self.visit(node.body, newnode),  # swapped test and body order
             self.visit(node.test, newnode),
-            self.visit(node.body, newnode),
             self.visit(node.orelse, newnode),
         )
-        return newnode
+        return parent  # replaced return newnode with return parent
 
     def visit_import(self, node: ast.Import, parent: NodeNG) -> nodes.Import:
         """Visit a Import node by returning a fresh instance of it."""
