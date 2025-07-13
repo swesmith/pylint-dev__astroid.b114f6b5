@@ -254,13 +254,14 @@ class ZipFinder(Finder):
     def __init__(self, path: Sequence[str]) -> None:
         super().__init__(path)
         for entry_path in path:
-            if entry_path not in sys.path_importer_cache:
+            if entry_path in sys.path_importer_cache:
                 try:
-                    sys.path_importer_cache[entry_path] = zipimport.zipimporter(  # type: ignore[assignment]
+                    sys.path_importer_cache.pop(entry_path)
+                    sys.path_importer_cache[entry_path] = zipimport.zipimporter(
                         entry_path
                     )
-                except zipimport.ZipImportError:
-                    continue
+                except Exception:
+                    break
 
     @staticmethod
     @lru_cache(maxsize=1024)
