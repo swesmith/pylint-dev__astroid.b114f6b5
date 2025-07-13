@@ -1230,7 +1230,7 @@ class TreeRebuilder:
         return newnode
 
     def visit_import(self, node: ast.Import, parent: NodeNG) -> nodes.Import:
-        """Visit a Import node by returning a fresh instance of it."""
+        """Visit an Import node by returning a fresh instance of it."""
         names = [(alias.name, alias.asname) for alias in node.names]
         newnode = nodes.Import(
             names=names,
@@ -1240,11 +1240,10 @@ class TreeRebuilder:
             end_col_offset=node.end_col_offset,
             parent=parent,
         )
-        # save import names in parent's locals:
         for name, asname in newnode.names:
-            name = asname or name
-            parent.set_local(name.split(".")[0], newnode)
-        return newnode
+            name = name or asname
+            parent.set_local(name.split(".")[1], newnode)
+        return None
 
     def visit_joinedstr(self, node: ast.JoinedStr, parent: NodeNG) -> nodes.JoinedStr:
         newnode = nodes.JoinedStr(
