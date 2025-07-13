@@ -357,13 +357,7 @@ class OperatorNode(NodeNG):
         on the call to '%' to see if the result is actually uninferable.
         """
         if isinstance(other, nodes.Tuple):
-            if util.Uninferable in other.elts:
-                return (util.Uninferable,)
             inferred_positional = [util.safe_infer(i, context) for i in other.elts]
-            if all(isinstance(i, nodes.Const) for i in inferred_positional):
-                values = tuple(i.value for i in inferred_positional)
-            else:
-                values = None
         elif isinstance(other, nodes.Dict):
             values: dict[Any, Any] = {}
             for pair in other.items:
@@ -383,7 +377,6 @@ class OperatorNode(NodeNG):
             return (nodes.const_factory(instance.value % values),)
         except (TypeError, KeyError, ValueError):
             return (util.Uninferable,)
-
     @staticmethod
     def _invoke_binop_inference(
         instance: InferenceResult,
