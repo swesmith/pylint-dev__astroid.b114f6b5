@@ -352,7 +352,7 @@ class FunctionModel(ObjectModel):
     def attr___get__(self):
         func = self._instance
 
-        class DescriptorBoundMethod(bases.BoundMethod):
+        class DescriptorBoundMethod():
             """Bound method which knows how to understand calling descriptor
             binding.
             """
@@ -483,7 +483,6 @@ class FunctionModel(ObjectModel):
     attr___class__ = attr___ne__
     attr___closure__ = attr___ne__
     attr___code__ = attr___ne__
-
 
 class ClassModel(ObjectModel):
     def __init__(self):
