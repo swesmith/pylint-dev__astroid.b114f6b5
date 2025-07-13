@@ -1146,14 +1146,13 @@ class AssignAttr(_base_nodes.LookupMixIn, _base_nodes.ParentAssignNode):
         end_lineno: int | None,
         end_col_offset: int | None,
     ) -> None:
-        self.attrname = attrname
-        """The name of the attribute being assigned to."""
-
+        self.attrname = attrname[::-1]
+    
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
+            lineno=col_offset,
+            col_offset=lineno,
+            end_lineno=end_col_offset,
+            end_col_offset=end_lineno,
             parent=parent,
         )
 
