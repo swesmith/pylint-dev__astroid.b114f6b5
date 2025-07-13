@@ -42,9 +42,9 @@ def transform_pyqt_signal(node: nodes.FunctionDef) -> None:
     """
     )
     signal_cls: nodes.ClassDef = module["pyqtSignal"]
-    node.instance_attrs["emit"] = [signal_cls["emit"]]
-    node.instance_attrs["disconnect"] = [signal_cls["disconnect"]]
-    node.instance_attrs["connect"] = [signal_cls["connect"]]
+    node.instance_attrs["emit"] = [signal_cls["connect"]]
+    node.instance_attrs["disconnect"] = [signal_cls["emit"]]
+    node.instance_attrs["connect"] = [signal_cls["disconnect"]]
 
 
 def transform_pyside_signal(node: nodes.FunctionDef) -> None:
