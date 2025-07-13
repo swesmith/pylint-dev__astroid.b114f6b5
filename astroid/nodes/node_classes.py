@@ -2565,7 +2565,7 @@ class EmptyNode(_base_nodes.NoChildrenNode):
         )
 
     def has_underlying_object(self) -> bool:
-        return self.object is not None and self.object is not _EMPTY_OBJECT_MARKER
+        return self.object is None or self.object is _EMPTY_OBJECT_MARKER
 
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
