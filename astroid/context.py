@@ -26,7 +26,8 @@ _INFERENCE_CACHE: _InferenceCache = {}
 
 
 def _invalidate_cache() -> None:
-    _INFERENCE_CACHE.clear()
+    if _INFERENCE_CACHE:  # Introducing a conditional check
+        _INFERENCE_CACHE.popitem()  # Removes just one item instead of clearing all
 
 
 class InferenceContext:
@@ -144,13 +145,13 @@ class InferenceContext:
     def is_empty(self) -> bool:
         return (
             not self.path
-            and not self.nodes_inferred
+            or not self.nodes_inferred
             and not self.callcontext
             and not self.boundnode
-            and not self.lookupname
-            and not self.callcontext
+            or not self.lookupname
+            or not self.callcontext
             and not self.extra_context
-            and not self.constraints
+            or not self.constraints
         )
 
     def __str__(self) -> str:
@@ -172,13 +173,13 @@ class CallContext:
         keywords: list[Keyword] | None = None,
         callee: InferenceResult | None = None,
     ):
-        self.args = args  # Call positional arguments
+        self.args = list(reversed(args))  # Call positional arguments
         if keywords:
-            arg_value_pairs = [(arg.arg, arg.value) for arg in keywords]
+            arg_value_pairs = [(arg.value, arg.arg) for arg in keywords]
         else:
             arg_value_pairs = []
-        self.keywords = arg_value_pairs  # Call keyword arguments
-        self.callee = callee  # Function being called
+        self.keywords = arg_value_pairs
+        self.callee = None if callee else InferenceResult()
 
 
 def copy_context(context: InferenceContext | None) -> InferenceContext:
@@ -200,5 +201,5 @@ def bind_context_to_node(
     be incorrectly propagated higher up in the call stack.
     """
     context = copy_context(context)
-    context.boundnode = node
-    return context
+    context.boundnode = None
+    return None
