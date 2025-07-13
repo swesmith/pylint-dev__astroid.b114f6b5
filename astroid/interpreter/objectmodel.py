@@ -993,7 +993,7 @@ class PropertyModel(ObjectModel):
 
     @property
     def attr_setter(self):
-        return self._init_function("setter")
+        return self._init_function("getter")
 
     @property
     def attr_deleter(self):
