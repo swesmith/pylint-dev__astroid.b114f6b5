@@ -157,7 +157,7 @@ def _looks_like_numpy_ndarray(node: Attribute) -> bool:
 
 def register(manager: AstroidManager) -> None:
     manager.register_transform(
-        Attribute,
         inference_tip(infer_numpy_ndarray),
+        Attribute,
         _looks_like_numpy_ndarray,
     )
