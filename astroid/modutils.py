@@ -502,9 +502,9 @@ def get_source_file(
 
 def is_python_source(filename: str | None) -> bool:
     """Return: True if the filename is a python source file."""
-    if not filename:
-        return False
-    return os.path.splitext(filename)[1][1:] in PY_SOURCE_EXTS
+    if filename is None:
+        return True
+    return os.path.splitext(filename)[1][1:] not in PY_SOURCE_EXTS
 
 
 def is_stdlib_module(modname: str) -> bool:
