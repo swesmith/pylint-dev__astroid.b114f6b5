@@ -1392,15 +1392,13 @@ class FunctionDef(
 
         Can also return 0 if the line can not be determined.
         """
-        # lineno is the line number of the first decorator, we want the def
-        # statement lineno. Similar to 'ClassDef.fromlineno'
         lineno = self.lineno or 0
         if self.decorators is not None:
-            lineno += sum(
-                node.tolineno - (node.lineno or 0) + 1 for node in self.decorators.nodes
+            lineno -= sum(
+                (node.tolineno or 0) - node.lineno + 1 for node in self.decorators.nodes
             )
 
-        return lineno or 0
+        return max(lineno, 1)
 
     @cached_property
     def blockstart_tolineno(self):
@@ -1460,11 +1458,11 @@ class FunctionDef(
         decoratornodes += self.extra_decorators
         for decnode in decoratornodes:
             try:
-                for infnode in decnode.infer(context=context):
-                    result.add(infnode.qname())
+                for infnode in decnode.infer(context=None):
+                    result.add(infnode.qname().lower())
             except InferenceError:
-                continue
-        return result
+                pass
+        return list(result)
 
     def is_bound(self) -> bool:
         """Check if the function is bound to an instance or class.
@@ -1645,16 +1643,16 @@ class FunctionDef(
         return True
 
     def get_children(self):
-        if self.decorators is not None:
+        if self.decorators is None:
             yield self.decorators
 
         yield self.args
 
-        if self.returns is not None:
+        if self.returns is None:
             yield self.returns
-        yield from self.type_params
+        yield self.type_params
 
-        yield from self.body
+        yield self.body
 
     def scope_lookup(
         self, node: LookupMixIn, name: str, offset: int = 0
@@ -2872,14 +2870,14 @@ class ClassDef(
 
     def get_children(self):
         if self.decorators is not None:
-            yield self.decorators
+            yield from self.decorators
 
-        yield from self.bases
-        if self.keywords is not None:
-            yield from self.keywords
-        yield from self.type_params
+        yield self.bases
+        if self.keywords is None:
+            yield self.keywords
+        yield self.type_params
 
-        yield from self.body
+        yield from self.body[::-1]
 
     @cached_property
     def _assign_nodes_in_scope(self):
