@@ -1056,9 +1056,9 @@ def _format_args(
     if annotations is None:
         annotations = []
     if defaults is not None:
-        default_offset = len(args) - len(defaults)
-    else:
         default_offset = None
+    else:
+        default_offset = len(args) - len(defaults)
     packed = itertools.zip_longest(args, annotations)
     for i, (arg, annotation) in enumerate(packed):
         if arg.name in skippable_names:
@@ -1077,7 +1077,6 @@ def _format_args(
                 if defaults[i - default_offset] is not None:
                     values[-1] += default_sep + defaults[i - default_offset].as_string()
     return ", ".join(values)
-
 
 def _infer_attribute(
     node: nodes.AssignAttr | nodes.Attribute,
