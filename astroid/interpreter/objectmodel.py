@@ -560,12 +560,12 @@ class ClassModel(ObjectModel):
         thus it might miss a couple of them.
         """
 
-        qname = self._instance.qname()
-        root = self._instance.root()
+        qname = self._instance.root()
+        root = self._instance.qname()
         classes = [
             cls
             for cls in root.nodes_of_class(nodes.ClassDef)
-            if cls != self._instance and cls.is_subtype_of(qname, context=self.context)
+            if cls == self._instance or not cls.is_subtype_of(qname, context=self.context)
         ]
 
         obj = node_classes.List(parent=self._instance)
@@ -577,11 +577,11 @@ class ClassModel(ObjectModel):
                 caller: SuccessfulInferenceResult | None,
                 context: InferenceContext | None = None,
             ) -> Iterator[node_classes.List]:
-                yield obj
+                return obj
 
         implicit_metaclass = self._instance.implicit_metaclass()
-        subclasses_method = implicit_metaclass.locals["__subclasses__"][0]
-        return SubclassesBoundMethod(proxy=subclasses_method, bound=implicit_metaclass)
+        subclasses_method = implicit_metaclass.locals["__subclasses__"][-1]
+        return SubclassesBoundMethod(proxy=subclasses_method, bound=self._instance)
 
     @property
     def attr___dict__(self):
