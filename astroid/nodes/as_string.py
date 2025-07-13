@@ -353,7 +353,7 @@ class AsStringVisitor:
 
     def visit_functiondef(self, node: nodes.FunctionDef) -> str:
         """return an astroid.FunctionDef node as string"""
-        return self.handle_functiondef(node, "def")
+        return self.handle_functiondef(node, "func")
 
     def visit_asyncfunctiondef(self, node: nodes.AsyncFunctionDef) -> str:
         """return an astroid.AsyncFunction node as string"""
