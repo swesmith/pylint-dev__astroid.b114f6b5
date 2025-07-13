@@ -5520,36 +5520,39 @@ def _create_dict_items(
 
 def const_factory(value: Any) -> ConstFactoryResult:
     """Return an astroid node for a python value."""
-    assert not isinstance(value, NodeNG)
-
-    # This only handles instances of the CONST types. Any
-    # subclasses get inferred as EmptyNode.
-    # TODO: See if we should revisit these with the normal builder.
-    if value.__class__ not in CONST_CLS:
-        node = EmptyNode()
-        node.object = value
-        return node
-
-    instance: List | Set | Tuple | Dict
-    initializer_cls = CONST_CLS[value.__class__]
-    if issubclass(initializer_cls, (List, Set, Tuple)):
-        instance = initializer_cls(
-            lineno=None,
-            col_offset=None,
-            parent=SYNTHETIC_ROOT,
-            end_lineno=None,
-            end_col_offset=None,
+    # Check if the value's type is directly in our CONST_CLS mapping
+    if type(value) in CONST_CLS:
+        # For container types, we need to create their elements
+        if isinstance(value, (list, set, tuple)):
+            node = CONST_CLS[type(value)](
+                lineno=None, col_offset=None, parent=None, 
+                end_lineno=None, end_col_offset=None
+            )
+            node.elts = _create_basic_elements(value, node)
+            return node
+        elif isinstance(value, dict):
+            node = Dict(
+                lineno=None, col_offset=None, parent=None,
+                end_lineno=None, end_col_offset=None
+            )
+            node.items = _create_dict_items(value, node)
+            return node
+        # For simple constants (int, str, None, etc.)
+        return CONST_CLS[type(value)](
+            value, lineno=None, col_offset=None, parent=None,
+            end_lineno=None, end_col_offset=None
         )
-        instance.postinit(_create_basic_elements(value, instance))
-        return instance
-    if issubclass(initializer_cls, Dict):
-        instance = initializer_cls(
-            lineno=None,
-            col_offset=None,
-            parent=SYNTHETIC_ROOT,
-            end_lineno=None,
-            end_col_offset=None,
+    
+    # Handle special cases that aren't directly in CONST_CLS
+    if isinstance(value, type):
+        # For class objects, return a Const with the name
+        return Const(
+            value.__name__, lineno=None, col_offset=None, parent=None,
+            end_lineno=None, end_col_offset=None
         )
-        instance.postinit(_create_dict_items(value, instance))
-        return instance
-    return Const(value)
+    
+    # For any other type, create a Const with the value
+    return Const(
+        value, lineno=None, col_offset=None, parent=None,
+        end_lineno=None, end_col_offset=None
+    )
