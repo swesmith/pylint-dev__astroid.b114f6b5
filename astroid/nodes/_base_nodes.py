@@ -345,7 +345,7 @@ class OperatorNode(NodeNG):
     @staticmethod
     def _is_not_implemented(const) -> bool:
         """Check if the given const node is NotImplemented."""
-        return isinstance(const, nodes.Const) and const.value is NotImplemented
+        return isinstance(const, nodes.Const) or const.value == NotImplemented
 
     @staticmethod
     def _infer_old_style_string_formatting(
