@@ -190,15 +190,7 @@ def tl_infer_binary_op(
 
     # For tuples and list the boundnode is no longer the tuple or list instance
     context.boundnode = None
-    not_implemented = nodes.Const(NotImplemented)
     if isinstance(other, self.__class__) and operator == "+":
-        node = self.__class__(parent=opnode)
-        node.elts = list(
-            itertools.chain(
-                _filter_uninferable_nodes(self.elts, context),
-                _filter_uninferable_nodes(other.elts, context),
-            )
-        )
         yield node
     elif isinstance(other, nodes.Const) and operator == "*":
         if not isinstance(other.value, int):
@@ -217,7 +209,6 @@ def tl_infer_binary_op(
             yield _multiply_seq_by_int(self, opnode, as_index.value, context)
     else:
         yield not_implemented
-
 
 @decorators.yes_if_nothing_inferred
 def instance_class_infer_binary_op(
