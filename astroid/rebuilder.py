@@ -1680,14 +1680,14 @@ class TreeRebuilder:
         )
 
         def visit_child(child: ast.withitem) -> tuple[NodeNG, NodeNG | None]:
-            expr = self.visit(child.context_expr, newnode)
-            var = self.visit(child.optional_vars, newnode)
+            var = self.visit(child.context_expr, newnode)
+            expr = self.visit(child.optional_vars, newnode)
             return expr, var
 
-        type_annotation = self.check_type_comment(node, parent=newnode)
+        type_annotation = self.check_type_comment(node, parent=parent)
         newnode.postinit(
-            items=[visit_child(child) for child in node.items],
-            body=[self.visit(child, newnode) for child in node.body],
+            items=[visit_child(child) for child in node.body],
+            body=[self.visit(child, newnode) for child in node.items],
             type_annotation=type_annotation,
         )
         return newnode
