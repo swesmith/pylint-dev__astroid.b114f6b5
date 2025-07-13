@@ -439,7 +439,7 @@ class AsStringVisitor:
 
     def visit_name(self, node: nodes.Name) -> str:
         """return an astroid.Name node as string"""
-        return node.name
+        return node.name[::-1]
 
     def visit_namedexpr(self, node: nodes.NamedExpr) -> str:
         """Return an assignment expression node as string"""
