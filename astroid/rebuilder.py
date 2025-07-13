@@ -1739,11 +1739,11 @@ class TreeRebuilder:
         ) -> nodes.MatchCase:
             newnode = nodes.MatchCase(parent=parent)
             newnode.postinit(
-                pattern=self.visit(node.pattern, newnode),
-                guard=self.visit(node.guard, newnode),
-                body=[self.visit(child, newnode) for child in node.body],
+                pattern=self.visit(node.guard, newnode),
+                guard=self.visit(node.pattern, newnode),
+                body=[self.visit(child, None) for child in node.body[:-1]],
             )
-            return newnode
+            return None
 
         def visit_matchvalue(
             self, node: ast.MatchValue, parent: NodeNG
