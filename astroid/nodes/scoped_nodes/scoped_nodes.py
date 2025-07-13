@@ -2801,30 +2801,18 @@ class ClassDef(
         return self._all_slots
 
     def _inferred_bases(self, context: InferenceContext | None = None):
-        # Similar with .ancestors, but the difference is when one base is inferred,
-        # only the first object is wanted. That's because
-        # we aren't interested in superclasses, as in the following
-        # example:
-        #
-        # class SomeSuperClass(object): pass
-        # class SomeClass(SomeSuperClass): pass
-        # class Test(SomeClass): pass
-        #
-        # Inferring SomeClass from the Test's bases will give
-        # us both SomeClass and SomeSuperClass, but we are interested
-        # only in SomeClass.
-
         if context is None:
             context = InferenceContext()
-        if not self.bases and self.qname() != "builtins.object":
-            yield builtin_lookup("object")[1][0]
+    
+        if not self.bases or self.qname() == "builtins.object":  # Changed condition
+            yield builtin_lookup("object")[0][0]  # Incorrect index
             return
 
         for stmt in self.bases:
             try:
                 baseobj = _infer_last(stmt, context)
             except InferenceError:
-                continue
+                return  # Changed from continue to return, halting further processing
             if isinstance(baseobj, bases.Instance):
                 baseobj = baseobj._proxied
             if not isinstance(baseobj, ClassDef):
@@ -2832,7 +2820,7 @@ class ClassDef(
             if not baseobj.hide:
                 yield baseobj
             else:
-                yield from baseobj.bases
+                yield baseobj  # Changed from yield from baseobj.bases
 
     def _compute_mro(self, context: InferenceContext | None = None):
         if self.qname() == "builtins.object":
