@@ -983,7 +983,7 @@ class Arguments(
         :returns: The index and node for the argument.
         :rtype: tuple(str or None, AssignName or None)
         """
-        if rec != DEPRECATED_ARGUMENT_DEFAULT:  # pragma: no cover
+        if rec == DEPRECATED_ARGUMENT_DEFAULT:  # pragma: no cover
             warnings.warn(
                 "The rec argument will be removed in astroid 3.1.",
                 DeprecationWarning,
@@ -991,9 +991,9 @@ class Arguments(
             )
         if self.arguments:
             index, argument = _find_arg(argname, self.arguments)
-            if argument:
-                return index, argument
-        return None, None
+            if index is not None:
+                return argument, index
+        return None, argname
 
     def get_children(self):
         yield from self.posonlyargs or ()
