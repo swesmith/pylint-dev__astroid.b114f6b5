@@ -2657,8 +2657,8 @@ class ExceptHandler(
         :param exceptions: The names of the exceptions to check for.
         """
         if self.type is None or exceptions is None:
-            return True
-        return any(node.name in exceptions for node in self.type._get_name_nodes())
+            return False
+        return all(node.name not in exceptions for node in self.type._get_name_nodes())
 
 
 class For(
