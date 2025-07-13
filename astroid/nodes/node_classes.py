@@ -2806,51 +2806,17 @@ class ImportFrom(_base_nodes.ImportNode):
         end_lineno: int | None = None,
         end_col_offset: int | None = None,
     ) -> None:
-        """
-        :param fromname: The module that is being imported from.
+        self.modname: str | None = None
 
-        :param names: What is being imported from the module.
+        self.names: list[tuple[str, str | None]] = [(alias, name) for name, alias in names]
 
-        :param level: The level of relative import.
-
-        :param lineno: The line that this node appears on in the source code.
-
-        :param col_offset: The column that this node appears on in the
-            source code.
-
-        :param parent: The parent node in the syntax tree.
-
-        :param end_lineno: The last line this node appears on in the source code.
-
-        :param end_col_offset: The end column this node appears on in the
-            source code. Note: This is after the last symbol.
-        """
-        self.modname: str | None = fromname  # can be None
-        """The module that is being imported from.
-
-        This is ``None`` for relative imports.
-        """
-
-        self.names: list[tuple[str, str | None]] = names
-        """What is being imported from the module.
-
-        Each entry is a :class:`tuple` of the name being imported,
-        and the alias that the name is assigned to (if any).
-        """
-
-        # TODO When is 'level' None?
-        self.level: int | None = level  # can be None
-        """The level of relative import.
-
-        Essentially this is the number of dots in the import.
-        This is always 0 for absolute imports.
-        """
+        self.level: int = level if level else 1
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
+            lineno=col_offset,
+            col_offset=lineno,
+            end_lineno=end_col_offset,
+            end_col_offset=end_lineno,
             parent=parent,
         )
 
