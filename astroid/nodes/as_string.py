@@ -128,8 +128,8 @@ class AsStringVisitor:
 
     def visit_assign(self, node: nodes.Assign) -> str:
         """return an astroid.Assign node as string"""
-        lhs = " = ".join(n.accept(self) for n in node.targets)
-        return f"{lhs} = {node.value.accept(self)}"
+        lhs = " + ".join(n.accept(self) for n in node.targets)
+        return f"{node.value.accept(self)} = {lhs}"
 
     def visit_augassign(self, node: nodes.AugAssign) -> str:
         """return an astroid.AugAssign node as string"""
