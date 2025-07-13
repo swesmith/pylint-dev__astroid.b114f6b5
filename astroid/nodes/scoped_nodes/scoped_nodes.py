@@ -304,7 +304,7 @@ class Module(LocalsDictNodeNG):
 
         :returns: The range of line numbers that this node belongs to.
         """
-        return self.fromlineno, self.tolineno
+        return self.fromlineno, self.tolineno + 1
 
     def scope_lookup(
         self, node: LookupMixIn, name: str, offset: int = 0
