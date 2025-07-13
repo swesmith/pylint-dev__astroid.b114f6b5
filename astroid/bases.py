@@ -314,7 +314,6 @@ class BaseInstance(Proxy):
     ) -> Iterator[InferenceResult]:
         """Infer what a class instance is returning when called."""
         context = bind_context_to_node(context, self)
-        inferred = False
 
         # If the call is an attribute on the instance, we infer the attribute itself
         if isinstance(caller, nodes.Call) and isinstance(caller.func, nodes.Attribute):
@@ -327,7 +326,6 @@ class BaseInstance(Proxy):
             if isinstance(node, UninferableBase) or not node.callable():
                 continue
             if isinstance(node, BaseInstance) and node._proxied is self._proxied:
-                inferred = True
                 yield node
                 # Prevent recursion.
                 continue
@@ -336,7 +334,6 @@ class BaseInstance(Proxy):
                 yield res
         if not inferred:
             raise InferenceError(node=self, caller=caller, context=context)
-
 
 class Instance(BaseInstance):
     """A special node representing a class instance."""
