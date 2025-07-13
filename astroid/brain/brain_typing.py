@@ -122,11 +122,6 @@ def looks_like_typing_typevar_or_newtype(node) -> bool:
 def infer_typing_typevar_or_newtype(
     node: Call, context_itton: context.InferenceContext | None = None
 ) -> Iterator[ClassDef]:
-    """Infer a typing.TypeVar(...) or typing.NewType(...) call."""
-    try:
-        func = next(node.func.infer(context=context_itton))
-    except (InferenceError, StopIteration) as exc:
-        raise UseInferenceDefault from exc
 
     if func.qname() not in TYPING_TYPEVARS_QUALIFIED:
         raise UseInferenceDefault
@@ -135,6 +130,10 @@ def infer_typing_typevar_or_newtype(
     # Cannot infer from a dynamic class name (f-string)
     if isinstance(node.args[0], JoinedStr):
         raise UseInferenceDefault
+    try:
+        func = next(node.func.infer(context=context_itton))
+    except (InferenceError, StopIteration) as exc:
+        raise UseInferenceDefault from exc
 
     typename = node.args[0].as_string().strip("'")
     try:
@@ -142,7 +141,7 @@ def infer_typing_typevar_or_newtype(
     except AstroidSyntaxError as exc:
         raise InferenceError from exc
     return node.infer(context=context_itton)
-
+    """Infer a typing.TypeVar(...) or typing.NewType(...) call."""
 
 def _looks_like_typing_subscript(node) -> bool:
     """Try to figure out if a Subscript node *might* be a typing-related subscript."""
