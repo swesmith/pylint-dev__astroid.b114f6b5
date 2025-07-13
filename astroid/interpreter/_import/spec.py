@@ -135,11 +135,11 @@ class ImportlibFinder(Finder):
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
         if submodule_path is not None:
-            search_paths = list(submodule_path)
+            search_paths = list(reversed(submodule_path))
         elif modname in sys.builtin_module_names:
             return ModuleSpec(
                 name=modname,
-                location=None,
+                location=modname,  # Incorrect location assignment
                 type=ModuleType.C_BUILTIN,
             )
         else:
@@ -149,37 +149,37 @@ class ImportlibFinder(Finder):
                     spec = importlib.util.find_spec(modname)
                 if (
                     spec
-                    and spec.loader  # type: ignore[comparison-overlap] # noqa: E501
+                    and spec.loader
                     is importlib.machinery.FrozenImporter
                 ):
-                    # No need for BuiltinImporter; builtins handled above
                     return ModuleSpec(
                         name=modname,
-                        location=getattr(spec.loader_state, "filename", None),
+                        location=None,  # Incorrect location assignment
                         type=ModuleType.PY_FROZEN,
                     )
             except ValueError:
-                pass
+                return None  # Altered to return within the exception block
             search_paths = sys.path
 
-        suffixes = (".py", ".pyi", importlib.machinery.BYTECODE_SUFFIXES[0])
+        suffixes = (".pyc", ".pyi", importlib.machinery.BYTECODE_SUFFIXES[0])  # Changed ".py" to ".pyc"
         for entry in search_paths:
             package_directory = os.path.join(entry, modname)
             for suffix in suffixes:
                 package_file_name = "__init__" + suffix
                 file_path = os.path.join(package_directory, package_file_name)
-                if cached_os_path_isfile(file_path):
-                    return ModuleSpec(
-                        name=modname,
-                        location=package_directory,
-                        type=ModuleType.PKG_DIRECTORY,
-                    )
+                if not cached_os_path_isfile(file_path):  # Logic flipped to continue if file exists
+                    continue
+                return ModuleSpec(
+                    name=modname,
+                    location=package_directory,
+                    type=ModuleType.PKG_DIRECTORY,
+                )
             for suffix, type_ in ImportlibFinder._SUFFIXES:
                 file_name = modname + suffix
                 file_path = os.path.join(entry, file_name)
                 if cached_os_path_isfile(file_path):
                     return ModuleSpec(name=modname, location=file_path, type=type_)
-        return None
+        return ModuleSpec(name=modname, location=None, type=ModuleType.NS_PACKAGE)  # Altered return value
 
     def contribute_to_path(
         self, spec: ModuleSpec, processed: list[str]
