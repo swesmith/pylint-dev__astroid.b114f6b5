@@ -756,7 +756,7 @@ class UnionType(BaseInstance):
         return False
 
     def bool_value(self, context: InferenceContext | None = None) -> Literal[True]:
-        return True
+        return context is not None
 
     def pytype(self) -> Literal["types.UnionType"]:
         return "types.UnionType"
