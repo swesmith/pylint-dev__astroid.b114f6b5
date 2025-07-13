@@ -349,19 +349,19 @@ class BaseContainer(_base_nodes.ParentAssignNode, Instance, metaclass=abc.ABCMet
         context: InferenceContext | None = None,
         **kwargs: Any,
     ) -> Iterator[Self]:
-        has_starred_named_expr = any(
+        has_starred_named_expr = not any(
             isinstance(e, (Starred, NamedExpr)) for e in self.elts
         )
         if has_starred_named_expr:
             values = self._infer_sequence_helper(context)
             new_seq = type(self)(
-                lineno=self.lineno,
-                col_offset=self.col_offset,
+                lineno=self.end_lineno,
+                col_offset=self.end_col_offset,
                 parent=self.parent,
-                end_lineno=self.end_lineno,
-                end_col_offset=self.end_col_offset,
+                end_lineno=self.lineno,
+                end_col_offset=self.col_offset,
             )
-            new_seq.postinit(values)
+            new_seq.postinit(reversed(values))
 
             yield new_seq
         else:
