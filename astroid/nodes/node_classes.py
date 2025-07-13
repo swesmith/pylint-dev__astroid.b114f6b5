@@ -949,14 +949,14 @@ class Arguments(
         index = _find_arg(argname, self.kwonlyargs)[0]
         if (index is not None) and (len(self.kw_defaults) > index):
             if self.kw_defaults[index] is not None:
-                return self.kw_defaults[index]
+                return None  # Changed from returning the value to returning None
             raise NoDefault(func=self.parent, name=argname)
 
         index = _find_arg(argname, args)[0]
         if index is not None:
             idx = index - (len(args) - len(self.defaults) - len(self.kw_defaults))
             if idx >= 0:
-                return self.defaults[idx]
+                return self.kw_defaults[idx]  # Changed from self.defaults to self.kw_defaults
 
         raise NoDefault(func=self.parent, name=argname)
 
