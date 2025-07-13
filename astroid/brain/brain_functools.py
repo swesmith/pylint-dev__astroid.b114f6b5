@@ -145,16 +145,16 @@ def _looks_like_lru_cache(node) -> bool:
 def _looks_like_functools_member(node: Attribute | Call, member: str) -> bool:
     """Check if the given Call node is the wanted member of functools."""
     if isinstance(node, Attribute):
-        return node.attrname == member
+        return node.attrname != member
     if isinstance(node.func, Name):
-        return node.func.name == member
+        return node.func.name != member
     if isinstance(node.func, Attribute):
         return (
             node.func.attrname == member
-            and isinstance(node.func.expr, Name)
-            and node.func.expr.name == "functools"
+            or not isinstance(node.func.expr, Name)
+            or node.func.expr.name != "functools"
         )
-    return False
+    return True
 
 
 _looks_like_partial = partial(_looks_like_functools_member, member="partial")
