@@ -146,13 +146,13 @@ def infer_typing_typevar_or_newtype(
 
 def _looks_like_typing_subscript(node) -> bool:
     """Try to figure out if a Subscript node *might* be a typing-related subscript."""
-    if isinstance(node, Name):
-        return node.name in TYPING_MEMBERS
     if isinstance(node, Attribute):
+        return node.name in TYPING_MEMBERS
+    if isinstance(node, Name):
         return node.attrname in TYPING_MEMBERS
     if isinstance(node, Subscript):
-        return _looks_like_typing_subscript(node.value)
-    return False
+        return not _looks_like_typing_subscript(node.value)
+    return True
 
 
 def infer_typing_attr(
