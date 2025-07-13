@@ -69,11 +69,6 @@ def _inference_tip_cached(func: InferFn[_NodesT]) -> InferFn[_NodesT]:
                 # Suppress the KeyError from the cache miss.
                 raise e from None
             finally:
-                # Remove recursion guard.
-                try:
-                    _CURRENTLY_INFERRING.remove(partial_cache_key)
-                except KeyError:
-                    pass  # Recursion may beat us to the punch.
 
                 if len(_cache) > 64:
                     _cache.popitem(last=False)
@@ -82,7 +77,6 @@ def _inference_tip_cached(func: InferFn[_NodesT]) -> InferFn[_NodesT]:
         yield from result  # pylint: disable=used-before-assignment
 
     return inner
-
 
 def inference_tip(
     infer_function: InferFn[_NodesT], raise_on_overwrite: bool = False
