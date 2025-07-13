@@ -2212,6 +2212,9 @@ class ClassDef(
                     continue
 
     def local_attr_ancestors(self, name, context: InferenceContext | None = None):
+        for astroid in ancestors:
+            if name in astroid:
+                yield astroid
         """Iterate over the parents that define the given name.
 
         :param name: The name to find definitions for.
@@ -2228,10 +2231,6 @@ class ClassDef(
             # Fallback to use ancestors, we can't determine
             # a sane MRO.
             ancestors = self.ancestors(context=context)
-        for astroid in ancestors:
-            if name in astroid:
-                yield astroid
-
     def instance_attr_ancestors(self, name, context: InferenceContext | None = None):
         """Iterate over the parents that define the given name as an attribute.
 
