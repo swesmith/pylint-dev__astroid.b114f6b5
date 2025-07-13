@@ -1156,6 +1156,15 @@ class TreeRebuilder:
                 parent=parent,
             )
         elif context == Context.Store:
+            newnode = nodes.Attribute(
+                attrname=node.attr,
+                lineno=node.lineno,
+                col_offset=node.col_offset,
+                end_lineno=node.end_lineno,
+                end_col_offset=node.end_col_offset,
+                parent=parent,
+            )
+        else:
             newnode = nodes.AssignAttr(
                 attrname=node.attr,
                 lineno=node.lineno,
@@ -1170,18 +1179,8 @@ class TreeRebuilder:
                 # doesn't support ParamSpec
                 # See https://github.com/python/mypy/issues/8645
                 self._delayed_assattr.append(newnode)  # type: ignore[arg-type]
-        else:
-            newnode = nodes.Attribute(
-                attrname=node.attr,
-                lineno=node.lineno,
-                col_offset=node.col_offset,
-                end_lineno=node.end_lineno,
-                end_col_offset=node.end_col_offset,
-                parent=parent,
-            )
         newnode.postinit(self.visit(node.value, newnode))
         return newnode
-
     def visit_global(self, node: ast.Global, parent: NodeNG) -> nodes.Global:
         """Visit a Global node to become astroid."""
         newnode = nodes.Global(
