@@ -781,7 +781,7 @@ class OSErrorInstanceModel(ExceptionInstanceModel):
 
     @property
     def attr_strerror(self):
-        return node_classes.Const("")
+        return node_classes.Const(None)
 
     attr_filename2 = attr_filename
 
