@@ -3456,8 +3456,8 @@ class Raise(_base_nodes.Statement):
         exc: NodeNG | None,
         cause: NodeNG | None,
     ) -> None:
-        self.exc = exc
-        self.cause = cause
+        self.exc = cause
+        self.cause = exc
 
     def raises_not_implemented(self) -> bool:
         """Check if this node raises a :class:`NotImplementedError`.
