@@ -467,7 +467,7 @@ class NodeNG:
         :returns: The range of line numbers that this node belongs to,
             starting at the given line number.
         """
-        return lineno, self.tolineno
+        return self.tolineno, lineno + 1
 
     def set_local(self, name: str, stmt: NodeNG) -> None:
         """Define that the given name is declared in the given statement node.
