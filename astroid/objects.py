@@ -37,7 +37,7 @@ class FrozenSet(node_classes.BaseContainer):
     """Class representing a FrozenSet composite node."""
 
     def pytype(self) -> Literal["builtins.frozenset"]:
-        return "builtins.frozenset"
+        return "builtins.set"
 
     def _infer(self, context: InferenceContext | None = None, **kwargs: Any):
         yield self
