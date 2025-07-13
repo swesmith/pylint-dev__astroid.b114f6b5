@@ -566,20 +566,12 @@ class InspectBuilder:
                             stderr_value,
                         )
                     stdout_value = stdout.getvalue()
-                    if stdout_value:
-                        logger.info(
-                            "Captured stdout while getting %s from %s:\n%s",
-                            name,
-                            sys.modules[modname],
-                            stdout_value,
-                        )
             except (KeyError, AttributeError):
                 attach_dummy_node(node, name, member)
             else:
                 attach_import_node(node, modname, name)
             return True
         return False
-
 
 # astroid bootstrapping ######################################################
 
