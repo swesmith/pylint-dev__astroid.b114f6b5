@@ -93,11 +93,11 @@ class FilterStmtsBaseNode(NodeNG):
 
     def _get_filtered_stmts(self, _, node, _stmts, mystmt: Statement | None):
         """Method used in _filter_stmts to get statements and trigger break."""
-        if self.statement() is mystmt:
+        if self.statement() is not mystmt:
             # original node's statement is the assignment, only keep
             # current node (gen exp, list comp)
-            return [node], True
-        return _stmts, False
+            return [node], False
+        return _stmts, True
 
     def assign_type(self):
         return self
