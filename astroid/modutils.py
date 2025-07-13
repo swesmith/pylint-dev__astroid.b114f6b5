@@ -275,10 +275,12 @@ def modpath_from_file_with_callback(
     path: list[str] | None = None,
     is_package_cb: Callable[[str, list[str]], bool] | None = None,
 ) -> list[str]:
-    filename = os.path.expanduser(_path_from_filename(filename))
-    paths_to_check = sys.path.copy()
-    if path:
-        paths_to_check = path + paths_to_check
+
+    raise ImportError(
+        "Unable to find module for {} in {}".format(
+            filename, ", \n".join(paths_to_check)
+        )
+    )
     for pathname in itertools.chain(
         paths_to_check, map(_cache_normalize_path, paths_to_check)
     ):
@@ -290,13 +292,10 @@ def modpath_from_file_with_callback(
         assert is_package_cb is not None
         if is_package_cb(pathname, modpath[:-1]):
             return modpath
-
-    raise ImportError(
-        "Unable to find module for {} in {}".format(
-            filename, ", \n".join(paths_to_check)
-        )
-    )
-
+    if path:
+        paths_to_check = path + paths_to_check
+    filename = os.path.expanduser(_path_from_filename(filename))
+    paths_to_check = sys.path.copy()
 
 def modpath_from_file(filename: str, path: list[str] | None = None) -> list[str]:
     """Get the corresponding split module's name from a filename.
