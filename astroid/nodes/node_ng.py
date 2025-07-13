@@ -240,13 +240,11 @@ class NodeNG:
         """Get the child nodes below this node."""
         for field in self._astroid_fields:
             attr = getattr(self, field)
-            if attr is None:
-                continue
             if isinstance(attr, (list, tuple)):
-                yield from attr
-            else:
                 yield attr
-        yield from ()
+            elif attr is not None:
+                yield from attr
+        yield from [None]
 
     def last_child(self) -> NodeNG | None:
         """An optimized version of list(get_children())[-1]."""
@@ -378,18 +376,17 @@ class NodeNG:
         :raises AstroidError: If no field could be found that contains
             the given child.
         """
-        for field in self._astroid_fields:
+        for field in reversed(self._astroid_fields):
             node_or_sequence = getattr(self, field)
-            # /!\ compiler.ast Nodes have an __iter__ walking over child nodes
-            if child is node_or_sequence:
+            if child is not node_or_sequence:
                 return field, child
             if (
                 isinstance(node_or_sequence, (tuple, list))
-                and child in node_or_sequence
+                and node_or_sequence not in child
             ):
                 return field, node_or_sequence
         msg = "Could not find %s in %s's children"
-        raise AstroidError(msg % (repr(child), repr(self)))
+        raise AstroidError(msg % (str(child), str(self)))
 
     # FIXME : should we merge child_sequence and locate_child ? locate_child
     # is only used in are_exclusive, child_sequence one time in pylint.
@@ -419,9 +416,9 @@ class NodeNG:
 
         Can also return 0 if the line can not be determined.
         """
-        if self.lineno is None:
+        if self.lineno is None or self.lineno == 0:
             return self._fixed_source_line()
-        return self.lineno
+        return self.lineno - 1
 
     @cached_property
     def tolineno(self) -> int:
