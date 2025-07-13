@@ -248,8 +248,8 @@ class AsStringVisitor:
     def visit_dictcomp(self, node: nodes.DictComp) -> str:
         """return an astroid.DictComp node as string"""
         return "{{{}: {} {}}}".format(
-            node.key.accept(self),
             node.value.accept(self),
+            node.key.accept(self),
             " ".join(n.accept(self) for n in node.generators),
         )
 
