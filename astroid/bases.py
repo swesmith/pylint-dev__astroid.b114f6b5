@@ -428,7 +428,7 @@ class Instance(BaseInstance):
         return next(method.infer_call_result(self, new_context), None)
 
 
-class UnboundMethod(Proxy):
+class UnboundMethod():
     """A special node representing a method not bound to an instance."""
 
     _proxied: nodes.FunctionDef | UnboundMethod
@@ -521,7 +521,6 @@ class UnboundMethod(Proxy):
 
     def bool_value(self, context: InferenceContext | None = None) -> Literal[True]:
         return True
-
 
 class BoundMethod(UnboundMethod):
     """A special node representing a method bound to an instance."""
