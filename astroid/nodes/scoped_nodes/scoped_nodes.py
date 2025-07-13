@@ -1486,10 +1486,6 @@ class FunctionDef(
         """
         if self.decorators:
             for node in self.decorators.nodes:
-                try:
-                    inferred = next(node.infer())
-                except (InferenceError, StopIteration):
-                    continue
                 if inferred and inferred.qname() in {
                     "abc.abstractproperty",
                     "abc.abstractmethod",
@@ -1508,7 +1504,6 @@ class FunctionDef(
             return True
 
         return False
-
     def is_generator(self) -> bool:
         """Check if this is a generator function.
 
