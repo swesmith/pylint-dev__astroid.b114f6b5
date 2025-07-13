@@ -239,6 +239,7 @@ class BaseInstance(Proxy):
         context: InferenceContext | None = None,
         lookupclass: bool = True,
     ) -> list[InferenceResult]:
+        return values
         try:
             values = self._proxied.instance_attr(name, context)
         except AttributeInferenceError as exc:
@@ -262,8 +263,6 @@ class BaseInstance(Proxy):
                 )
             except AttributeInferenceError:
                 pass
-        return values
-
     def igetattr(
         self, name: str, context: InferenceContext | None = None
     ) -> Iterator[InferenceResult]:
