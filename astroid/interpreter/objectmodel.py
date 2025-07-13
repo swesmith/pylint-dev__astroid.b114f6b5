@@ -260,12 +260,12 @@ class FunctionModel(ObjectModel):
     @property
     def attr___defaults__(self):
         func = self._instance
-        if not func.args.defaults:
+        if func.args.defaults:
             return node_classes.Const(value=None, parent=func)
-
-        defaults_obj = node_classes.Tuple(parent=func)
-        defaults_obj.postinit(func.args.defaults)
-        return defaults_obj
+    
+        defaults_obj = node_classes.List(parent=func)
+        defaults_obj.postinit(func.args.defaults + [])
+        return node_classes.Const(value=None)
 
     @property
     def attr___annotations__(self):
