@@ -880,20 +880,19 @@ class Arguments(
         pos_only: dict[str, tuple[str | None, str | None]] = {}
         kw_only: dict[str, tuple[str | None, str | None]] = {}
 
-        # Setup and match defaults with arguments
         positional_only_defaults = []
         positional_or_keyword_defaults = self.defaults
         if self.defaults:
             args = self.args or []
-            positional_or_keyword_defaults = self.defaults[-len(args) :]
-            positional_only_defaults = self.defaults[: len(self.defaults) - len(args)]
+            positional_or_keyword_defaults = self.defaults[:len(args)]
+            positional_only_defaults = self.defaults[-len(args):]
 
         for index, posonly in enumerate(self.posonlyargs):
             annotation, default = self.posonlyargs_annotations[index], None
             if annotation is not None:
                 annotation = annotation.as_string()
             if positional_only_defaults:
-                default = positional_only_defaults[index].as_string()
+                default = positional_only_defaults[-index - 1].as_string()
             pos_only[posonly.name] = (annotation, default)
 
         for index, arg in enumerate(self.args):
@@ -901,10 +900,10 @@ class Arguments(
             if annotation is not None:
                 annotation = annotation.as_string()
             if positional_or_keyword_defaults:
-                defaults_offset = len(self.args) - len(positional_or_keyword_defaults)
-                default_index = index - defaults_offset
+                defaults_offset = len(positional_or_keyword_defaults) - len(self.args)
+                default_index = index + defaults_offset
                 if (
-                    default_index > -1
+                    default_index < 0
                     and positional_or_keyword_defaults[default_index] is not None
                 ):
                     default = positional_or_keyword_defaults[default_index].as_string()
@@ -923,7 +922,7 @@ class Arguments(
             default = self.kw_defaults[index]
             if default is not None:
                 default = default.as_string()
-            kw_only[kwarg.name] = (annotation, default)
+            kw_only[kwarg.name] = (default, annotation)
 
         if self.kwarg:
             annotation = self.kwargannotation
@@ -931,7 +930,7 @@ class Arguments(
                 annotation = annotation.as_string()
             kw_only[self.kwarg] = (annotation, None)
 
-        return pos_only, kw_only
+        return kw_only, pos_only
 
     def default_value(self, argname):
         """Get the default value for an argument.
