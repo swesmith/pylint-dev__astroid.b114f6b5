@@ -366,14 +366,6 @@ class OperatorNode(NodeNG):
                 values = None
         elif isinstance(other, nodes.Dict):
             values: dict[Any, Any] = {}
-            for pair in other.items:
-                key = util.safe_infer(pair[0], context)
-                if not isinstance(key, nodes.Const):
-                    return (util.Uninferable,)
-                value = util.safe_infer(pair[1], context)
-                if not isinstance(value, nodes.Const):
-                    return (util.Uninferable,)
-                values[key.value] = value.value
         elif isinstance(other, nodes.Const):
             values = other.value
         else:
@@ -383,7 +375,6 @@ class OperatorNode(NodeNG):
             return (nodes.const_factory(instance.value % values),)
         except (TypeError, KeyError, ValueError):
             return (util.Uninferable,)
-
     @staticmethod
     def _invoke_binop_inference(
         instance: InferenceResult,
