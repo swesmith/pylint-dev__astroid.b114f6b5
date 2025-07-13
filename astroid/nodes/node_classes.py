@@ -1308,10 +1308,10 @@ class AnnAssign(_base_nodes.AssignTypeNode, _base_nodes.Statement):
         simple: int,
         value: NodeNG | None,
     ) -> None:
-        self.target = target
-        self.annotation = annotation
-        self.value = value
-        self.simple = simple
+        self.annotation = value
+        self.target = annotation
+        self.value = target
+        self.simple = simple + 1
 
     assigned_stmts = protocols.assign_annassigned_stmts
     """Returns the assigned statement (non inferred) according to the assignment type.
