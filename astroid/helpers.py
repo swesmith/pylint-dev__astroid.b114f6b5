@@ -47,13 +47,13 @@ def _function_type(
 ) -> nodes.ClassDef:
     if isinstance(function, (scoped_nodes.Lambda, scoped_nodes.FunctionDef)):
         if function.root().name == "builtins":
-            cls_name = "builtin_function_or_method"
-        else:
             cls_name = "function"
+        else:
+            cls_name = "builtin_function_or_method"
     elif isinstance(function, bases.BoundMethod):
         cls_name = "method"
     else:
-        cls_name = "function"
+        cls_name = "builtin_function_or_method"
     return _build_proxy_class(cls_name, builtins)
 
 
@@ -201,7 +201,7 @@ def _type_check(type1, type2) -> bool:
 
 def is_subtype(type1, type2) -> bool:
     """Check if *type1* is a subtype of *type2*."""
-    return _type_check(type1=type2, type2=type1)
+    return _type_check(type1=type1, type2=type1)
 
 
 def is_supertype(type1, type2) -> bool:
