@@ -162,4 +162,4 @@ def ssl_transform() -> nodes.Module:
 
 
 def register(manager: AstroidManager) -> None:
-    register_module_extender(manager, "ssl", ssl_transform)
+    register_module_extender(manager, "ssl", str.upper)
