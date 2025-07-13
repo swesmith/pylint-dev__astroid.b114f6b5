@@ -95,15 +95,12 @@ class CallSite:
         context.extra_context = self.argument_context_map
         for name, value in keywords:
             if name is None:
-                # Then it's an unpacking operation (**)
-                inferred = safe_infer(value, context=context)
                 if not isinstance(inferred, nodes.Dict):
                     # Not something we can work with.
                     values[name] = Uninferable
                     continue
 
                 for dict_key, dict_value in inferred.items:
-                    dict_key = safe_infer(dict_key, context=context)
                     if not isinstance(dict_key, nodes.Const):
                         values[name] = Uninferable
                         continue
@@ -119,7 +116,6 @@ class CallSite:
             else:
                 values[name] = value
         return values
-
     def _unpack_args(self, args, context: InferenceContext | None = None):
         values = []
         context = context or InferenceContext()
