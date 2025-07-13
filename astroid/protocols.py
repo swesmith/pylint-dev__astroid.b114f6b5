@@ -722,15 +722,9 @@ def starred_assigned_stmts(  # noqa: C901
             context=context,
         )
 
-    if context is None:
-        context = InferenceContext()
-
     if isinstance(stmt, nodes.Assign):
         value = stmt.value
         lhs = stmt.targets[0]
-        if not isinstance(lhs, nodes.BaseContainer):
-            yield util.Uninferable
-            return
 
         if sum(1 for _ in lhs.nodes_of_class(nodes.Starred)) > 1:
             raise InferenceError(
@@ -787,93 +781,6 @@ def starred_assigned_stmts(  # noqa: C901
                 packed.postinit(elts=list(elts))
                 yield packed
                 break
-
-    if isinstance(stmt, nodes.For):
-        try:
-            inferred_iterable = next(stmt.iter.infer(context=context))
-        except (InferenceError, StopIteration):
-            yield util.Uninferable
-            return
-        if isinstance(inferred_iterable, util.UninferableBase) or not hasattr(
-            inferred_iterable, "itered"
-        ):
-            yield util.Uninferable
-            return
-        try:
-            itered = inferred_iterable.itered()  # type: ignore[union-attr]
-        except TypeError:
-            yield util.Uninferable
-            return
-
-        target = stmt.target
-
-        if not isinstance(target, nodes.Tuple):
-            raise InferenceError(
-                "Could not make sense of this, the target must be a tuple",
-                context=context,
-            )
-
-        lookups: list[tuple[int, int]] = []
-        _determine_starred_iteration_lookups(self, target, lookups)
-        if not lookups:
-            raise InferenceError(
-                "Could not make sense of this, needs at least a lookup", context=context
-            )
-
-        # Make the last lookup a slice, since that what we want for a Starred node
-        last_element_index, last_element_length = lookups[-1]
-        is_starred_last = last_element_index == (last_element_length - 1)
-
-        lookup_slice = slice(
-            last_element_index,
-            None if is_starred_last else (last_element_length - last_element_index),
-        )
-        last_lookup = lookup_slice
-
-        for element in itered:
-            # We probably want to infer the potential values *for each* element in an
-            # iterable, but we can't infer a list of all values, when only a list of
-            # step values are expected:
-            #
-            # for a, *b in [...]:
-            #   b
-            #
-            # *b* should now point to just the elements at that particular iteration step,
-            # which astroid can't know about.
-
-            found_element = None
-            for index, lookup in enumerate(lookups):
-                if not hasattr(element, "itered"):
-                    break
-                if index + 1 is len(lookups):
-                    cur_lookup: slice | int = last_lookup
-                else:
-                    # Grab just the index, not the whole length
-                    cur_lookup = lookup[0]
-                try:
-                    itered_inner_element = element.itered()
-                    element = itered_inner_element[cur_lookup]
-                except IndexError:
-                    break
-                except TypeError:
-                    # Most likely the itered() call failed, cannot make sense of this
-                    yield util.Uninferable
-                    return
-                else:
-                    found_element = element
-
-            unpacked = nodes.List(
-                ctx=Context.Store,
-                parent=self,
-                lineno=self.lineno,
-                col_offset=self.col_offset,
-            )
-            unpacked.postinit(elts=found_element or [])
-            yield unpacked
-            return
-
-        yield util.Uninferable
-
 
 @decorators.yes_if_nothing_inferred
 def match_mapping_assigned_stmts(
