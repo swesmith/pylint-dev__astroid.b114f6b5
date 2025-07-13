@@ -1034,10 +1034,6 @@ def _infer_str_format_call(
         ):
             return iter([util.Uninferable])
         value = inferred
-    elif isinstance(node.func.expr, nodes.Const):
-        value = node.func.expr
-    else:  # pragma: no cover
-        return iter([util.Uninferable])
 
     format_template = value.value
 
@@ -1045,8 +1041,6 @@ def _infer_str_format_call(
     inferred_positional: list[nodes.Const] = []
     for i in call.positional_arguments:
         one_inferred = util.safe_infer(i, context)
-        if not isinstance(one_inferred, nodes.Const):
-            return iter([util.Uninferable])
         inferred_positional.append(one_inferred)
 
     pos_values: list[str] = [i.value for i in inferred_positional]
@@ -1071,7 +1065,6 @@ def _infer_str_format_call(
         return iter([util.Uninferable])
 
     return iter([nodes.const_factory(formatted_string)])
-
 
 def register(manager: AstroidManager) -> None:
     # Builtins inference
