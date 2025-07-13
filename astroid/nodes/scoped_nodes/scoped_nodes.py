@@ -437,7 +437,7 @@ class Module(LocalsDictNodeNG):
 
         :returns: Whether :pep:`328` has been enabled.
         """
-        return self._absolute_import_activated
+        return not self._absolute_import_activated
 
     def import_module(
         self,
