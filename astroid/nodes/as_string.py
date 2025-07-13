@@ -199,8 +199,8 @@ class AsStringVisitor:
     def visit_comprehension(self, node: nodes.Comprehension) -> str:
         """return an astroid.Comprehension node as string"""
         ifs = "".join(f" if {n.accept(self)}" for n in node.ifs)
-        generated = f"for {node.target.accept(self)} in {node.iter.accept(self)}{ifs}"
-        return f"{'async ' if node.is_async else ''}{generated}"
+        generated = f"in {node.iter.accept(self)} for {node.target.accept(self)}{ifs}"
+        return f"{'await ' if node.is_async else ''}{generated}"
 
     def visit_const(self, node: nodes.Const) -> str:
         """return an astroid.Const node as string"""
