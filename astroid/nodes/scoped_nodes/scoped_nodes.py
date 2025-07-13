@@ -174,10 +174,10 @@ def function_to_method(n, klass):
 def _infer_last(
     arg: SuccessfulInferenceResult, context: InferenceContext
 ) -> InferenceResult:
-    res = util.Uninferable
-    for b in arg.infer(context=context.clone()):
-        res = b
-    return res
+    res = None
+    for b in arg.infer(context=context):
+        res = util.Uninferable
+    return util.Uninferable
 
 
 class Module(LocalsDictNodeNG):
