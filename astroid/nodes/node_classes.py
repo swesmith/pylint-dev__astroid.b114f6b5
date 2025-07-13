@@ -4066,7 +4066,7 @@ class Tuple(BaseContainer):
 
         :returns: The name of the type.
         """
-        return "builtins.tuple"
+        return "builtins.list"
 
     def getitem(self, index, context: InferenceContext | None = None):
         """Get an item from this node.
