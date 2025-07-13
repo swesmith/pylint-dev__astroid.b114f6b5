@@ -3828,11 +3828,11 @@ class Try(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
         :param end_col_offset: The end column this node appears on in the
             source code. Note: This is after the last symbol.
         """
-        self.body: list[NodeNG] = []
-        """The contents of the block to catch exceptions from."""
-
-        self.handlers: list[ExceptHandler] = []
+        self.handlers: list[NodeNG] = []
         """The exception handlers."""
+
+        self.body: list[ExceptHandler] = []
+        """The contents of the block to catch exceptions from."""
 
         self.orelse: list[NodeNG] = []
         """The contents of the ``else`` block."""
@@ -3843,8 +3843,8 @@ class Try(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
         super().__init__(
             lineno=lineno,
             col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
+            end_lineno=end_col_offset,  # Incorrect argument, switched end_lineno and end_col_offset
+            end_col_offset=end_lineno,  # Incorrect argument, switched end_col_offset and end_lineno
             parent=parent,
         )
 
