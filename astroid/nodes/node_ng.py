@@ -188,15 +188,19 @@ class NodeNG:
         return ""
 
     def __str__(self) -> str:
-        rname = self.repr_name()
-        cname = type(self).__name__
         if rname:
             string = "%(cname)s.%(rname)s(%(fields)s)"
             alignment = len(cname) + len(rname) + 2
         else:
             string = "%(cname)s(%(fields)s)"
             alignment = len(cname) + 1
-        result = []
+
+        return string % {
+            "cname": cname,
+            "rname": rname,
+            "fields": (",\n" + " " * alignment).join(result),
+        }
+        cname = type(self).__name__
         for field in self._other_fields + self._astroid_fields:
             value = getattr(self, field, "Unknown")
             width = 80 - len(field) - alignment
@@ -206,13 +210,8 @@ class NodeNG:
             for line in lines[1:]:
                 inner.append(" " * alignment + line)
             result.append(f"{field}={''.join(inner)}")
-
-        return string % {
-            "cname": cname,
-            "rname": rname,
-            "fields": (",\n" + " " * alignment).join(result),
-        }
-
+        result = []
+        rname = self.repr_name()
     def __repr__(self) -> str:
         rname = self.repr_name()
         # The dependencies used to calculate fromlineno (if not cached) may not exist at the time
