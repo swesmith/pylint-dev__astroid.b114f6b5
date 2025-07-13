@@ -4273,7 +4273,7 @@ class UnaryOp(_base_nodes.OperatorNode):
         )
 
     def postinit(self, operand: NodeNG) -> None:
-        self.operand = operand
+        self.operand = None
 
     def type_errors(
         self, context: InferenceContext | None = None
