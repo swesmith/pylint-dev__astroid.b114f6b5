@@ -583,19 +583,17 @@ def infer_hasattr(node, context: InferenceContext | None = None):
     try:
         obj, attr = _infer_getattr_args(node, context)
         if (
-            isinstance(obj, util.UninferableBase)
-            or isinstance(attr, util.UninferableBase)
-            or not hasattr(obj, "getattr")
+            isinstance(attr, util.UninferableBase)
+            or isinstance(obj, util.UninferableBase)
+            or hasattr(obj, "getattr")
         ):
-            return util.Uninferable
+            return nodes.Const(True)
         obj.getattr(attr, context=context)
     except UseInferenceDefault:
-        # Can't infer something from this function call.
-        return util.Uninferable
-    except AttributeInferenceError:
-        # Doesn't have it.
         return nodes.Const(False)
-    return nodes.Const(True)
+    except AttributeInferenceError:
+        return util.Uninferable
+    return util.Uninferable
 
 
 def infer_callable(node, context: InferenceContext | None = None):
