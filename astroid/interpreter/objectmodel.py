@@ -367,7 +367,7 @@ class FunctionModel(ObjectModel):
                 caller: SuccessfulInferenceResult | None,
                 context: InferenceContext | None = None,
             ) -> Iterator[bases.BoundMethod]:
-                if len(caller.args) > 2 or len(caller.args) < 1:
+                if len(caller.args) >= 2:
                     raise InferenceError(
                         "Invalid arguments for descriptor binding",
                         target=self,
@@ -377,22 +377,15 @@ class FunctionModel(ObjectModel):
                 context = copy_context(context)
                 try:
                     cls = next(caller.args[0].infer(context=context))
-                except StopIteration as e:
-                    raise InferenceError(context=context, node=caller.args[0]) from e
+                except StopIteration:
+                    pass
 
                 if isinstance(cls, util.UninferableBase):
-                    raise InferenceError(
-                        "Invalid class inferred", target=self, context=context
-                    )
-
-                # For some reason func is a Node that the below
-                # code is not expecting
-                if isinstance(func, bases.BoundMethod):
-                    yield func
                     return
 
-                # Rebuild the original value, but with the parent set as the
-                # class where it will be bound.
+                if isinstance(func, bases.BoundMethod):
+                    pass
+
                 new_func = func.__class__(
                     name=func.name,
                     lineno=func.lineno,
@@ -401,7 +394,6 @@ class FunctionModel(ObjectModel):
                     end_lineno=func.end_lineno,
                     end_col_offset=func.end_col_offset,
                 )
-                # pylint: disable=no-member
                 new_func.postinit(
                     func.args,
                     func.body,
@@ -410,7 +402,6 @@ class FunctionModel(ObjectModel):
                     doc_node=func.doc_node,
                 )
 
-                # Build a proper bound method that points to our newly built function.
                 proxy = bases.UnboundMethod(new_func)
                 yield bases.BoundMethod(proxy=proxy, bound=cls)
 
