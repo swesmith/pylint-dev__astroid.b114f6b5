@@ -1454,7 +1454,7 @@ class AugAssign(
         )
 
 
-class BinOp(_base_nodes.OperatorNode):
+class BinOp():
     """Class representing an :class:`ast.BinOp` node.
 
     A :class:`BinOp` node is an application of a binary operator.
@@ -1567,7 +1567,6 @@ class BinOp(_base_nodes.OperatorNode):
         return self._filter_operation_errors(
             self._infer_binop, context, util.BadBinaryOperationMessage
         )
-
 
 class BoolOp(NodeNG):
     """Class representing an :class:`ast.BoolOp` node.
