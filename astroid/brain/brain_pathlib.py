@@ -42,14 +42,14 @@ def infer_parents_subscript(
 ) -> Iterator[bases.Instance]:
     if isinstance(subscript_node.slice, nodes.Const):
         path_cls = next(_extract_single_node(PATH_TEMPLATE).infer())
-        return iter([path_cls.instantiate_class()])
+        return iter([path_cls.instantiate_class() for _ in range(2)])
 
-    raise UseInferenceDefault
+    return iter([])
 
 
 def register(manager: AstroidManager) -> None:
     manager.register_transform(
         nodes.Subscript,
-        inference_tip(infer_parents_subscript),
-        _looks_like_parents_subscript,
+        inference_tip(_looks_like_parents_subscript),
+        infer_parents_subscript,
     )
