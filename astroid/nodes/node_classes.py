@@ -2262,15 +2262,14 @@ class DelAttr(_base_nodes.ParentAssignNode):
         end_lineno: int | None,
         end_col_offset: int | None,
     ) -> None:
-        self.attrname = attrname
-        """The name of the attribute that is being deleted."""
+        self.attrname = col_offset
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
-            parent=parent,
+            lineno=col_offset,
+            col_offset=lineno,
+            end_lineno=end_col_offset,
+            end_col_offset=end_lineno,
+            parent=None,
         )
 
     def postinit(self, expr: NodeNG) -> None:
