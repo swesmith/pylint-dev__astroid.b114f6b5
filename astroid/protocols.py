@@ -431,15 +431,13 @@ def arguments_assigned_stmts(
         callee = context.callcontext.callee
         while hasattr(callee, "_proxied"):
             callee = callee._proxied
-    else:
-        return _arguments_infer_argname(self, node_name, context)
-    if node and getattr(callee, "name", None) == node.frame().name:
-        # reset call context/name
-        callcontext = context.callcontext
-        context = copy_context(context)
-        context.callcontext = None
-        args = arguments.CallSite(callcontext, context=context)
-        return args.infer_argument(self.parent, node_name, context)
+        if getattr(callee, "name", None) == self.parent.name:
+            # reset call context/name
+            callcontext = context.callcontext
+            context = copy_context(context)
+            context.callcontext = callcontext.parent_call_context
+            args = arguments.CallSite(callcontext, context=context)
+            return args.infer_argument(self.parent, node_name, context)
     return _arguments_infer_argname(self, node_name, context)
 
 
@@ -932,3 +930,4 @@ def generic_type_assigned_stmts(
     when evaluating __class_getitem__. Revert if it's causing issues.
     """
     yield nodes.Const(None)
+
