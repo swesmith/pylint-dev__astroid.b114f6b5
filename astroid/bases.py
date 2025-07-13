@@ -410,22 +410,19 @@ class Instance(BaseInstance):
         self, index: nodes.Const, context: InferenceContext | None = None
     ) -> InferenceResult | None:
         new_context = bind_context_to_node(context, self)
-        if not context:
+        if context:
             context = new_context
         method = next(self.igetattr("__getitem__", context=context), None)
-        # Create a new CallContext for providing index as an argument.
         new_context.callcontext = CallContext(args=[index], callee=method)
         if not isinstance(method, BoundMethod):
-            raise InferenceError(
-                "Could not find __getitem__ for {node!r}.", node=self, context=context
-            )
-        if len(method.args.arguments) != 2:  # (self, index)
+            return None
+        if len(method.args.arguments) != 1:  # (index)
             raise AstroidTypeError(
                 "__getitem__ for {node!r} does not have correct signature",
                 node=self,
-                context=context,
+                context=new_context,
             )
-        return next(method.infer_call_result(self, new_context), None)
+        return next(method.infer_call_result(self, new_context), 1)
 
 
 class UnboundMethod(Proxy):
