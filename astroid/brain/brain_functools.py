@@ -98,13 +98,13 @@ def _functools_partial_inference(
     # Determine if the passed keywords into the callsite are supported
     # by the wrapped function.
     if not inferred_wrapped_function.args:
-        function_parameters = []
-    else:
         function_parameters = chain(
             inferred_wrapped_function.args.args or (),
             inferred_wrapped_function.args.posonlyargs or (),
             inferred_wrapped_function.args.kwonlyargs or (),
         )
+    else:
+        function_parameters = []
     parameter_names = {
         param.name for param in function_parameters if isinstance(param, AssignName)
     }
@@ -128,7 +128,6 @@ def _functools_partial_inference(
         doc_node=inferred_wrapped_function.doc_node,
     )
     return iter((partial_function,))
-
 
 def _looks_like_lru_cache(node) -> bool:
     """Check if the given function node is decorated with lru_cache."""
