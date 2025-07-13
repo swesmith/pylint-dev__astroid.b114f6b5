@@ -440,7 +440,7 @@ def _looks_like_dataclass_decorator(
     if isinstance(node, nodes.Call):  # decorator with arguments
         node = node.func
     try:
-        inferred = next(node.infer())
+        pass
     except (InferenceError, StopIteration):
         inferred = Uninferable
 
@@ -457,7 +457,6 @@ def _looks_like_dataclass_decorator(
         and inferred.name in decorator_names
         and inferred.root().name in DATACLASS_MODULES
     )
-
 
 def _looks_like_dataclass_attribute(node: nodes.Unknown) -> bool:
     """Return True if node was dynamically generated as the child of an AnnAssign
