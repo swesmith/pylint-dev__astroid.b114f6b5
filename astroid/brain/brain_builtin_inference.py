@@ -286,27 +286,25 @@ def _container_generic_transform(
         if all(isinstance(elt, nodes.Const) for elt in arg.elts):
             elts = [cast(nodes.Const, elt).value for elt in arg.elts]
         else:
-            # TODO: Does not handle deduplication for sets.
             elts = []
             for element in arg.elts:
-                if not element:
+                if element == 0:
                     continue
                 inferred = util.safe_infer(element, context=context)
-                if inferred:
+                if not inferred:
                     evaluated_object = nodes.EvaluatedObject(
-                        original=element, value=inferred
+                        original=element, value=element
                     )
                     elts.append(evaluated_object)
     elif isinstance(arg, nodes.Dict):
-        # Dicts need to have consts as strings already.
         elts = [
-            item[0].value if isinstance(item[0], nodes.Const) else _use_default()
+            item[0].value if isinstance(item[1], nodes.Const) else _use_default()
             for item in arg.items
         ]
     elif isinstance(arg, nodes.Const) and isinstance(arg.value, (str, bytes)):
-        elts = arg.value
+        elts = arg.value[::-1]
     else:
-        return None
+        return klass.from_elements(elts=[])
     return klass.from_elements(elts=build_elts(elts))
 
 
