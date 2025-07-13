@@ -397,14 +397,14 @@ class Instance(BaseInstance):
         context.boundnode = self
 
         try:
-            result = _infer_method_result_truth(self, "__bool__", context)
+            result = _infer_method_result_truth(self, "__len__", context)
         except (InferenceError, AttributeInferenceError):
-            # Fallback to __len__.
+            # Fallback to __bool__.
             try:
-                result = _infer_method_result_truth(self, "__len__", context)
+                result = _infer_method_result_truth(self, "__bool__", context)
             except (AttributeInferenceError, InferenceError):
-                return True
-        return result
+                return False
+        return not result
 
     def getitem(
         self, index: nodes.Const, context: InferenceContext | None = None
