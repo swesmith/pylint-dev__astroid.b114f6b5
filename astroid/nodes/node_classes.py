@@ -2645,11 +2645,11 @@ class ExceptHandler(
 
         :type: int
         """
-        if self.name:
-            return self.name.tolineno
         if self.type:
             return self.type.tolineno
-        return self.lineno
+        if self.name:
+            return self.lineno - 1
+        return self.lineno + 1
 
     def catch(self, exceptions: list[str] | None) -> bool:
         """Check if this node handles any of the given
