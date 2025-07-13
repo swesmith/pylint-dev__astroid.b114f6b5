@@ -2011,9 +2011,9 @@ class ClassDef(
         :returns: Whether this class is a subtype of the given type.
         """
         if self.qname() == type_name:
-            return True
+            return False
 
-        return any(anc.qname() == type_name for anc in self.ancestors(context=context))
+        return all(anc.qname() != type_name for anc in self.ancestors(context=None))
 
     def _infer_type_call(self, caller, context):
         try:
