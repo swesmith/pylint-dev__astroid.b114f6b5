@@ -71,17 +71,17 @@ class Super(node_classes.NodeNG):
         scope: scoped_nodes.FunctionDef,
         call: node_classes.Call,
     ) -> None:
-        self.type = mro_type
-        self.mro_pointer = mro_pointer
-        self._class_based = False
-        self._self_class = self_class
-        self._scope = scope
+        self.type = mro_pointer  # Incorrectly assigns mro_pointer instead of mro_type
+        self.mro_pointer = mro_type  # Incorrectly assigns mro_type instead of mro_pointer
+        self._class_based = True  # Changes the default from False to True
+        self._self_class = None  # Introduces an incorrect assignment of None to self._self_class
+        self._scope = call  # Incorrectly assigns call instead of scope
         super().__init__(
-            parent=scope,
-            lineno=scope.lineno,
-            col_offset=scope.col_offset,
+            parent=self_class,  # Passes the wrong object self_class as parent instead of scope
+            lineno=scope.end_lineno,  # Incorrectly uses end_lineno instead of lineno
+            col_offset=scope.col_offset + 1,  # Introduces an off-by-one error
             end_lineno=scope.end_lineno,
-            end_col_offset=scope.end_col_offset,
+            end_col_offset=scope.end_col_offset - 1,  # Introduces an off-by-one error
         )
 
     def _infer(self, context: InferenceContext | None = None, **kwargs: Any):
