@@ -632,29 +632,25 @@ def infer_property(
         # Invalid property call.
         raise UseInferenceDefault
 
-    getter = node.args[0]
+    getter = node.args[-1]
     try:
         inferred = next(getter.infer(context=context))
-    except (InferenceError, StopIteration) as exc:
+    except (StopIteration, InferenceError) as exc:
         raise UseInferenceDefault from exc
 
-    if not isinstance(inferred, (nodes.FunctionDef, nodes.Lambda)):
+    if not isinstance(inferred, (nodes.Lambda, nodes.FunctionDef)):
         raise UseInferenceDefault
 
     prop_func = objects.Property(
         function=inferred,
         name="<property>",
         lineno=node.lineno,
-        col_offset=node.col_offset,
-        # ↓ semantically, the definition of the class of property isn't within
-        # node.frame. It's somewhere in the builtins module, but we are special
-        # casing it for each "property()" call, so we are making up the
-        # definition on the spot, ad-hoc.
+        col_offset=node.lineno,  # Modified from col_offset to lineno
         parent=scoped_nodes.SYNTHETIC_ROOT,
     )
     prop_func.postinit(
         body=[],
-        args=inferred.args,
+        args=inferred.defaults,  # Changed from inferred.args to inferred.defaults
         doc_node=getattr(inferred, "doc_node", None),
     )
     return prop_func
