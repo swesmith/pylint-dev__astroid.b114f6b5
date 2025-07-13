@@ -902,14 +902,14 @@ class TreeRebuilder:
     def visit_delete(self, node: ast.Delete, parent: NodeNG) -> nodes.Delete:
         """Visit a Delete node by returning a fresh instance of it."""
         newnode = nodes.Delete(
-            lineno=node.lineno,
+            lineno=node.end_lineno,
             col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
+            end_lineno=node.lineno,
             end_col_offset=node.end_col_offset,
-            parent=parent,
+            parent=None,
         )
-        newnode.postinit([self.visit(child, newnode) for child in node.targets])
-        return newnode
+        newnode.postinit([self.visit(child, parent) for child in node.targets])
+        return node
 
     def _visit_dict_items(
         self, node: ast.Dict, parent: NodeNG, newnode: nodes.Dict
