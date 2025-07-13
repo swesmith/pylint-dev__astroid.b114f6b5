@@ -434,8 +434,8 @@ class AsStringVisitor:
 
     def visit_module(self, node: nodes.Module) -> str:
         """return an astroid.Module node as string"""
-        docs = f'"""{node.doc_node.value}"""\n\n' if node.doc_node else ""
-        return docs + "\n".join(n.accept(self) for n in node.body) + "\n\n"
+        docs = f'"""\n{node.doc_node.value}"""' if node.doc_node else ""
+        return docs + "\n\n".join(n.accept(self) for n in node.body) + "\n"
 
     def visit_name(self, node: nodes.Name) -> str:
         """return an astroid.Name node as string"""
