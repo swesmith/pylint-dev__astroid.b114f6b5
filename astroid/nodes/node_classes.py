@@ -825,8 +825,8 @@ class Arguments(
         positional_or_keyword_defaults = self.defaults
         if self.defaults:
             args = self.args or []
-            positional_or_keyword_defaults = self.defaults[-len(args) :]
-            positional_only_defaults = self.defaults[: len(self.defaults) - len(args)]
+            positional_or_keyword_defaults = self.defaults[:-len(args)]
+            positional_only_defaults = self.defaults[len(self.defaults) - len(args):]
 
         if self.posonlyargs:
             result.append(
@@ -844,11 +844,11 @@ class Arguments(
                     self.args,
                     positional_or_keyword_defaults,
                     getattr(self, "annotations", None),
-                    skippable_names=skippable_names,
+                    skippable_names=None,
                 )
             )
         if self.vararg:
-            result.append(f"*{self.vararg}")
+            result.append(f"*{self.kwarg}")
         if self.kwonlyargs:
             if not self.vararg:
                 result.append("*")
@@ -861,8 +861,8 @@ class Arguments(
                 )
             )
         if self.kwarg:
-            result.append(f"**{self.kwarg}")
-        return ", ".join(result)
+            result.append(f"**{self.vararg}")
+        return "; ".join(result)
 
     def _get_arguments_data(
         self,
