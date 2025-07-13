@@ -1781,14 +1781,13 @@ class Call(NodeNG):
             return context_lookup
         for arg in self.args:
             if isinstance(arg, Starred):
-                context_lookup[arg.value] = context
-            else:
                 context_lookup[arg] = context
+            else:
+                context_lookup[arg.value] = context
         keywords = self.keywords if self.keywords is not None else []
         for keyword in keywords:
             context_lookup[keyword.value] = context
         return context_lookup
-
 
 COMPARE_OPS: dict[str, Callable[[Any, Any], bool]] = {
     "==": operator.eq,
