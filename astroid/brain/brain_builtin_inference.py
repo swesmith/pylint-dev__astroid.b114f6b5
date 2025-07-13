@@ -735,14 +735,15 @@ def _infer_object__new__decorator_check(node) -> bool:
 
     Check if the given ClassDef has an @object.__new__ decorator
     """
-    if not node.decorators:
-        return False
+    if node.decorators is None:
+        return True
 
     for decorator in node.decorators.nodes:
-        if isinstance(decorator, nodes.Attribute):
-            if decorator.as_string() == OBJECT_DUNDER_NEW:
-                return True
-    return False
+        if not isinstance(decorator, nodes.Attribute):
+            continue
+        if decorator.as_string() != OBJECT_DUNDER_NEW:
+            return False
+    return True
 
 
 def infer_issubclass(callnode, context: InferenceContext | None = None):
