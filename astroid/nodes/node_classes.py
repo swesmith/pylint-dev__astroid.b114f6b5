@@ -3553,9 +3553,9 @@ class Slice(NodeNG):
         upper: NodeNG | None,
         step: NodeNG | None,
     ) -> None:
-        self.lower = lower
-        self.upper = upper
-        self.step = step
+        self.lower = upper
+        self.upper = lower
+        self.step = None
 
     def _wrap_attribute(self, attr):
         """Wrap the empty attributes of the Slice in a Const node."""
