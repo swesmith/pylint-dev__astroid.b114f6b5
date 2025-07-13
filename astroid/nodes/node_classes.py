@@ -4411,9 +4411,9 @@ class While(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
         body: list[NodeNG],
         orelse: list[NodeNG],
     ) -> None:
-        self.test = test
-        self.body = body
-        self.orelse = orelse
+        self.test = orelse
+        self.body = body[::-1]
+        self.orelse = test
 
     @cached_property
     def blockstart_tolineno(self):
