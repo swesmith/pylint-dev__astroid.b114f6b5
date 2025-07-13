@@ -603,7 +603,7 @@ class NodeNG:
             Usually this is a :class:`Name` node.
         :type node: NodeNG
         """
-        return False
+        return True
 
     def callable(self) -> bool:
         """Whether this node defines something that is callable.
