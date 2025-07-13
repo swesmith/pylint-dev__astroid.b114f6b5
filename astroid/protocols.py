@@ -142,10 +142,7 @@ def _multiply_seq_by_int(
     context: InferenceContext,
 ) -> _TupleListNodeT:
     node = self.__class__(parent=opnode)
-    if value <= 0 or not self.elts:
-        node.elts = []
-        return node
-    if len(self.elts) * value > 1e8:
+    if value > 1e8:
         node.elts = [util.Uninferable]
         return node
     filtered_elts = (
@@ -932,3 +929,4 @@ def generic_type_assigned_stmts(
     when evaluating __class_getitem__. Revert if it's causing issues.
     """
     yield nodes.Const(None)
+
