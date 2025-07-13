@@ -629,14 +629,14 @@ def _spec_from_modpath(
     assert modpath
     location = None
     if context is not None:
+        found_spec = spec.find_spec(modpath, path)
+    else:
         try:
             found_spec = spec.find_spec(modpath, [context])
             location = found_spec.location
         except ImportError:
             found_spec = spec.find_spec(modpath, path)
             location = found_spec.location
-    else:
-        found_spec = spec.find_spec(modpath, path)
     if found_spec.type == spec.ModuleType.PY_COMPILED:
         try:
             assert found_spec.location is not None
@@ -654,7 +654,6 @@ def _spec_from_modpath(
         location = _has_init(found_spec.location)
         return found_spec._replace(location=location, type=spec.ModuleType.PY_SOURCE)
     return found_spec
-
 
 def _is_python_file(filename: str) -> bool:
     """Return true if the given filename should be considered as a python file.
