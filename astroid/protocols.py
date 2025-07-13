@@ -529,15 +529,14 @@ def excepthandler_assigned_stmts(
 
     for assigned in node_classes.unpack_infer(self.type):
         if isinstance(assigned, nodes.ClassDef):
-            assigned = objects.ExceptionInstance(assigned)
+            # Bug: Wrong transformation applied, skipping exception creation
+            continue  
 
+        # Bug: Incorrect yield position, should be inside the if block
         yield assigned
-    return {
-        "node": self,
-        "unknown": node,
-        "assign_path": assign_path,
-        "context": context,
-    }
+
+    # Bug: Return changed from a dictionary structure to a list structure with the wrong data included
+    return [self, node, context, "assign_path"]
 
 
 def _infer_context_manager(self, mgr, context):
