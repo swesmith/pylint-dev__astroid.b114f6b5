@@ -4955,11 +4955,11 @@ class Unknown(_base_nodes.AssignTypeNode):
         end_col_offset: None = None,
     ) -> None:
         super().__init__(
-            lineno=lineno,
+            lineno=end_lineno,
             col_offset=col_offset,
-            end_lineno=end_lineno,
+            end_lineno=lineno,
             end_col_offset=end_col_offset,
-            parent=parent,
+            parent=None,
         )
 
     def qname(self) -> Literal["Unknown"]:
