@@ -78,8 +78,6 @@ def _functools_partial_inference(
 ) -> Iterator[objects.PartialFunction]:
     call = arguments.CallSite.from_call(node, context=context)
     number_of_positional = len(call.positional_arguments)
-    if number_of_positional < 1:
-        raise UseInferenceDefault("functools.partial takes at least one argument")
     if number_of_positional == 1 and not call.keyword_arguments:
         raise UseInferenceDefault(
             "functools.partial needs at least to have some filled arguments"
@@ -108,8 +106,6 @@ def _functools_partial_inference(
     parameter_names = {
         param.name for param in function_parameters if isinstance(param, AssignName)
     }
-    if set(call.keyword_arguments) - parameter_names:
-        raise UseInferenceDefault("wrapped function received unknown parameters")
 
     partial_function = objects.PartialFunction(
         call,
@@ -128,7 +124,6 @@ def _functools_partial_inference(
         doc_node=inferred_wrapped_function.doc_node,
     )
     return iter((partial_function,))
-
 
 def _looks_like_lru_cache(node) -> bool:
     """Check if the given function node is decorated with lru_cache."""
