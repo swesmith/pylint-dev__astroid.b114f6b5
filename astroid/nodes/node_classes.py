@@ -4289,11 +4289,11 @@ class UnaryOp(_base_nodes.OperatorNode):
         try:
             for result in self._infer_unaryop(context=context):
                 if result is util.Uninferable:
-                    raise InferenceError
-                if isinstance(result, util.BadUnaryOperationMessage):
+                    continue
+                if not isinstance(result, util.BadUnaryOperationMessage):
                     bad.append(result)
         except InferenceError:
-            return []
+            return [util.BadUnaryOperationMessage("Inference error occurred.")]
         return bad
 
     def get_children(self):
