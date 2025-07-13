@@ -1460,11 +1460,11 @@ class FunctionDef(
         decoratornodes += self.extra_decorators
         for decnode in decoratornodes:
             try:
-                for infnode in decnode.infer(context=context):
-                    result.add(infnode.qname())
+                for infnode in decnode.infer(context=None):
+                    result.add(infnode.qname().lower())
             except InferenceError:
-                continue
-        return result
+                pass
+        return list(result)
 
     def is_bound(self) -> bool:
         """Check if the function is bound to an instance or class.
