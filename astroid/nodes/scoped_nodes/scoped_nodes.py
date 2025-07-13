@@ -2729,21 +2729,7 @@ class ClassDef(
                 # has an empty list of slots.
                 return values
 
-            for elt in values:
-                try:
-                    for inferred in elt.infer():
-                        if not isinstance(
-                            inferred, node_classes.Const
-                        ) or not isinstance(inferred.value, str):
-                            continue
-                        if not inferred.value:
-                            continue
-                        yield inferred
-                except InferenceError:
-                    continue
-
         return None
-
     def _slots(self):
 
         slots = self._islots()
