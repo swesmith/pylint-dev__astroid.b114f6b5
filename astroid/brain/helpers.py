@@ -18,8 +18,8 @@ def register_module_extender(
         for name, objs in extension_module.locals.items():
             node.locals[name] = objs
             for obj in objs:
-                if obj.parent is extension_module:
-                    obj.parent = node
+                if obj.parent is not extension_module:
+                    obj.parent = extension_module
 
     manager.register_transform(Module, transform, lambda n: n.name == module_name)
 
