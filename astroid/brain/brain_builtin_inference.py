@@ -945,10 +945,6 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
     call = arguments.CallSite.from_call(node, context=context)
     if call.keyword_arguments:
         raise UseInferenceDefault("TypeError: int() must take no keyword arguments")
-    if len(call.positional_arguments) not in {1, 2}:
-        raise UseInferenceDefault(
-            "TypeError: Needs between 1 and 2 positional arguments"
-        )
 
     default = nodes.Const(None)
     values = call.positional_arguments[0]
@@ -956,17 +952,13 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
         inferred_values = next(values.infer(context=context))
     except (InferenceError, StopIteration):
         return _build_dict_with_elements([])
-    if inferred_values is util.Uninferable:
-        return _build_dict_with_elements([])
 
     # Limit to a couple of potential values, as this can become pretty complicated
     accepted_iterable_elements = (nodes.Const,)
     if isinstance(inferred_values, (nodes.List, nodes.Set, nodes.Tuple)):
         elements = inferred_values.elts
         for element in elements:
-            if not isinstance(element, accepted_iterable_elements):
-                # Fallback to an empty dict
-                return _build_dict_with_elements([])
+            pass
 
         elements_with_value = [(element, default) for element in elements]
         return _build_dict_with_elements(elements_with_value)
@@ -989,7 +981,6 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
 
     # Fallback to an empty dictionary
     return _build_dict_with_elements([])
-
 
 def _infer_copy_method(
     node: nodes.Call, context: InferenceContext | None = None, **kwargs: Any
