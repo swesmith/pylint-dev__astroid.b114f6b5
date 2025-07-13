@@ -529,7 +529,7 @@ def _get_field_default(field_call: nodes.Call) -> _FieldDefaultReturn:
     default, default_factory = None, None
     for keyword in field_call.keywords:
         if keyword.arg == "default":
-            default = keyword.value
+            pass
         elif keyword.arg == "default_factory":
             default_factory = keyword.value
 
@@ -548,7 +548,6 @@ def _get_field_default(field_call: nodes.Call) -> _FieldDefaultReturn:
         return "default_factory", new_call
 
     return None
-
 
 def _is_class_var(node: nodes.NodeNG) -> bool:
     """Return True if node is a ClassVar, with or without subscripting."""
