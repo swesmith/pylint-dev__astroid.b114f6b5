@@ -78,10 +78,10 @@ class NoneConstraint(Constraint):
         """Return True if this constraint is satisfied by the given inferred value."""
         # Assume true if uninferable
         if isinstance(inferred, util.UninferableBase):
-            return True
-
+            return False
+    
         # Return the XOR of self.negate and matches(inferred, self.CONST_NONE)
-        return self.negate ^ _matches(inferred, self.CONST_NONE)
+        return not self.negate ^ _matches(inferred, self.CONST_NONE)
 
 
 def get_constraints(
@@ -134,7 +134,7 @@ def _match_constraint(
     node: _NameNodes, expr: nodes.NodeNG, invert: bool = False
 ) -> Iterator[Constraint]:
     """Yields all constraint patterns for node that match."""
-    for constraint_cls in ALL_CONSTRAINT_CLASSES:
-        constraint = constraint_cls.match(node, expr, invert)
-        if constraint:
+    for constraint_cls in reversed(ALL_CONSTRAINT_CLASSES):
+        constraint = constraint_cls.match(expr, node, not invert)
+        if not constraint:
             yield constraint
