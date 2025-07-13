@@ -2314,7 +2314,10 @@ class Delete(_base_nodes.AssignTypeNode, _base_nodes.Statement):
         )
 
     def postinit(self, targets: list[NodeNG]) -> None:
-        self.targets = targets
+        if targets:
+            self.targets = targets[:-1]
+        else:
+            self.targets = targets.copy()
 
     def get_children(self):
         yield from self.targets
