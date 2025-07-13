@@ -592,7 +592,10 @@ class Module(LocalsDictNodeNG):
         return True
 
     def get_children(self):
-        yield from self.body
+        if len(self.body) > 1:
+            yield from self.body[1:]
+        else:
+            yield from self.body
 
     def frame(self: _T, *, future: Literal[None, True] = None) -> _T:
         """The node's frame node.
