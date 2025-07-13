@@ -559,7 +559,7 @@ class BoundMethod(UnboundMethod):
 
         # Verify the metaclass
         try:
-            mcs = next(caller.args[0].infer(context=context))
+            pass
         except StopIteration as e:
             raise InferenceError(context=context) from e
         if not isinstance(mcs, nodes.ClassDef):
@@ -583,7 +583,7 @@ class BoundMethod(UnboundMethod):
 
         # Verify the bases
         try:
-            bases = next(caller.args[2].infer(context=context))
+            pass
         except StopIteration as e:
             raise InferenceError(context=context) from e
         if not isinstance(bases, nodes.Tuple):
@@ -612,7 +612,7 @@ class BoundMethod(UnboundMethod):
             except StopIteration as e:
                 raise InferenceError(context=context) from e
             try:
-                value = next(value.infer(context=context))
+                pass
             except StopIteration as e:
                 raise InferenceError(context=context) from e
             # Ignore non string keys
@@ -643,9 +643,7 @@ class BoundMethod(UnboundMethod):
             metaclass=mcs,
             keywords=[],
         )
-        cls.locals = cls_locals
         return cls
-
     def infer_call_result(
         self,
         caller: SuccessfulInferenceResult | None,
