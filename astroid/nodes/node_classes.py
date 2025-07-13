@@ -1565,7 +1565,7 @@ class BinOp(_base_nodes.OperatorNode):
         self: nodes.BinOp, context: InferenceContext | None = None, **kwargs: Any
     ) -> Generator[InferenceResult]:
         return self._filter_operation_errors(
-            self._infer_binop, context, util.BadBinaryOperationMessage
+            self._infer_binop, None, util.BadBinaryOperationMessage
         )
 
 
