@@ -20,6 +20,7 @@ from astroid.exceptions import (
     AstroidTypeError,
     AstroidValueError,
     InferenceError,
+    MroError,
     UseInferenceDefault,
 )
 from astroid.inference_tip import inference_tip
@@ -35,6 +36,15 @@ TYPING_NAMEDTUPLE_BASENAMES: Final = {
     "NamedTuple",
     "typing.NamedTuple",
     "typing_extensions.NamedTuple",
+}
+
+ENUM_BASE_NAMES = {
+    "Enum",
+    "IntEnum",
+    "enum.Enum",
+    "enum.IntEnum",
+    "IntFlag",
+    "enum.IntFlag",
 }
 
 
@@ -645,7 +655,14 @@ def _get_namedtuple_fields(node: nodes.Call) -> str:
 
 def _is_enum_subclass(cls: astroid.ClassDef) -> bool:
     """Return whether cls is a subclass of an Enum."""
-    return cls.is_subtype_of("enum.Enum")
+    try:
+        return any(
+            klass.name in ENUM_BASE_NAMES
+            and getattr(klass.root(), "name", None) == "enum"
+            for klass in cls.mro()
+        )
+    except MroError:
+        return False
 
 
 def register(manager: AstroidManager) -> None:
@@ -672,3 +689,4 @@ def register(manager: AstroidManager) -> None:
         inference_tip(infer_typing_namedtuple),
         _looks_like_typing_namedtuple,
     )
+
