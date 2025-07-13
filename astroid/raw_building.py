@@ -459,68 +459,83 @@ class InspectBuilder:
         self.object_build(node, module)
         return node
 
-    def object_build(
-        self, node: nodes.Module | nodes.ClassDef, obj: types.ModuleType | type
-    ) -> None:
+    def object_build(self, node: nodes.Module | nodes.ClassDef, obj: types.
+            ModuleType | type) ->None:
         """recursive method which create a partial ast from real objects
         (only function, class, and method are handled)
         """
         if obj in self._done:
-            return None
+            return
         self._done[obj] = node
-        for alias in dir(obj):
-            # inspect.ismethod() and inspect.isbuiltin() in PyPy return
-            # the opposite of what they do in CPython for __class_getitem__.
-            pypy__class_getitem__ = IS_PYPY and alias == "__class_getitem__"
-            try:
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore")
-                    member = getattr(obj, alias)
-            except AttributeError:
-                # damned ExtensionClass.Base, I know you're there !
-                attach_dummy_node(node, alias)
+    
+        for name in dir(obj):
+            # Ignore private and special members except for __class__, __doc__, etc.
+            if name.startswith('__') and name.endswith('__'):
+                if name not in {'__class__', '__doc__', '__name__', '__all__', '__bases__', '__mro__'}:
+                    continue
+            # Ignore other private members
+            elif name.startswith('_') and not (isinstance(obj, type) and name == '_' + obj.__name__):
                 continue
-            if inspect.ismethod(member) and not pypy__class_getitem__:
-                member = member.__func__
-            if inspect.isfunction(member):
-                child = _build_from_function(node, member, self._module)
-            elif inspect.isbuiltin(member) or pypy__class_getitem__:
-                if self.imported_member(node, member, alias):
+        
+            try:
+                member = getattr(obj, name)
+            except (AttributeError, Exception):
+                # Skip if we can't get the attribute
+                continue
+        
+            if name == '__doc__':
+                # Already handled
+                continue
+        
+            # Skip modules as we don't want to go into recursion hell
+            if inspect.ismodule(member):
+                continue
+        
+            # Check if this is an imported member
+            if self.imported_member(node, member, name):
+                continue
+        
+            # Handle functions
+            if inspect.isfunction(member) or inspect.isbuiltin(member) or inspect.ismethod(member):
+                # Skip if it's a bound method
+                if inspect.ismethod(member) and member.__self__ is not obj:
                     continue
-                child = object_build_methoddescriptor(node, member)
-            elif inspect.isclass(member):
-                if self.imported_member(node, member, alias):
-                    continue
+            
+                node_type = _build_from_function(node, member, self._module)
+                if node_type is not None:
+                    node.set_local(name, node_type)
+                continue
+        
+            # Handle classes
+            if inspect.isclass(member):
                 if member in self._done:
-                    child = self._done[member]
-                    assert isinstance(child, nodes.ClassDef)
+                    class_node = self._done[member]
                 else:
-                    child = object_build_class(node, member)
-                    # recursion
-                    self.object_build(child, member)
-            elif inspect.ismethoddescriptor(member):
-                child: nodes.NodeNG = object_build_methoddescriptor(node, member)
-            elif inspect.isdatadescriptor(member):
-                child = object_build_datadescriptor(node, member)
-            elif isinstance(member, _CONSTANTS):
-                if alias in node.special_attributes:
-                    continue
-                child = nodes.const_factory(member)
-            elif inspect.isroutine(member):
-                # This should be called for Jython, where some builtin
-                # methods aren't caught by isbuiltin branch.
-                child = _build_from_function(node, member, self._module)
-            elif _safe_has_attribute(member, "__all__"):
-                child: nodes.NodeNG = build_module(alias)
-                # recursion
-                self.object_build(child, member)
-            else:
-                # create an empty node so that the name is actually defined
-                child: nodes.NodeNG = build_dummy(member)
-            if child not in node.locals.get(alias, ()):
-                node.add_local_node(child, alias)
-        return None
-
+                    class_node = object_build_class(node, member)
+                    self._done[member] = class_node
+                    self.object_build(class_node, member)
+                node.set_local(name, class_node)
+                continue
+        
+            # Handle method descriptors
+            if IS_PYPY and isinstance(member, type(property.fget)):
+                node_type = object_build_methoddescriptor(node, member)
+                node.set_local(name, node_type)
+                continue
+        
+            # Handle data descriptors
+            if inspect.isdatadescriptor(member):
+                desc_node = object_build_datadescriptor(node, member)
+                node.set_local(name, desc_node)
+                continue
+        
+            # Handle constants
+            if isinstance(member, _CONSTANTS):
+                node.set_local(name, nodes.const_factory(member))
+                continue
+        
+            # Create a dummy node for other types
+            attach_dummy_node(node, name, member)
     def imported_member(self, node, member, name: str) -> bool:
         """verify this is not an imported class or handle it"""
         # /!\ some classes like ExtensionClass doesn't have a __module__
