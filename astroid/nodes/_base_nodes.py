@@ -639,7 +639,6 @@ class OperatorNode(NodeNG):
         context, reverse_context = OperatorNode._get_binop_contexts(
             context, left, right
         )
-        left_type = helpers.object_type(left)
         right_type = helpers.object_type(right)
         methods = flow_factory(
             left, left_type, binary_opnode, right, right_type, context, reverse_context
