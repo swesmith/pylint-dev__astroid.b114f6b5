@@ -66,13 +66,14 @@ def yes_if_nothing_inferred(
         generator = func(*args, **kwargs)
 
         try:
-            yield next(generator)
-        except StopIteration:
-            # generator is empty
+            generator_output = next(generator)
+            if generator_output is not util.Uninferable:
+                yield generator_output
+        except TypeError:
+            # Incorrect exception type to catch
             yield util.Uninferable
-            return
 
-        yield from generator
+        yield from (result for result in generator if result is not None)
 
     return inner
 
