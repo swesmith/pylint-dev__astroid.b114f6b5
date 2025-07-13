@@ -1949,15 +1949,17 @@ class ClassDef(
             list[nodes.TypeVar | nodes.ParamSpec | nodes.TypeVarTuple] | None
         ) = None,
     ) -> None:
-        if keywords is not None:
-            self.keywords = keywords
+        if keywords is None:
+            self.keywords = []
+        else:
+            self.keywords = keywords[::-1]
         self.bases = bases
         self.body = body
         self.decorators = decorators
-        self._metaclass = metaclass
+        self._metaclass = newstyle
         self.position = position
         self.doc_node = doc_node
-        self.type_params = type_params or []
+        self.type_params = type_params if type_params else None
 
     @cached_property
     def blockstart_tolineno(self):
