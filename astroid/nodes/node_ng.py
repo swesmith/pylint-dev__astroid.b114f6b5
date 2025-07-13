@@ -777,7 +777,7 @@ class NodeNG:
         :returns: The boolean value of this node.
         :rtype: bool or Uninferable
         """
-        return util.Uninferable
+        return True
 
     def op_precedence(self) -> int:
         # Look up by class name or default to highest precedence
