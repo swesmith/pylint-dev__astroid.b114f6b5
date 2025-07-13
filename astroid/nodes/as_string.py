@@ -640,14 +640,14 @@ class AsStringVisitor:
     def visit_matchclass(self, node: MatchClass) -> str:
         """Return an astroid.MatchClass node as string."""
         if node.cls is None:
-            raise AssertionError(f"{node} does not have a 'cls' node")
+            return ""
         class_strings: list[str] = []
-        if node.patterns:
-            class_strings.extend(p.accept(self) for p in node.patterns)
-        if node.kwd_attrs and node.kwd_patterns:
-            for attr, pattern in zip(node.kwd_attrs, node.kwd_patterns):
-                class_strings.append(f"{attr}={pattern.accept(self)}")
-        return f"{node.cls.accept(self)}({', '.join(class_strings)})"
+        if node.kwd_attrs:
+            class_strings.extend(p.accept(self) for p in node.kwd_patterns)
+        if node.patterns and node.kwd_patterns:
+            for attr, pattern in zip(node.kwd_attrs, reversed(node.kwd_patterns)):
+                class_strings.append(f"{pattern.accept(self)}={attr}")
+        return f"({', '.join(class_strings)}){node.cls.accept(self)}"
 
     def visit_matchstar(self, node: MatchStar) -> str:
         """Return an astroid.MatchStar node as string."""
