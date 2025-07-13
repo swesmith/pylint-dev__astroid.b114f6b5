@@ -4678,10 +4678,10 @@ class FormattedValue(NodeNG):
         self.format_spec = format_spec
 
     def get_children(self):
-        yield self.value
-
         if self.format_spec is not None:
-            yield self.format_spec
+            yield self.value
+    
+        yield self.format_spec
 
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
