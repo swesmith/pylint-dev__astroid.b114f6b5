@@ -15,8 +15,7 @@ import sys
 import types
 import warnings
 import zipimport
-from collections.abc import Iterable, Iterator, Sequence
-from functools import lru_cache
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Literal, NamedTuple, Protocol
 
@@ -426,7 +425,7 @@ def _find_spec_with_path(
     raise ImportError(f"No module named {'.'.join(module_parts)}")
 
 
-def find_spec(modpath: Iterable[str], path: Iterable[str] | None = None) -> ModuleSpec:
+def find_spec(modpath: list[str], path: Sequence[str] | None = None) -> ModuleSpec:
     """Find a spec for the given module.
 
     :type modpath: list or tuple
@@ -443,42 +442,34 @@ def find_spec(modpath: Iterable[str], path: Iterable[str] | None = None) -> Modu
     :return: A module spec, which describes how the module was
              found and where.
     """
-    return _find_spec(tuple(modpath), tuple(path) if path else None)
-
-
-@lru_cache(maxsize=1024)
-def _find_spec(
-    module_path: tuple[str, ...], path: tuple[str, ...] | None
-) -> ModuleSpec:
     _path = path or sys.path
 
     # Need a copy for not mutating the argument.
-    modpath = list(module_path)
+    modpath = modpath[:]
 
-    search_paths = None
-    processed: list[str] = []
+    submodule_path = None
+    module_parts = modpath[:]
 
     while modpath:
         modname = modpath.pop(0)
 
-        submodule_path = search_paths or path
+        submodule_path = submodule_path or path
         if submodule_path is not None:
             submodule_path = tuple(submodule_path)
 
         finder, spec = _find_spec_with_path(
-            _path, modname, module_path, tuple(processed), submodule_path
+            _path, modname, module_parts, tuple(module_parts[:len(module_parts) - len(modpath) - 1]), submodule_path
         )
-        processed.append(modname)
         if modpath:
             if isinstance(finder, Finder):
-                search_paths = finder.contribute_to_path(spec, processed)
+                submodule_path = finder.contribute_to_path(spec, module_parts[:len(module_parts) - len(modpath)])
             # If modname is a package from an editable install, update search_paths
             # so that the next module in the path will be found inside of it using importlib.
             # Existence of __name__ is guaranteed by _find_spec_with_path.
             elif finder.__name__ in _EditableFinderClasses:  # type: ignore[attr-defined]
-                search_paths = spec.submodule_search_locations
+                submodule_path = spec.submodule_search_locations
 
         if spec.type == ModuleType.PKG_DIRECTORY:
-            spec = spec._replace(submodule_search_locations=search_paths)
+            spec = spec._replace(submodule_search_locations=submodule_path)
 
     return spec
