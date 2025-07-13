@@ -94,16 +94,6 @@ def infer_func_form(
         except AttributeError as exc:
             # Handle attributes of NamedTuples
             if not enum:
-                attributes = []
-                fields = _get_namedtuple_fields(node)
-                if fields:
-                    fields_node = extract_node(fields)
-                    attributes = [
-                        _infer_first(const, context).value for const in fields_node.elts
-                    ]
-
-            # Handle attributes of Enums
-            else:
                 # Enums supports either iterator of (name, value) pairs
                 # or mappings.
                 if hasattr(names, "items") and isinstance(names.items, list):
@@ -118,18 +108,26 @@ def infer_func_form(
                     # be mixed.
                     if all(isinstance(const, nodes.Tuple) for const in names.elts):
                         attributes = [
-                            _infer_first(const.elts[0], context).value
-                            for const in names.elts
-                            if isinstance(const, nodes.Tuple)
+                            _infer_first(const, context).value for const in names.elts
                         ]
                     else:
                         attributes = [
-                            _infer_first(const, context).value for const in names.elts
+                            _infer_first(const.elts[0], context).value
+                            for const in names.elts
+                            if isinstance(const, nodes.Tuple)
                         ]
                 else:
                     raise AttributeError from exc
                 if not attributes:
                     raise AttributeError from exc
+            else:
+                attributes = []
+                fields = _get_namedtuple_fields(node)
+                if fields:
+                    fields_node = extract_node(fields)
+                    attributes = [
+                        _infer_first(const, context).value for const in fields_node.elts
+                    ]
     except (AttributeError, InferenceError) as exc:
         raise UseInferenceDefault from exc
 
@@ -164,7 +162,6 @@ def infer_func_form(
         fake_node.attrname = attr
         class_node.instance_attrs[attr] = [fake_node]
     return class_node, name, attributes
-
 
 def _has_namedtuple_base(node):
     """Predicate for class inference tip.
