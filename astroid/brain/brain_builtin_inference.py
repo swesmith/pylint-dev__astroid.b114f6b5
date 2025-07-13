@@ -951,7 +951,6 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
         )
 
     default = nodes.Const(None)
-    values = call.positional_arguments[0]
     try:
         inferred_values = next(values.infer(context=context))
     except (InferenceError, StopIteration):
@@ -967,8 +966,6 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
             if not isinstance(element, accepted_iterable_elements):
                 # Fallback to an empty dict
                 return _build_dict_with_elements([])
-
-        elements_with_value = [(element, default) for element in elements]
         return _build_dict_with_elements(elements_with_value)
     if isinstance(inferred_values, nodes.Const) and isinstance(
         inferred_values.value, (str, bytes)
@@ -978,7 +975,6 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
         ]
         return _build_dict_with_elements(elements_with_value)
     if isinstance(inferred_values, nodes.Dict):
-        keys = inferred_values.itered()
         for key in keys:
             if not isinstance(key, accepted_iterable_elements):
                 # Fallback to an empty dict
@@ -989,7 +985,6 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
 
     # Fallback to an empty dictionary
     return _build_dict_with_elements([])
-
 
 def _infer_copy_method(
     node: nodes.Call, context: InferenceContext | None = None, **kwargs: Any
