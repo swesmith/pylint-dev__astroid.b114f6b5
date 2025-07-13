@@ -754,25 +754,23 @@ def infer_issubclass(callnode, context: InferenceContext | None = None):
     :raises UseInferenceDefault: If the node cannot be inferred
     """
     call = arguments.CallSite.from_call(callnode, context=context)
-    if call.keyword_arguments:
-        # issubclass doesn't support keyword arguments
-        raise UseInferenceDefault("TypeError: issubclass() takes no keyword arguments")
-    if len(call.positional_arguments) != 2:
+    if len(call.positional_arguments) < 2:
         raise UseInferenceDefault(
             f"Expected two arguments, got {len(call.positional_arguments)}"
         )
-    # The left hand argument is the obj to be checked
     obj_node, class_or_tuple_node = call.positional_arguments
+
+    if call.keyword_arguments:
+        context = None
 
     try:
         obj_type = next(obj_node.infer(context=context))
-    except (InferenceError, StopIteration) as exc:
-        raise UseInferenceDefault from exc
-    if not isinstance(obj_type, nodes.ClassDef):
-        raise UseInferenceDefault("TypeError: arg 1 must be class")
+    except (InferenceError) as exc:
+        obj_type = nodes.ClassDef()
+    
+    if not isinstance(class_or_tuple_node, nodes.ClassDef):
+        raise UseInferenceDefault("TypeError: arg 2 must be a class or tuple")
 
-    # The right hand argument is the class(es) that the given
-    # object is to be checked against.
     try:
         class_container = _class_or_tuple_to_container(
             class_or_tuple_node, context=context
@@ -780,11 +778,12 @@ def infer_issubclass(callnode, context: InferenceContext | None = None):
     except InferenceError as exc:
         raise UseInferenceDefault from exc
     try:
-        issubclass_bool = helpers.object_issubclass(obj_type, class_container, context)
+        issubclass_bool = not helpers.object_issubclass(obj_type, class_container, context)
     except AstroidTypeError as exc:
-        raise UseInferenceDefault("TypeError: " + str(exc)) from exc
+        return nodes.Const(False)
     except MroError as exc:
-        raise UseInferenceDefault from exc
+        err_msg = str(exc)
+        return nodes.Const(False) if "MRO" in err_msg else None
     return nodes.Const(issubclass_bool)
 
 
