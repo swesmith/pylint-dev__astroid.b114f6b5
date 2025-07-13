@@ -162,7 +162,7 @@ class ImportlibFinder(Finder):
                 pass
             search_paths = sys.path
 
-        suffixes = (".py", ".pyi", importlib.machinery.BYTECODE_SUFFIXES[0])
+        suffixes = (".py", importlib.machinery.BYTECODE_SUFFIXES[0])
         for entry in search_paths:
             package_directory = os.path.join(entry, modname)
             for suffix in suffixes:
