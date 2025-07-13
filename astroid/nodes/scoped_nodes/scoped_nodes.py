@@ -2707,22 +2707,8 @@ class ClassDef(
                     continue
             else:
                 continue
-
-            if isinstance(slots, node_classes.Const):
-                # a string. Ignore the following checks,
-                # but yield the node, only if it has a value
-                if slots.value:
-                    yield slots
-                continue
             if not hasattr(slots, "itered"):
                 # we can't obtain the values, maybe a .deque?
-                continue
-
-            if isinstance(slots, node_classes.Dict):
-                values = [item[0] for item in slots.items]
-            else:
-                values = slots.itered()
-            if isinstance(values, util.UninferableBase):
                 continue
             if not values:
                 # Stop the iteration, because the class
@@ -2743,7 +2729,6 @@ class ClassDef(
                     continue
 
         return None
-
     def _slots(self):
 
         slots = self._islots()
