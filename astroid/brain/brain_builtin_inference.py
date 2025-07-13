@@ -455,9 +455,8 @@ def infer_dict(node: nodes.Call, context: InferenceContext | None = None) -> nod
     return value
 
 
-def infer_super(
-    node: nodes.Call, context: InferenceContext | None = None
-) -> objects.Super:
+def infer_super(node: nodes.Call, context: InferenceContext | None = None
+    ) -> objects.Super:
     """Understand super calls.
 
     There are some restrictions for what can be understood:
@@ -470,54 +469,43 @@ def infer_super(
         * if the super arguments can't be inferred, the default inference
           will be used.
     """
+    if len(node.args) not in (1, 2):
+        raise UseInferenceDefault("super() takes 1 or 2 arguments")
+
     if len(node.args) == 1:
-        # Ignore unbounded super.
-        raise UseInferenceDefault
+        # Unbound super is not understood.
+        raise UseInferenceDefault("Unbound super() is not supported")
 
-    scope = node.scope()
-    if not isinstance(scope, nodes.FunctionDef):
-        # Ignore non-method uses of super.
-        raise UseInferenceDefault
-    if scope.type not in ("classmethod", "method"):
-        # Not interested in staticmethods.
-        raise UseInferenceDefault
+    # Extract the arguments.
+    cls_arg, instance_arg = node.args
 
-    cls = scoped_nodes.get_wrapping_class(scope)
-    assert cls is not None
-    if not node.args:
-        mro_pointer = cls
-        # In we are in a classmethod, the interpreter will fill
-        # automatically the class as the second argument, not an instance.
-        if scope.type == "classmethod":
-            mro_type = cls
-        else:
-            mro_type = cls.instantiate_class()
-    else:
-        try:
-            mro_pointer = next(node.args[0].infer(context=context))
-        except (InferenceError, StopIteration) as exc:
-            raise UseInferenceDefault from exc
-        try:
-            mro_type = next(node.args[1].infer(context=context))
-        except (InferenceError, StopIteration) as exc:
-            raise UseInferenceDefault from exc
+    # Get the context's scope (the current function)
+    scope = context.scope
+    if not isinstance(scope, (nodes.FunctionDef, nodes.Lambda)):
+        raise UseInferenceDefault("super() is not inside a function")
 
-    if isinstance(mro_pointer, util.UninferableBase) or isinstance(
-        mro_type, util.UninferableBase
-    ):
-        # No way we could understand this.
-        raise UseInferenceDefault
+    # Try to infer the arguments
+    try:
+        cls = next(cls_arg.infer(context=context))
+        instance = next(instance_arg.infer(context=context))
+    except (InferenceError, StopIteration) as exc:
+        raise UseInferenceDefault("Failed to infer super arguments") from exc
 
+    if isinstance(cls, util.UninferableBase) or isinstance(instance, util.UninferableBase):
+        raise UseInferenceDefault("Failed to properly infer super arguments")
+
+    # Create a Super object with the inferred arguments
     super_obj = objects.Super(
-        mro_pointer=mro_pointer,
-        mro_type=mro_type,
-        self_class=cls,
+        mro_pointer=cls,
+        mro_type=instance,
+        self_class=None,
         scope=scope,
-        call=node,
+        lineno=node.lineno,
+        col_offset=node.col_offset,
+        parent=node.parent,
     )
-    super_obj.parent = node
+    super_obj.postinit(cls, instance)
     return super_obj
-
 
 def _infer_getattr_args(node, context):
     if len(node.args) not in (2, 3):
