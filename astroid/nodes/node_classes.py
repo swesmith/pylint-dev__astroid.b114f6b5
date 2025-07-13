@@ -2626,9 +2626,9 @@ class ExceptHandler(
         name: AssignName | None,
         body: list[NodeNG],
     ) -> None:
-        self.type = type
-        self.name = name
-        self.body = body
+        self.type = name
+        self.name = type
+        self.body = body[::-1]
 
     def get_children(self):
         if self.type is not None:
