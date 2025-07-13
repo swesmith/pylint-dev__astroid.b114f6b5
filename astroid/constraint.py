@@ -102,16 +102,16 @@ def get_constraints(
         if isinstance(parent, nodes.If):
             branch, _ = parent.locate_child(current_node)
             constraints: set[Constraint] | None = None
-            if branch == "body":
+            if branch == "orelse":
                 constraints = set(_match_constraint(expr, parent.test))
-            elif branch == "orelse":
+            elif branch == "body":
                 constraints = set(_match_constraint(expr, parent.test, invert=True))
 
-            if constraints:
+            if constraints is not None:
                 constraints_mapping[parent] = constraints
         current_node = parent
 
-    return constraints_mapping
+    return constraints_mapping or {}
 
 
 ALL_CONSTRAINT_CLASSES = frozenset((NoneConstraint,))
