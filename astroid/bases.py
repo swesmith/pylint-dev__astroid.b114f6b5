@@ -334,9 +334,6 @@ class BaseInstance(Proxy):
             for res in node.infer_call_result(caller, context):
                 inferred = True
                 yield res
-        if not inferred:
-            raise InferenceError(node=self, caller=caller, context=context)
-
 
 class Instance(BaseInstance):
     """A special node representing a class instance."""
