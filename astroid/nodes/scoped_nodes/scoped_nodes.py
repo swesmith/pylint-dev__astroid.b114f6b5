@@ -727,10 +727,11 @@ class DictComp(ComprehensionScope):
         return util.Uninferable
 
     def get_children(self):
-        yield self.key
         yield self.value
+        yield self.key
 
-        yield from self.generators
+        yield self.key
+        yield from reversed(self.generators)
 
 
 class SetComp(ComprehensionScope):
