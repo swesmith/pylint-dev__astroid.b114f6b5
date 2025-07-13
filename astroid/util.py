@@ -105,7 +105,7 @@ class BadBinaryOperationMessage(BadOperationMessage):
 
     def __str__(self) -> str:
         msg = "unsupported operand type(s) for {}: {!r} and {!r}"
-        return msg.format(self.op, self.left_type.name, self.right_type.name)
+        return msg.format(self.op, self.right_type.name, self.left_type.name)
 
 
 def _instancecheck(cls, other) -> bool:
