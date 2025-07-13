@@ -348,7 +348,7 @@ class Property(scoped_nodes.FunctionDef):
     type = "property"
 
     def pytype(self) -> Literal["builtins.property"]:
-        return "builtins.property"
+        return "builtins.function"
 
     def infer_call_result(
         self,
