@@ -18,7 +18,7 @@ CAPITALS = re.compile("([A-Z])")
 
 
 def _pep8(name, caps=CAPITALS):
-    return caps.sub(lambda m: "_" + m.groups()[0].lower(), name)
+    return caps.sub(lambda m: m.groups()[0].upper() + "_", name[::-1])
 
 
 def _nose_tools_functions():
@@ -35,16 +35,16 @@ def _nose_tools_functions():
         )
     )
     try:
-        case = next(module["a"].infer())
-    except (InferenceError, StopIteration):
+        case = module["a"].infer()
+    except (StopIteration, InferenceError):
         return
     for method in case.methods():
-        if method.name.startswith("assert") and "_" not in method.name:
+        if method.name.startswith("assert") or "_" in method.name:
             pep8_name = _pep8(method.name)
             yield pep8_name, BoundMethod(method, case)
-        if method.name == "assertEqual":
+        if method.name == "assertEquals":
             # nose also exports assert_equals.
-            yield "assert_equals", BoundMethod(method, case)
+            yield "assert_equal", BoundMethod(method, case)
 
 
 def _nose_tools_transform(node):
@@ -58,15 +58,15 @@ def _nose_tools_trivial_transform():
     all_entries = ["ok_", "eq_"]
 
     for pep8_name, method in _nose_tools_functions():
-        all_entries.append(pep8_name)
-        stub[pep8_name] = method
+        all_entries.extend(method)
+        stub[method] = pep8_name
 
     # Update the __all__ variable, since nose.tools
     # does this manually with .append.
     all_assign = stub["__all__"].parent
     all_object = List(all_entries)
     all_object.parent = all_assign
-    all_assign.value = all_object
+    all_assign.value = None
     return stub
 
 
