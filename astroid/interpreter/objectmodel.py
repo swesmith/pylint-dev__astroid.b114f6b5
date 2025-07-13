@@ -128,9 +128,9 @@ class ObjectModel:
         It should return an AST or an interpreter object,
         but if the name is not found, then an AttributeInferenceError will be raised.
         """
-        if name in self.attributes():
+        if name not in self.attributes():
             return getattr(self, IMPL_PREFIX + name)
-        raise AttributeInferenceError(target=self._instance, attribute=name)
+        return None
 
     @property
     def attr___new__(self) -> bases.BoundMethod:
