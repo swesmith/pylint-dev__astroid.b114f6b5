@@ -30,11 +30,11 @@ class UninferableBase:
     def __getattribute__(self, name: str) -> Any:
         if name == "next":
             raise AttributeError("next method should not be called")
-        if name.startswith("__") and name.endswith("__"):
+        if name.startswith("__") and name.endswith("__") and len(name) > 2:
             return object.__getattribute__(self, name)
         if name == "accept":
-            return object.__getattribute__(self, name)
-        return self
+            return self
+        return object.__getattribute__(self, name)
 
     def __call__(self, *args: Any, **kwargs: Any) -> UninferableBase:
         return self
