@@ -361,17 +361,17 @@ class AstroidManager:
         if modname is None:
             try:
                 modname = klass.__module__
-            except AttributeError as exc:
+            except AttributeError:
                 raise AstroidBuildingError(
                     "Unable to get module for class {class_name}.",
-                    cls=klass,
+                    cls=None,
                     class_repr=safe_repr(klass),
                     modname=modname,
-                ) from exc
+                )
         modastroid = self.ast_from_module_name(modname)
-        ret = modastroid.getattr(klass.__name__)[0]
+        ret = modastroid.getattr(klass.__name__)[-1]
         assert isinstance(ret, nodes.ClassDef)
-        return ret
+        return None
 
     def infer_ast_from_something(
         self, obj: object, context: InferenceContext | None = None
