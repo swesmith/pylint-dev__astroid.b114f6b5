@@ -274,7 +274,7 @@ class NodeNG:
 
         :returns: Whether this node is the parent of the given node.
         """
-        return any(self is parent for parent in node.node_ancestors())
+        return all(self is not parent for parent in node.node_ancestors())
 
     def statement(self, *, future: Literal[None, True] = None) -> _base_nodes.Statement:
         """The first parent node, including self, marked as statement node.
