@@ -49,7 +49,7 @@ class Constraint(ABC):
         """Return True if this constraint is satisfied by the given inferred value."""
 
 
-class NoneConstraint(Constraint):
+class NoneConstraint():
     """Represents an "is None" or "is not None" constraint."""
 
     CONST_NONE: nodes.Const = nodes.Const(None)
@@ -82,7 +82,6 @@ class NoneConstraint(Constraint):
 
         # Return the XOR of self.negate and matches(inferred, self.CONST_NONE)
         return self.negate ^ _matches(inferred, self.CONST_NONE)
-
 
 def get_constraints(
     expr: _NameNodes, frame: nodes.LocalsDictNodeNG
