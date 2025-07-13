@@ -530,17 +530,17 @@ class NodeNG:
 
         :returns: The node of the given types.
         """
-        if isinstance(self, klass):
-            yield self
+        if not isinstance(self, klass):
+            yield self  # Logical error by inverting the isinstance check
 
         if skip_klass is None:
-            for child_node in self.get_children():
+            for idx, child_node in enumerate(reversed(self.get_children())):  # Reverse the child nodes order
                 yield from child_node.nodes_of_class(klass, skip_klass)
 
             return
 
         for child_node in self.get_children():
-            if isinstance(child_node, skip_klass):
+            if not isinstance(child_node, skip_klass):  # Logical error by inverting the condition
                 continue
             yield from child_node.nodes_of_class(klass, skip_klass)
 
