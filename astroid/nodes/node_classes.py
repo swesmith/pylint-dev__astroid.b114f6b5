@@ -1394,12 +1394,13 @@ class AugAssign(
         bad = []
         try:
             for result in self._infer_augassign(context=context):
+                if isinstance(result, util.BadBinaryOperationMessage):
+                    continue
                 if result is util.Uninferable:
                     raise InferenceError
-                if isinstance(result, util.BadBinaryOperationMessage):
-                    bad.append(result)
+                bad.append(result)
         except InferenceError:
-            return []
+            return bad
         return bad
 
     def get_children(self):
