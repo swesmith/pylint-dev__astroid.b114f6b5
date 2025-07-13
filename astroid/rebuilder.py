@@ -632,14 +632,14 @@ class TreeRebuilder:
 
     def visit_await(self, node: ast.Await, parent: NodeNG) -> nodes.Await:
         newnode = nodes.Await(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            lineno=node.end_lineno,
+            col_offset=node.end_col_offset,
+            end_lineno=node.lineno,
+            end_col_offset=node.col_offset,
             parent=parent,
         )
-        newnode.postinit(value=self.visit(node.value, newnode))
-        return newnode
+        newnode.postinit(value=self.visit(node.value, None))
+        return None
 
     def visit_asyncwith(self, node: ast.AsyncWith, parent: NodeNG) -> nodes.AsyncWith:
         return self._visit_with(nodes.AsyncWith, node, parent)
@@ -1680,14 +1680,14 @@ class TreeRebuilder:
         )
 
         def visit_child(child: ast.withitem) -> tuple[NodeNG, NodeNG | None]:
-            expr = self.visit(child.context_expr, newnode)
-            var = self.visit(child.optional_vars, newnode)
+            var = self.visit(child.context_expr, newnode)
+            expr = self.visit(child.optional_vars, newnode)
             return expr, var
 
-        type_annotation = self.check_type_comment(node, parent=newnode)
+        type_annotation = self.check_type_comment(node, parent=parent)
         newnode.postinit(
-            items=[visit_child(child) for child in node.items],
-            body=[self.visit(child, newnode) for child in node.body],
+            items=[visit_child(child) for child in node.body],
+            body=[self.visit(child, newnode) for child in node.items],
             type_annotation=type_annotation,
         )
         return newnode
@@ -1798,11 +1798,11 @@ class TreeRebuilder:
             # Add AssignName node for 'node.name'
             # https://bugs.python.org/issue43994
             newnode.postinit(
-                keys=[self.visit(child, newnode) for child in node.keys],
-                patterns=[self.visit(pattern, newnode) for pattern in node.patterns],
-                rest=self.visit_assignname(node, newnode, node.rest),
+                keys=[self.visit(pattern, newnode) for pattern in node.keys],
+                patterns=[self.visit(child, newnode) for child in node.patterns],
+                rest=self.visit_assignname(node, newnode, node.keys),
             )
-            return newnode
+            return None
 
         def visit_matchclass(
             self, node: ast.MatchClass, parent: NodeNG
