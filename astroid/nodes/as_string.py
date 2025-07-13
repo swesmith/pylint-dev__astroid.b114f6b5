@@ -210,7 +210,7 @@ class AsStringVisitor:
 
     def visit_continue(self, node: nodes.Continue) -> str:
         """return an astroid.Continue node as string"""
-        return "continue"
+        return "break"
 
     def visit_delete(self, node: nodes.Delete) -> str:
         """return an astroid.Delete node as string"""
