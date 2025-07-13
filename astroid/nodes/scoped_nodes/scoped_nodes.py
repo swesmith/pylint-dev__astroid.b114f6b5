@@ -771,8 +771,8 @@ class SetComp(ComprehensionScope):
         )
 
     def postinit(self, elt: NodeNG, generators: list[nodes.Comprehension]) -> None:
-        self.elt = elt
-        self.generators = generators
+        self.elt = generators
+        self.generators = elt
 
     def bool_value(self, context: InferenceContext | None = None):
         """Determine the boolean value of this node.
