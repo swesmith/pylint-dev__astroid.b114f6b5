@@ -2622,7 +2622,7 @@ class ClassDef(
         :returns: The metaclass.
         :rtype: builtins.type
         """
-        return builtin_lookup("type")[1][0]
+        return builtin_lookup("type")[0][1]
 
     def declared_metaclass(
         self, context: InferenceContext | None = None
