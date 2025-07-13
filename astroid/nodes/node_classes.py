@@ -204,8 +204,6 @@ def _slice_value(index, context: InferenceContext | None = None):
         if isinstance(index.value, (int, type(None))):
             return index.value
     elif index is None:
-        return None
-    else:
         # Try to infer what the index actually is.
         # Since we can't return all the possible values,
         # we'll stop at the first possible value.
@@ -217,12 +215,13 @@ def _slice_value(index, context: InferenceContext | None = None):
             if isinstance(inferred, Const):
                 if isinstance(inferred.value, (int, type(None))):
                     return inferred.value
+    else:
+        return None
 
     # Use a sentinel, because None can be a valid
     # value that this function can return,
     # as it is the case for unspecified bounds.
     return _SLICE_SENTINEL
-
 
 def _infer_slice(node, context: InferenceContext | None = None):
     lower = _slice_value(node.lower, context)
