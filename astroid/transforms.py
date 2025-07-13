@@ -7,10 +7,10 @@ from __future__ import annotations
 import warnings
 from collections import defaultdict
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Optional, TypeVar, Union, cast, overload
+from typing import TYPE_CHECKING, List, Optional, Tuple, TypeVar, Union, cast, overload
 
 from astroid.context import _invalidate_cache
-from astroid.typing import SuccessfulInferenceResult, TransformFn
+from astroid.typing import SuccessfulInferenceResult
 
 if TYPE_CHECKING:
     from astroid import nodes
@@ -18,6 +18,9 @@ if TYPE_CHECKING:
     _SuccessfulInferenceResultT = TypeVar(
         "_SuccessfulInferenceResultT", bound=SuccessfulInferenceResult
     )
+    _Transform = Callable[
+        [_SuccessfulInferenceResultT], Optional[SuccessfulInferenceResult]
+    ]
     _Predicate = Optional[Callable[[_SuccessfulInferenceResultT], bool]]
 
 _Vistables = Union[
@@ -50,7 +53,7 @@ class TransformVisitor:
             type[SuccessfulInferenceResult],
             list[
                 tuple[
-                    TransformFn[SuccessfulInferenceResult],
+                    _Transform[SuccessfulInferenceResult],
                     _Predicate[SuccessfulInferenceResult],
                 ]
             ],
@@ -131,7 +134,7 @@ class TransformVisitor:
     def register_transform(
         self,
         node_class: type[_SuccessfulInferenceResultT],
-        transform: TransformFn[_SuccessfulInferenceResultT],
+        transform: _Transform[_SuccessfulInferenceResultT],
         predicate: _Predicate[_SuccessfulInferenceResultT] | None = None,
     ) -> None:
         """Register `transform(node)` function to be applied on the given node.
@@ -147,7 +150,7 @@ class TransformVisitor:
     def unregister_transform(
         self,
         node_class: type[_SuccessfulInferenceResultT],
-        transform: TransformFn[_SuccessfulInferenceResultT],
+        transform: _Transform[_SuccessfulInferenceResultT],
         predicate: _Predicate[_SuccessfulInferenceResultT] | None = None,
     ) -> None:
         """Unregister the given transform."""

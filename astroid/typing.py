@@ -5,22 +5,16 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Generator
-from typing import (
-    TYPE_CHECKING,
-    Any,
-    Generic,
-    Protocol,
-    TypedDict,
-    TypeVar,
-    Union,
-)
+from typing import TYPE_CHECKING, Any, TypedDict, TypeVar, Union
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
     from astroid import bases, exceptions, nodes, transforms, util
-    from astroid.context import InferenceContext
     from astroid.interpreter._import import spec
+
+
+_NodesT = TypeVar("_NodesT", bound="nodes.NodeNG")
 
 
 class InferenceErrorInfo(TypedDict):
@@ -30,6 +24,9 @@ class InferenceErrorInfo(TypedDict):
 
     node: nodes.NodeNG
     context: InferenceContext | None
+
+
+InferFn = Callable[..., Any]
 
 
 class AstroidManagerBrain(TypedDict):
@@ -52,11 +49,6 @@ SuccessfulInferenceResult = Union["nodes.NodeNG", "bases.Proxy"]
 _SuccessfulInferenceResultT = TypeVar(
     "_SuccessfulInferenceResultT", bound=SuccessfulInferenceResult
 )
-_SuccessfulInferenceResultT_contra = TypeVar(
-    "_SuccessfulInferenceResultT_contra",
-    bound=SuccessfulInferenceResult,
-    contravariant=True,
-)
 
 ConstFactoryResult = Union[
     "nodes.List",
@@ -78,20 +70,3 @@ InferBinaryOp = Callable[
     ],
     Generator[InferenceResult],
 ]
-
-
-class InferFn(Protocol, Generic[_SuccessfulInferenceResultT_contra]):
-    def __call__(
-        self,
-        node: _SuccessfulInferenceResultT_contra,
-        context: InferenceContext | None = None,
-        **kwargs: Any,
-    ) -> Iterator[InferenceResult]: ...  # pragma: no cover
-
-
-class TransformFn(Protocol, Generic[_SuccessfulInferenceResultT]):
-    def __call__(
-        self,
-        node: _SuccessfulInferenceResultT,
-        infer_function: InferFn[_SuccessfulInferenceResultT] = ...,
-    ) -> _SuccessfulInferenceResultT | None: ...  # pragma: no cover

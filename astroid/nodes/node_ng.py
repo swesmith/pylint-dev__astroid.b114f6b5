@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import pprint
-import sys
 import warnings
 from collections.abc import Generator, Iterator
 from functools import cached_property
@@ -36,15 +35,8 @@ from astroid.nodes.const import OP_PRECEDENCE
 from astroid.nodes.utils import Position
 from astroid.typing import InferenceErrorInfo, InferenceResult, InferFn
 
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-
-
 if TYPE_CHECKING:
-    from astroid.nodes import _base_nodes
-
+    from astroid import nodes
 
 # Types for 'NodeNG.nodes_of_class()'
 _NodesT = TypeVar("_NodesT", bound="NodeNG")
@@ -85,7 +77,7 @@ class NodeNG:
     _other_other_fields: ClassVar[tuple[str, ...]] = ()
     """Attributes that contain AST-dependent fields."""
     # instance specific inference function infer(node, context)
-    _explicit_inference: InferFn[Self] | None = None
+    _explicit_inference: InferFn | None = None
 
     def __init__(
         self,
@@ -143,11 +135,10 @@ class NodeNG:
         if self._explicit_inference is not None:
             # explicit_inference is not bound, give it self explicitly
             try:
-                for result in self._explicit_inference(
-                    self,  # type: ignore[arg-type]
-                    context,
-                    **kwargs,
-                ):
+                if context is None:
+                    yield from self._explicit_inference(self, context, **kwargs)
+                    return
+                for result in self._explicit_inference(self, context, **kwargs):
                     context.nodes_inferred += 1
                     yield result
                 return
