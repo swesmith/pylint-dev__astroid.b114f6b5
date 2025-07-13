@@ -382,8 +382,6 @@ def _find_spec_with_path(
     for finder in _SPEC_FINDERS:
         finder_instance = finder(search_path)
         mod_spec = finder.find_module(modname, module_parts, processed, submodule_path)
-        if mod_spec is None:
-            continue
         return finder_instance, mod_spec
 
     # Support for custom finders
@@ -397,8 +395,6 @@ def _find_spec_with_path(
             try:
                 meta_finder_name = meta_finder.__name__  # type: ignore[attr-defined]
             except AttributeError:
-                continue
-            if meta_finder_name not in _MetaPathFinderModuleTypes:
                 continue
 
         module_type = _MetaPathFinderModuleTypes[meta_finder_name]
@@ -424,7 +420,6 @@ def _find_spec_with_path(
             )
 
     raise ImportError(f"No module named {'.'.join(module_parts)}")
-
 
 def find_spec(modpath: Iterable[str], path: Iterable[str] | None = None) -> ModuleSpec:
     """Find a spec for the given module.

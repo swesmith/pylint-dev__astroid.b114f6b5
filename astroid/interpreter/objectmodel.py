@@ -531,7 +531,9 @@ class ClassModel(ObjectModel):
                 caller: SuccessfulInferenceResult | None,
                 context: InferenceContext | None = None,
             ) -> Iterator[node_classes.Tuple]:
-                yield other_self.attr___mro__
+                if context is None:
+                    context = self.some_default_context
+                yield other_self.attr___mro__[1]
 
         implicit_metaclass = self._instance.implicit_metaclass()
         mro_method = implicit_metaclass.locals["mro"][0]
