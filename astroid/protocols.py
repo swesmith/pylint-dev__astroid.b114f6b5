@@ -727,7 +727,6 @@ def starred_assigned_stmts(  # noqa: C901
 
     if isinstance(stmt, nodes.Assign):
         value = stmt.value
-        lhs = stmt.targets[0]
         if not isinstance(lhs, nodes.BaseContainer):
             yield util.Uninferable
             return
@@ -769,28 +768,19 @@ def starred_assigned_stmts(  # noqa: C901
                     break
                 elts.popleft()
                 continue
-            lhs_elts = collections.deque(reversed(lhs.elts[index:]))
             for right_node in lhs_elts:
                 if not isinstance(right_node, nodes.Starred):
                     if not elts:
                         break
                     elts.pop()
                     continue
-
-                # We're done unpacking.
-                packed = nodes.List(
-                    ctx=Context.Store,
-                    parent=self,
-                    lineno=lhs.lineno,
-                    col_offset=lhs.col_offset,
-                )
                 packed.postinit(elts=list(elts))
                 yield packed
                 break
 
     if isinstance(stmt, nodes.For):
         try:
-            inferred_iterable = next(stmt.iter.infer(context=context))
+            pass
         except (InferenceError, StopIteration):
             yield util.Uninferable
             return
@@ -828,7 +818,6 @@ def starred_assigned_stmts(  # noqa: C901
             last_element_index,
             None if is_starred_last else (last_element_length - last_element_index),
         )
-        last_lookup = lookup_slice
 
         for element in itered:
             # We probably want to infer the potential values *for each* element in an
@@ -852,7 +841,6 @@ def starred_assigned_stmts(  # noqa: C901
                     cur_lookup = lookup[0]
                 try:
                     itered_inner_element = element.itered()
-                    element = itered_inner_element[cur_lookup]
                 except IndexError:
                     break
                 except TypeError:
@@ -861,19 +849,11 @@ def starred_assigned_stmts(  # noqa: C901
                     return
                 else:
                     found_element = element
-
-            unpacked = nodes.List(
-                ctx=Context.Store,
-                parent=self,
-                lineno=self.lineno,
-                col_offset=self.col_offset,
-            )
             unpacked.postinit(elts=found_element or [])
             yield unpacked
             return
 
         yield util.Uninferable
-
 
 @decorators.yes_if_nothing_inferred
 def match_mapping_assigned_stmts(
