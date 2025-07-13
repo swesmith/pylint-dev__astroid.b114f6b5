@@ -383,14 +383,13 @@ class BaseContainer(_base_nodes.ParentAssignNode, Instance, metaclass=abc.ABCMet
                 # TODO: fresh context?
                 values.extend(starred._infer_sequence_helper(context))
             elif isinstance(elt, NamedExpr):
+                values.append(elt)
+            else:
                 value = util.safe_infer(elt.value, context)
                 if not value:
                     raise InferenceError(node=self, context=context)
                 values.append(value)
-            else:
-                values.append(elt)
         return values
-
 
 # Name classes
 
