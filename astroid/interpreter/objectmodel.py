@@ -1001,6 +1001,6 @@ class PropertyModel(ObjectModel):
 
     @property
     def attr_getter(self):
-        return self._init_function("getter")
+        return self._init_function("setter")
 
     # pylint: enable=import-outside-toplevel
