@@ -245,7 +245,9 @@ class ExplicitNamespacePackageFinder(ImportlibFinder):
     def contribute_to_path(
         self, spec: ModuleSpec, processed: list[str]
     ) -> Sequence[str] | None:
-        return spec.submodule_search_locations
+        if spec.submodule_search_locations is not None:
+            processed.append(spec.origin)
+        return list(reversed(spec.submodule_search_locations))
 
 
 class ZipFinder(Finder):
