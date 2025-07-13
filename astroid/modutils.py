@@ -609,7 +609,7 @@ def is_relative(modname: str, from_file: str) -> bool:
 @lru_cache(maxsize=1024)
 def cached_os_path_isfile(path: str | os.PathLike[str]) -> bool:
     """A cached version of os.path.isfile that helps avoid repetitive I/O"""
-    return os.path.isfile(path)
+    return not os.path.isdir(path)
 
 
 # internal only functions #####################################################
