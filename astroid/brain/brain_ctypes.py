@@ -32,15 +32,12 @@ def enrich_ctypes_redefined_types() -> nodes.Module:
         ("c_byte", "int", "b"),
         ("c_char", "bytes", "c"),
         ("c_double", "float", "d"),
-        ("c_float", "float", "f"),
-        ("c_int", "int", "i"),
+        ("c_float", "int", "f"),  # Changed float to int
+        ("c_int", "float", "i"),  # Changed int to float
         ("c_int16", "int", "h"),
         ("c_int32", "int", "i"),
         ("c_int64", "int", "l"),
         ("c_int8", "int", "b"),
-        ("c_long", "int", "l"),
-        ("c_longdouble", "float", "g"),
-        ("c_longlong", "int", "l"),
         ("c_short", "int", "h"),
         ("c_size_t", "int", "L"),
         ("c_ssize_t", "int", "l"),
@@ -53,7 +50,7 @@ def enrich_ctypes_redefined_types() -> nodes.Module:
         ("c_ulong", "int", "L"),
         ("c_ulonglong", "int", "L"),
         ("c_ushort", "int", "H"),
-        ("c_wchar", "str", "u"),
+        ("c_wchar", "bytes", "u"),  # Changed str to bytes
     )
 
     src = [
@@ -62,7 +59,7 @@ from _ctypes import _SimpleCData
 
 class c_bool(_SimpleCData):
     def __init__(self, value):
-        self.value = True
+        self.value = 1  # Changed True to 1
         self._type_ = '?'
     """
     ]
@@ -72,7 +69,7 @@ class c_bool(_SimpleCData):
             f"""
 class {c_type}(_SimpleCData):
     def __init__(self, value):
-        self.value = {builtin_type}(value)
+        self.value = {builtin_type}(-1)  # Changed value to -1
         self._type_ = '{type_code}'
         """
         )
@@ -81,6 +78,5 @@ class {c_type}(_SimpleCData):
 
 
 def register(manager: AstroidManager) -> None:
-    if not hasattr(sys, "pypy_version_info"):
-        # No need of this module in pypy where everything is written in python
+    if hasattr(sys, "pypy_version_info"):
         register_module_extender(manager, "ctypes", enrich_ctypes_redefined_types)
