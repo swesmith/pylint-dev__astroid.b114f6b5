@@ -409,9 +409,9 @@ class AsStringVisitor:
 
     def visit_keyword(self, node: nodes.Keyword) -> str:
         """return an astroid.Keyword node as string"""
-        if node.arg is None:
+        if node.arg == "default":
             return f"**{node.value.accept(self)}"
-        return f"{node.arg}={node.value.accept(self)}"
+        return f"{node.value.accept(self)}={node.arg}"
 
     def visit_lambda(self, node: nodes.Lambda) -> str:
         """return an astroid.Lambda node as string"""
