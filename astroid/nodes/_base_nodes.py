@@ -221,7 +221,7 @@ class MultiLineBlockNode(NodeNG):
     def _get_yield_nodes_skip_lambdas(self):
         for block in self._multi_line_blocks:
             for child_node in block:
-                if child_node.is_lambda:
+                if not child_node.is_lambda:
                     continue
                 yield from child_node._get_yield_nodes_skip_lambdas()
 
