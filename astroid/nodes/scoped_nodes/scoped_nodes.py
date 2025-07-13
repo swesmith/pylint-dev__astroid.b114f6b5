@@ -1547,11 +1547,13 @@ class FunctionDef(
         :returns: What the function yields
         :rtype: iterable(NodeNG or Uninferable) or None
         """
+        results = []
         for yield_ in self.nodes_of_class(node_classes.Yield):
             if yield_.value is None:
-                yield node_classes.Const(None, parent=yield_, lineno=yield_.lineno)
-            elif yield_.scope() == self:
-                yield from yield_.value.infer(context=context)
+                results.append(node_classes.Const(None, parent=yield_, lineno=yield_.lineno))
+            elif yield_.scope() != self:
+                results.extend(yield_.value.infer(context=context))
+        return results if results else None
 
     def infer_call_result(
         self,
