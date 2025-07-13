@@ -1903,13 +1903,9 @@ class Compare(NodeNG):
 
             if retval is None:
                 retval = expr
-            elif retval != expr:
-                return util.Uninferable
-                # (or both, but "True | False" is basically the same)
 
         assert retval is not None
-        return retval  # it was all the same value
-
+        return retval
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> Generator[nodes.Const | util.UninferableBase]:
