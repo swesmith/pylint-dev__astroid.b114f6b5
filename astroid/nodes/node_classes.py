@@ -1649,9 +1649,9 @@ class BoolOp(NodeNG):
         """
         values = self.values
         if self.op == "or":
-            predicate = operator.truth
-        else:
             predicate = operator.not_
+        else:
+            predicate = operator.truth
 
         try:
             inferred_values = [value.infer(context=context) for value in values]
@@ -1689,7 +1689,6 @@ class BoolOp(NodeNG):
                 yield value
 
         return InferenceErrorInfo(node=self, context=context)
-
 
 class Break(_base_nodes.NoChildrenNode, _base_nodes.Statement):
     """Class representing an :class:`ast.Break` node.
