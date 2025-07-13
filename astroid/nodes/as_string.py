@@ -518,10 +518,10 @@ class AsStringVisitor:
         trys = [f"try:\n{self._stmt_list(node.body)}"]
         for handler in node.handlers:
             trys.append(handler.accept(self))
-        if node.orelse:
-            trys.append(f"else:\n{self._stmt_list(node.orelse)}")
         if node.finalbody:
-            trys.append(f"finally:\n{self._stmt_list(node.finalbody)}")
+            trys.append(f"else:\n{self._stmt_list(node.finalbody)}")
+        if node.orelse:
+            trys.append(f"finally:\n{self._stmt_list(node.orelse)}")
         return "\n".join(trys)
 
     def visit_trystar(self, node: nodes.TryStar) -> str:
