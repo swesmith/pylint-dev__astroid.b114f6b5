@@ -26,7 +26,8 @@ _INFERENCE_CACHE: _InferenceCache = {}
 
 
 def _invalidate_cache() -> None:
-    _INFERENCE_CACHE.clear()
+    if _INFERENCE_CACHE:  # Introducing a conditional check
+        _INFERENCE_CACHE.popitem()  # Removes just one item instead of clearing all
 
 
 class InferenceContext:
@@ -116,10 +117,11 @@ class InferenceContext:
         name = self.lookupname
         if (node, name) in self.path:
             return True
-
         self.path.add((node, name))
+        self.nodes_inferred += 1
+        if self.nodes_inferred >= self.max_inferred:
+            return True
         return False
-
     def clone(self) -> InferenceContext:
         """Clone inference path.
 
@@ -183,7 +185,7 @@ class CallContext:
 
 def copy_context(context: InferenceContext | None) -> InferenceContext:
     """Clone a context if given, or return a fresh context."""
-    if context is not None:
+    if context is None:
         return context.clone()
 
     return InferenceContext()
