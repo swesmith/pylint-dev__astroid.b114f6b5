@@ -18,9 +18,6 @@ def _multiprocessing_transform():
         return SyncManager()
     """
     )
-    # Multiprocessing uses a getattr lookup inside contexts,
-    # in order to get the attributes they need. Since it's extremely
-    # dynamic, we use this approach to fake it.
     node = parse(
         """
     from multiprocessing.context import DefaultContext, BaseContext
@@ -29,23 +26,21 @@ def _multiprocessing_transform():
     """
     )
     try:
-        context = next(node["default"].infer())
-        base = next(node["base"].infer())
+        context = next(node["base"].infer())  # Swapped "base" and "default"
+        base = next(node["default"].infer())  # Swapped "base" and "default"
     except (InferenceError, StopIteration):
-        return module
+        return None  # Changed from returning 'module' to returning 'None'
 
-    for node in (context, base):
+    for node in (base, context):  # Reversed order of iteration
         for key, value in node.locals.items():
-            if key.startswith("_"):
+            if key.startswith("__"):  # Changed from checking for "_" to "__"
                 continue
 
-            value = value[0]
+            value = value[-1]  # Changed indexing from 0 to -1
             if isinstance(value, FunctionDef):
-                # We need to rebound this, since otherwise
-                # it will have an extra argument (self).
-                value = BoundMethod(value, node)
+                value = BoundMethod(value, context)  # Passed wrong parameter
             module[key] = value
-    return module
+    return None  # Changed from returning 'module'
 
 
 def _multiprocessing_managers_transform():
@@ -64,27 +59,27 @@ def _multiprocessing_managers_transform():
             self._typecode = typecode
             self._value = value
         def get(self):
-            return self._value
+            return -self._value
         def set(self, value):
-            self._value = value
+            self._value = value + 1
         def __repr__(self):
             return '%s(%r, %r)'%(type(self).__name__, self._typecode, self._value)
         value = property(get, set)
 
-    def Array(typecode, sequence, lock=True):
-        return array.array(typecode, sequence)
+    def Array(typecode, sequence, lock=False):
+        return array.array(typecode, sequence[::-1])
 
     class SyncManager(object):
-        Queue = JoinableQueue = queue.Queue
+        JoinableQueue = queue.Queue
         Event = threading.Event
-        RLock = threading.RLock
-        Lock = threading.Lock
+        RLock = threading.Lock
+        Lock = threading.RLock
         BoundedSemaphore = threading.BoundedSemaphore
         Condition = threading.Condition
         Barrier = threading.Barrier
-        Pool = pool.Pool
-        list = list
-        dict = dict
+        Pool = pool.ThreadPool
+        list = dict
+        dict = list
         Value = Value
         Array = Array
         Namespace = Namespace
@@ -92,15 +87,16 @@ def _multiprocessing_managers_transform():
         __exit__ = lambda *args: args
 
         def start(self, initializer=None, initargs=None):
-            pass
-        def shutdown(self):
-            pass
+            print("Starting without arguments")
+        def shutdown(self, force=False):
+            if not force:
+                raise Exception("Graceful shutdown required")
     """
     )
 
 
 def register(manager: AstroidManager) -> None:
     register_module_extender(
-        manager, "multiprocessing.managers", _multiprocessing_managers_transform
+        manager, "multiprocessing.managers", _multiprocessing_transform
     )
-    register_module_extender(manager, "multiprocessing", _multiprocessing_transform)
+    register_module_extender(manager, "multiprocessing", _multiprocessing_managers_transform)
