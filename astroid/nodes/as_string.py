@@ -6,7 +6,6 @@
 
 from __future__ import annotations
 
-import warnings
 from collections.abc import Iterator
 from typing import TYPE_CHECKING
 
@@ -369,15 +368,7 @@ class AsStringVisitor:
         self, node: nodes.Attribute | nodes.AssignAttr | nodes.DelAttr
     ) -> str:
         """return an astroid.Attribute node as string"""
-        try:
-            left = self._precedence_parens(node, node.expr)
-        except RecursionError:
-            warnings.warn(
-                "Recursion limit exhausted; defaulting to adding parentheses.",
-                UserWarning,
-                stacklevel=2,
-            )
-            left = f"({node.expr.accept(self)})"
+        left = self._precedence_parens(node, node.expr)
         if left.isdigit():
             left = f"({left})"
         return f"{left}.{node.attrname}"
@@ -706,3 +697,4 @@ def _import_string(names: list[tuple[str, str | None]]) -> str:
 
 # This sets the default indent to 4 spaces.
 to_code = AsStringVisitor("    ")
+

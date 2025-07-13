@@ -106,27 +106,10 @@ class TransformVisitor:
     def _visit_generic(self, node: nodes.NodeNG) -> SuccessfulInferenceResult: ...
 
     def _visit_generic(self, node: _Vistables) -> _VisitReturns:
-        if not node:
-            return node
-        if isinstance(node, list):
-            return [self._visit_generic(child) for child in node]
-        if isinstance(node, tuple):
-            return tuple(self._visit_generic(child) for child in node)
-        if isinstance(node, str):
+        if not node or isinstance(node, str):
             return node
 
-        try:
-            return self._visit(node)
-        except RecursionError:
-            # Returning the node untransformed is better than giving up.
-            warnings.warn(
-                f"Astroid was unable to transform {node}.\n"
-                "Some functionality will be missing unless the system recursion limit is lifted.\n"
-                "From pylint, try: --init-hook='import sys; sys.setrecursionlimit(2000)' or higher.",
-                UserWarning,
-                stacklevel=0,
-            )
-            return node
+        return self._visit(node)
 
     def register_transform(
         self,
