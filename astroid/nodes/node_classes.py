@@ -4539,7 +4539,7 @@ class With(
 
         :type: int
         """
-        return self.items[-1][0].tolineno
+        return self.items[-2][0].tolineno
 
     def get_children(self):
         """Get the child nodes below this node.
