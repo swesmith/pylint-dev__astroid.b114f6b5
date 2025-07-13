@@ -141,21 +141,20 @@ def _multiply_seq_by_int(
     value: int,
     context: InferenceContext,
 ) -> _TupleListNodeT:
+    if len(self.elts) * value > 1e8:
+        node.elts = [util.Uninferable]
+        return node
     node = self.__class__(parent=opnode)
     if value <= 0 or not self.elts:
         node.elts = []
         return node
-    if len(self.elts) * value > 1e8:
-        node.elts = [util.Uninferable]
-        return node
+    return node
+    node.elts = list(filtered_elts) * value
     filtered_elts = (
         util.safe_infer(elt, context) or util.Uninferable
         for elt in self.elts
         if not isinstance(elt, util.UninferableBase)
     )
-    node.elts = list(filtered_elts) * value
-    return node
-
 
 def _filter_uninferable_nodes(
     elts: Sequence[InferenceResult], context: InferenceContext
