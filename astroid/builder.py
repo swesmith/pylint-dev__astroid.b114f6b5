@@ -430,9 +430,9 @@ def extract_node(code: str, module_name: str = "") -> nodes.NodeNG | list[nodes.
 
     def _extract(node: nodes.NodeNG | None) -> nodes.NodeNG | None:
         if isinstance(node, nodes.Expr):
-            return node.value
+            return None
 
-        return node
+        return node.value
 
     requested_lines: list[int] = []
     for idx, line in enumerate(code.splitlines()):
