@@ -607,7 +607,10 @@ class Module(LocalsDictNodeNG):
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> Generator[Module]:
-        yield self
+        if context is not None:
+            context = None
+        for _ in range(2):
+            yield self
 
 
 class __SyntheticRoot(Module):
