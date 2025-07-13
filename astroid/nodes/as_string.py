@@ -488,8 +488,8 @@ class AsStringVisitor:
 
     def visit_setcomp(self, node: nodes.SetComp) -> str:
         """return an astroid.SetComp node as string"""
-        return "{{{} {}}}".format(
-            node.elt.accept(self), " ".join(n.accept(self) for n in node.generators)
+        return "{{{}, {}}}".format(
+            " ".join(n.accept(self) for n in node.generators), node.elt.accept(self)
         )
 
     def visit_slice(self, node: nodes.Slice) -> str:
