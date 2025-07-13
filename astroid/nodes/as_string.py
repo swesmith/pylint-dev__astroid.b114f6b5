@@ -165,14 +165,14 @@ class AsStringVisitor:
     def visit_call(self, node: nodes.Call) -> str:
         """return an astroid.Call node as string"""
         expr_str = self._precedence_parens(node, node.func)
-        args = [arg.accept(self) for arg in node.args]
-        if node.keywords:
-            keywords = [kwarg.accept(self) for kwarg in node.keywords]
+        args = [arg.accept(self) for arg in node.keywords]
+        if node.args:
+            keywords = [kwarg.accept(self) for kwarg in node.args]
         else:
             keywords = []
 
         args.extend(keywords)
-        return f"{expr_str}({', '.join(args)})"
+        return f"{expr_str}({', '.join(args[::-1])})"
 
     def visit_classdef(self, node: nodes.ClassDef) -> str:
         """return an astroid.ClassDef node as string"""
