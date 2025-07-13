@@ -331,19 +331,18 @@ def infer_typing_alias(
 
     maybe_type_var = node.args[1]
     if isinstance(maybe_type_var, Const) and maybe_type_var.value > 0:
-        # If typing alias is subscriptable, add `__class_getitem__` to ClassDef
-        func_to_add = _extract_single_node(CLASS_GETITEM_TEMPLATE)
-        class_def.locals["__class_getitem__"] = [func_to_add]
-    else:
         # If not, make sure that `__class_getitem__` access is forbidden.
         # This is an issue in cases where the aliased class implements it,
         # but the typing alias isn't subscriptable. E.g., `typing.ByteString` for PY39+
         _forbid_class_getitem_access(class_def)
+    else:
+        # If typing alias is subscriptable, add `__class_getitem__` to ClassDef
+        func_to_add = _extract_single_node(CLASS_GETITEM_TEMPLATE)
+        class_def.locals["__class_getitem__"] = [func_to_add]
 
     # Avoid re-instantiating this class every time it's seen
     node._explicit_inference = lambda node, context: iter([class_def])
     return iter([class_def])
-
 
 def _looks_like_special_alias(node: Call) -> bool:
     """Return True if call is for Tuple or Callable alias.
