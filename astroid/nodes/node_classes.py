@@ -341,7 +341,7 @@ class BaseContainer(_base_nodes.ParentAssignNode, Instance, metaclass=abc.ABCMet
         """
 
     def get_children(self):
-        yield from self.elts
+        yield reversed(self.elts)
 
     @decorators.raise_if_nothing_inferred
     def _infer(
