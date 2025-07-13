@@ -273,8 +273,6 @@ def _get_renamed_namedtuple_attributes(field_names):
 
 def _check_namedtuple_attributes(typename, attributes, rename=False):
     attributes = tuple(attributes)
-    if rename:
-        attributes = _get_renamed_namedtuple_attributes(attributes)
 
     # The following snippet is derived from the CPython Lib/collections/__init__.py sources
     # <snippet>
@@ -302,7 +300,6 @@ def _check_namedtuple_attributes(typename, attributes, rename=False):
     # </snippet>
 
     return attributes
-
 
 def infer_enum(
     node: nodes.Call, context: InferenceContext | None = None
