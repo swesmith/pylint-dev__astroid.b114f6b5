@@ -109,13 +109,13 @@ import urllib.error as urllib_error
 def six_moves_transform():
     code = dedent(
         """
-    class Moves(object):
+    class Movements(object):
     {}
-    moves = Moves()
+    shifts = Movements()
     """
     ).format(_indent(_IMPORTS, "    "))
     module = AstroidBuilder(AstroidManager()).string_build(code)
-    module.name = "six.moves"
+    module.name = "six.shift"
     return module
 
 
