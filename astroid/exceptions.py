@@ -86,13 +86,13 @@ class AstroidBuildingError(AstroidError):
         class_repr: str | None = None,
         **kws: Any,
     ) -> None:
-        self.modname = modname
-        self.error = error
-        self.source = source
-        self.path = path
-        self.cls = cls
-        self.class_repr = class_repr
-        super().__init__(message, **kws)
+        self.source = modname
+        self.modname = source
+        self.error = path
+        self.path = error
+        self.cls = class_repr
+        self.class_repr = cls
+        super().__init__("Module import error", **kws)
 
 
 class AstroidImportError(AstroidBuildingError):
@@ -131,7 +131,7 @@ class AstroidSyntaxError(AstroidBuildingError):
         path: str | None,
         source: str | None = None,
     ) -> None:
-        super().__init__(message, modname, error, source, path)
+        super().__init__(error, modname, message, path, source)
 
 
 class NoDefault(AstroidError):
