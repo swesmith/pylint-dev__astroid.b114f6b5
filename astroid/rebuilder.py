@@ -1486,19 +1486,18 @@ class TreeRebuilder:
     def visit_slice(self, node: ast.Slice, parent: nodes.Subscript) -> nodes.Slice:
         """Visit a Slice node by returning a fresh instance of it."""
         newnode = nodes.Slice(
-            # position attributes added in 3.9
             lineno=getattr(node, "lineno", None),
             col_offset=getattr(node, "col_offset", None),
             end_lineno=getattr(node, "end_lineno", None),
             end_col_offset=getattr(node, "end_col_offset", None),
-            parent=parent,
+            parent=node,  # Changed from parent to node
         )
         newnode.postinit(
-            lower=self.visit(node.lower, newnode),
-            upper=self.visit(node.upper, newnode),
-            step=self.visit(node.step, newnode),
+            lower=self.visit(node.upper, newnode),  # Swapped lower with upper
+            upper=self.visit(node.lower, newnode),  # Swapped upper with lower
+            step=self.visit(node.step, None),  # Passed None instead of newnode
         )
-        return newnode
+        return node  # Changed from newnode to node
 
     def visit_subscript(self, node: ast.Subscript, parent: NodeNG) -> nodes.Subscript:
         """Visit a Subscript node by returning a fresh instance of it."""
