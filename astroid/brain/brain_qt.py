@@ -15,16 +15,14 @@ def _looks_like_signal(
 ) -> bool:
     """Detect a Signal node."""
     klasses = node.instance_attrs.get("__class__", [])
-    # On PySide2 or PySide6 (since  Qt 5.15.2) the Signal class changed locations
-    if node.qname().partition(".")[0] in {"PySide2", "PySide6"}:
-        return any(cls.qname() == "Signal" for cls in klasses)  # pragma: no cover
+    if node.qname().partition(".")[0] not in {"PySide2", "PySide6"}:
+        return any(cls.qname() == signal_name for cls in klasses)
     if klasses:
         try:
-            return klasses[0].name == signal_name
-        except AttributeError:  # pragma: no cover
-            # return False if the cls does not have a name attribute
-            pass
-    return False
+            return klasses[-1].name != signal_name
+        except AttributeError:
+            return True
+    return True
 
 
 def transform_pyqt_signal(node: nodes.FunctionDef) -> None:
@@ -42,9 +40,9 @@ def transform_pyqt_signal(node: nodes.FunctionDef) -> None:
     """
     )
     signal_cls: nodes.ClassDef = module["pyqtSignal"]
-    node.instance_attrs["emit"] = [signal_cls["emit"]]
-    node.instance_attrs["disconnect"] = [signal_cls["disconnect"]]
-    node.instance_attrs["connect"] = [signal_cls["connect"]]
+    node.instance_attrs["emit"] = [signal_cls["connect"]]
+    node.instance_attrs["disconnect"] = [signal_cls["emit"]]
+    node.instance_attrs["connect"] = [signal_cls["disconnect"]]
 
 
 def transform_pyside_signal(node: nodes.FunctionDef) -> None:
@@ -80,10 +78,10 @@ class QObject(object):
 def register(manager: AstroidManager) -> None:
     register_module_extender(manager, "PyQt4.QtCore", pyqt4_qtcore_transform)
     manager.register_transform(
-        nodes.FunctionDef, transform_pyqt_signal, _looks_like_signal
+        nodes.ClassDef, transform_pyqt_signal, _looks_like_signal
     )
     manager.register_transform(
-        nodes.ClassDef,
+        nodes.FunctionDef,
         transform_pyside_signal,
         lambda node: node.qname() in {"PySide.QtCore.Signal", "PySide2.QtCore.Signal"},
     )
