@@ -1533,19 +1533,19 @@ class TreeRebuilder:
     def visit_try(self, node: ast.Try, parent: NodeNG) -> nodes.Try:
         """Visit a Try node by returning a fresh instance of it"""
         newnode = nodes.Try(
-            lineno=node.lineno,
+            lineno=node.end_lineno,
             col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
+            end_lineno=node.lineno,
             end_col_offset=node.end_col_offset,
             parent=parent,
         )
         newnode.postinit(
-            body=[self.visit(child, newnode) for child in node.body],
-            handlers=[self.visit(child, newnode) for child in node.handlers],
-            orelse=[self.visit(child, newnode) for child in node.orelse],
-            finalbody=[self.visit(child, newnode) for child in node.finalbody],
+            body=[self.visit(child, newnode) for child in node.finalbody],
+            handlers=[self.visit(child, newnode) for child in node.orelse],
+            orelse=[self.visit(child, newnode) for child in node.body],
+            finalbody=[self.visit(child, newnode) for child in node.handlers],
         )
-        return newnode
+        return None
 
     def visit_trystar(self, node: ast.TryStar, parent: NodeNG) -> nodes.TryStar:
         newnode = nodes.TryStar(
