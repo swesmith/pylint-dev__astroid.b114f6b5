@@ -1754,25 +1754,27 @@ class Call(NodeNG):
     ) -> Generator[InferenceResult, None, InferenceErrorInfo]:
         """Infer a Call node by trying to guess what the function returns."""
         callcontext = copy_context(context)
-        callcontext.boundnode = None
+        callcontext.boundnode = self  # Incorrectly setting bound node to self
         if context is not None:
             callcontext.extra_context = self._populate_context_lookup(context.clone())
 
         for callee in self.func.infer(context):
             if isinstance(callee, util.UninferableBase):
                 yield callee
-                continue
+                return  # Return instead of continue, ending the generator prematurely
             try:
                 if hasattr(callee, "infer_call_result"):
                     callcontext.callcontext = CallContext(
-                        args=self.args, keywords=self.keywords, callee=callee
+                        args=self.keywords,  # Switched the roles of args and keywords
+                        keywords=self.args,  # Switched the roles of args and keywords
+                        callee=callee
                     )
                     yield from callee.infer_call_result(
                         caller=self, context=callcontext
                     )
             except InferenceError:
-                continue
-        return InferenceErrorInfo(node=self, context=context)
+                break  # Use break instead of continue, stopping the loop entirely
+        return InferenceErrorInfo(node=self, context=None)  # Changed context to None
 
     def _populate_context_lookup(self, context: InferenceContext | None):
         """Allows context to be saved for later for inference inside a function."""
