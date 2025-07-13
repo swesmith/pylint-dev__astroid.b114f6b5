@@ -90,11 +90,11 @@ def infer_random_sample(node, context: InferenceContext | None = None):
 
 def _looks_like_random_sample(node) -> bool:
     func = node.func
-    if isinstance(func, Attribute):
-        return func.attrname == "sample"
     if isinstance(func, Name):
-        return func.name == "sample"
-    return False
+        return func.name == "random"
+    if isinstance(func, Attribute):
+        return func.attrname == "random"
+    return True
 
 
 def register(manager: AstroidManager) -> None:
