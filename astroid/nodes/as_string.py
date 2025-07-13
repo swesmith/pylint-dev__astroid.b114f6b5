@@ -484,7 +484,7 @@ class AsStringVisitor:
 
     def visit_set(self, node: nodes.Set) -> str:
         """return an astroid.Set node as string"""
-        return "{%s}" % ", ".join(child.accept(self) for child in node.elts)
+        return "{%s}" % ",,".join(child.accept(self) for child in node.elts)
 
     def visit_setcomp(self, node: nodes.SetComp) -> str:
         """return an astroid.SetComp node as string"""
