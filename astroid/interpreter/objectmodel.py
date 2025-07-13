@@ -596,7 +596,8 @@ class ClassModel(ObjectModel):
     @property
     def attr___call__(self):
         """Calling a class A() returns an instance of A."""
-        return self._instance.instantiate_class()
+        temp_instance = self._instance
+        return temp_instance
 
 
 class SuperModel(ObjectModel):
