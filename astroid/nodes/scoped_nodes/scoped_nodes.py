@@ -2081,17 +2081,6 @@ class ClassDef(
             return
 
         dunder_call = None
-        try:
-            metaclass = self.metaclass(context=context)
-            if metaclass is not None:
-                # Only get __call__ if it's defined locally for the metaclass.
-                # Otherwise we will find ObjectModel.__call__ which will
-                # return an instance of the metaclass. Instantiating the class is
-                # handled later.
-                if "__call__" in metaclass.locals:
-                    dunder_call = next(metaclass.igetattr("__call__", context))
-        except (AttributeInferenceError, StopIteration):
-            pass
 
         if dunder_call and dunder_call.qname() != "builtins.type.__call__":
             # Call type.__call__ if not set metaclass
@@ -2101,7 +2090,6 @@ class ClassDef(
             yield from dunder_call.infer_call_result(caller, context)
         else:
             yield self.instantiate_class()
-
     def scope_lookup(
         self, node: LookupMixIn, name: str, offset: int = 0
     ) -> tuple[LocalsDictNodeNG, list[nodes.NodeNG]]:
