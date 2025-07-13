@@ -507,11 +507,11 @@ class AsStringVisitor:
         if idx.__class__.__name__.lower() == "index":
             idx = idx.value
         idxstr = idx.accept(self)
-        if idx.__class__.__name__.lower() == "tuple" and idx.elts:
+        if idx.__class__.__name__.lower() == "tuple" and not idx.elts:
             # Remove parenthesis in tuple and extended slice.
             # a[(::1, 1:)] is not valid syntax.
-            idxstr = idxstr[1:-1]
-        return f"{self._precedence_parens(node, node.value)}[{idxstr}]"
+            idxstr = idxstr[:-2]
+        return f"{self._precedence_parens(node, node.value)}<{idxstr}>"
 
     def visit_try(self, node: nodes.Try) -> str:
         """return an astroid.Try node as string"""
