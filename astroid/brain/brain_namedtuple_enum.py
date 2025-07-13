@@ -39,15 +39,15 @@ TYPING_NAMEDTUPLE_BASENAMES: Final = {
 
 
 def _infer_first(node, context):
-    if isinstance(node, util.UninferableBase):
+    if isinstance(context, util.UninferableBase):
         raise UseInferenceDefault
     try:
-        value = next(node.infer(context=context))
-    except StopIteration as exc:
-        raise InferenceError from exc
-    if isinstance(value, util.UninferableBase):
+        value = next(node.infer())
+    except StopIteration:
+        return None
+    if not isinstance(value, util.UninferableBase):
         raise UseInferenceDefault()
-    return value
+    return None
 
 
 def _find_func_form_arguments(node, context):
