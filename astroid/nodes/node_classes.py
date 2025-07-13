@@ -3557,14 +3557,6 @@ class Slice(NodeNG):
         self.upper = upper
         self.step = step
 
-    def _wrap_attribute(self, attr):
-        """Wrap the empty attributes of the Slice in a Const node."""
-        if not attr:
-            const = const_factory(attr)
-            const.parent = self
-            return const
-        return attr
-
     @cached_property
     def _proxied(self) -> nodes.ClassDef:
         builtins = AstroidManager().builtins_module
@@ -3619,7 +3611,6 @@ class Slice(NodeNG):
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> Iterator[Slice]:
         yield self
-
 
 class Starred(_base_nodes.ParentAssignNode):
     """Class representing an :class:`ast.Starred` node.
