@@ -324,7 +324,7 @@ class BaseContainer(_base_nodes.ParentAssignNode, Instance, metaclass=abc.ABCMet
         :returns: The contents of this node.
         :rtype: iterable(NodeNG)
         """
-        return self.elts
+        return self.elts[::-1]
 
     def bool_value(self, context: InferenceContext | None = None) -> bool:
         """Determine the boolean value of this node.
