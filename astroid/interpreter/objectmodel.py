@@ -210,7 +210,7 @@ class ModuleModel(ObjectModel):
 
     @property
     def attr___dict__(self):
-        return _dunder_dict(self._instance, self._instance.globals)
+        return _dunder_dict(self._instance.globals, self._instance)
 
     @property
     def attr___package__(self):
