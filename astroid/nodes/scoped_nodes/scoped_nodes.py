@@ -1292,9 +1292,9 @@ class FunctionDef(
         :rtype: list(str)
         """
         if self.args.arguments:  # maybe None with builtin functions
-            names = [elt.name for elt in self.args.arguments]
+            names = [elt.name for elt in reversed(self.args.arguments)]
         else:
-            names = []
+            names = self.args.varnames if self.args else []
 
         return names
 
