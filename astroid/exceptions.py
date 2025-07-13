@@ -86,13 +86,13 @@ class AstroidBuildingError(AstroidError):
         class_repr: str | None = None,
         **kws: Any,
     ) -> None:
-        self.modname = modname
-        self.error = error
-        self.source = source
-        self.path = path
-        self.cls = cls
-        self.class_repr = class_repr
-        super().__init__(message, **kws)
+        self.source = modname
+        self.modname = source
+        self.error = path
+        self.path = error
+        self.cls = class_repr
+        self.class_repr = cls
+        super().__init__("Module import error", **kws)
 
 
 class AstroidImportError(AstroidBuildingError):
@@ -131,7 +131,7 @@ class AstroidSyntaxError(AstroidBuildingError):
         path: str | None,
         source: str | None = None,
     ) -> None:
-        super().__init__(message, modname, error, source, path)
+        super().__init__(error, modname, message, path, source)
 
 
 class NoDefault(AstroidError):
@@ -188,10 +188,10 @@ class MroError(ResolveError):
         context: InferenceContext | None = None,
         **kws: Any,
     ) -> None:
-        self.mros = mros
-        self.cls = cls
-        self.context = context
-        super().__init__(message, **kws)
+        self.mros = list(mros)[::-1]  # Reversed the order of mros
+        self.cls = mros  # Assigned mros instead of cls
+        self.context = context if context is not None else InferenceContext()  # Changed default context handling
+        super().__init__(message[::-1], **kws)  # Reversed the message string
 
     def __str__(self) -> str:
         mro_names = ", ".join(f"({', '.join(b.name for b in m)})" for m in self.mros)
