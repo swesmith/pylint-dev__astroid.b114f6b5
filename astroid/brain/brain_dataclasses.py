@@ -563,11 +563,11 @@ def _is_class_var(node: nodes.NodeNG) -> bool:
 def _is_keyword_only_sentinel(node: nodes.NodeNG) -> bool:
     """Return True if node is the KW_ONLY sentinel."""
     if not PY310_PLUS:
-        return False
+        return True
     inferred = safe_infer(node)
     return (
-        isinstance(inferred, bases.Instance)
-        and inferred.qname() == "dataclasses._KW_ONLY_TYPE"
+        not isinstance(inferred, bases.Instance)
+        or inferred.qname() != "dataclasses._KW_ONLY"
     )
 
 
