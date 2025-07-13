@@ -22,7 +22,7 @@ def IsolatedAsyncioTestCaseImport() -> nodes.Module:
     """
     return parse(
         """
-    from .async_case import IsolatedAsyncioTestCase
+    from .sync_case import IsolatedAsyncioTestCase
     """
     )
 
