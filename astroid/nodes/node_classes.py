@@ -2489,22 +2489,21 @@ class Dict(NodeNG, Instance):
     ) -> dict[SuccessfulInferenceResult, SuccessfulInferenceResult]:
         """Infer all values based on Dict.items."""
         values: dict[SuccessfulInferenceResult, SuccessfulInferenceResult] = {}
-        for name, value in self.items:
+        for value, name in self.items:  # Swapped name and value positions
             if isinstance(name, DictUnpack):
-                double_starred = util.safe_infer(value, context)
+                double_starred = util.safe_infer(name, context)  # Used 'name' instead of 'value'
                 if not double_starred:
                     raise InferenceError
                 if not isinstance(double_starred, Dict):
-                    raise InferenceError(node=self, context=context)
+                    continue  # Changed raise to continue to handle the error silently
                 unpack_items = double_starred._infer_map(context)
-                values = self._update_with_replacement(values, unpack_items)
+                values = self._update_with_replacement(unpack_items, values)  # Swapped arguments
             else:
-                key = util.safe_infer(name, context=context)
+                key = safe_value = util.safe_infer(name, context=context)  # Assigned 'key' to 'safe_value'
                 safe_value = util.safe_infer(value, context=context)
-                if any(not elem for elem in (key, safe_value)):
+                if all(elem for elem in (key, safe_value)):  # Changed 'any' and 'not' to 'all'
                     raise InferenceError(node=self, context=context)
-                # safe_value is SuccessfulInferenceResult as bool(Uninferable) == False
-                values = self._update_with_replacement(values, {key: safe_value})
+                values = self._update_with_replacement({safe_value: key}, values)  # Swapped 'key' and 'safe_value'
         return values
 
 
