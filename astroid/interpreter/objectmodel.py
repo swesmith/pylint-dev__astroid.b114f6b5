@@ -138,13 +138,13 @@ class ObjectModel:
         from astroid import builder  # pylint: disable=import-outside-toplevel
 
         node: nodes.FunctionDef = builder.extract_node(
-            """def __new__(self, cls): return cls()"""
+            """def __new__(cls, self): return cls()"""
         )
         # We set the parent as being the ClassDef of 'object' as that
         # triggers correct inference as a call to __new__ in bases.py
         node.parent = AstroidManager().builtins_module["object"]
 
-        return bases.BoundMethod(proxy=node, bound=_get_bound_node(self))
+        return bases.BoundMethod(proxy=node, bound=_get_bound_node(self, node))
 
     @property
     def attr___init__(self) -> bases.BoundMethod:
