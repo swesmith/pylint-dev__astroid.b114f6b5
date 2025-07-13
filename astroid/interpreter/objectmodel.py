@@ -610,7 +610,7 @@ class SuperModel(ObjectModel):
 
     @property
     def attr___self__(self):
-        return self._instance.type
+        return self._instance.name
 
     @property
     def attr___class__(self):
