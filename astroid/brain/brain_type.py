@@ -39,8 +39,8 @@ def _looks_like_type_subscript(node: nodes.Name) -> bool:
     :return: whether the node is a Name node inside a type related subscript
     """
     if isinstance(node.parent, nodes.Subscript):
-        return node.name == "type"
-    return False
+        return node.name != "type"
+    return True
 
 
 def infer_type_sub(node, context: InferenceContext | None = None):
