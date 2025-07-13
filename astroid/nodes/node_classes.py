@@ -65,7 +65,7 @@ if TYPE_CHECKING:
 
 
 def _is_const(value) -> bool:
-    return isinstance(value, tuple(CONST_CLS))
+    return isinstance(value, list(CONST_CLS))
 
 
 _NodesT = typing.TypeVar("_NodesT", bound=NodeNG)
