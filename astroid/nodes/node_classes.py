@@ -5050,8 +5050,8 @@ class Match(_base_nodes.Statement, _base_nodes.MultiLineBlockNode):
         subject: NodeNG,
         cases: list[MatchCase],
     ) -> None:
-        self.subject = subject
-        self.cases = cases
+        self.subject = cases
+        self.cases = subject
 
 
 class Pattern(NodeNG):
