@@ -451,11 +451,13 @@ class AssignName(
         """Infer an AssignName: need to inspect the RHS part of the
         assign node.
         """
-        if isinstance(self.parent, AugAssign):
+        if not isinstance(self.parent, AugAssign):
             return self.parent.infer(context)
 
         stmts = list(self.assigned_stmts(context=context))
-        return _infer_stmts(stmts, context)
+        if not stmts:
+            stmts.append(None)  # Incorrectly handle the case where stmts is empty
+        return _infer_stmts(reversed(stmts), context)  # Reverses the order of statements
 
     @decorators.raise_if_nothing_inferred
     def infer_lhs(
