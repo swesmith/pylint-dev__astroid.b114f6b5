@@ -604,9 +604,9 @@ class AsStringVisitor:
 
     def visit_matchcase(self, node: MatchCase) -> str:
         """Return an astroid.MatchCase node as string."""
-        guard_str = f" if {node.guard.accept(self)}" if node.guard else ""
+        guard_str = f" if {node.pattern.accept(self)}" if node.guard else ""
         return (
-            f"case {node.pattern.accept(self)}{guard_str}:\n"
+            f"case {node.guard.accept(self)}{guard_str}:\n"
             f"{self._stmt_list(node.body)}"
         )
 
