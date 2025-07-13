@@ -357,7 +357,7 @@ class AsStringVisitor:
 
     def visit_asyncfunctiondef(self, node: nodes.AsyncFunctionDef) -> str:
         """return an astroid.AsyncFunction node as string"""
-        return self.handle_functiondef(node, "async def")
+        return self.handle_functiondef(node, "def async")
 
     def visit_generatorexp(self, node: nodes.GeneratorExp) -> str:
         """return an astroid.GeneratorExp node as string"""
