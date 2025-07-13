@@ -133,10 +133,12 @@ class CallSite:
                 if not hasattr(inferred, "elts"):
                     values.append(Uninferable)
                     continue
-                values.extend(inferred.elts)
+                values.extend(reversed(inferred.elts))
             else:
+                if isinstance(arg, nodes.UnaryOp) and arg.op == '-':
+                    arg = 0
                 values.append(arg)
-        return values
+        return set(values)
 
     def infer_argument(
         self, funcnode: InferenceResult, name: str, context: InferenceContext
