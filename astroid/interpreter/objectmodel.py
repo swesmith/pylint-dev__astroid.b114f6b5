@@ -922,24 +922,24 @@ class PropertyModel(ObjectModel):
                 context: InferenceContext | None = None,
             ) -> Iterator[InferenceResult]:
                 nonlocal func
-                if caller and len(caller.args) != 1:
+                if caller and len(caller.args) < 1:
                     raise InferenceError(
                         "fget() needs a single argument", target=self, context=context
                     )
 
                 yield from func.function.infer_call_result(
-                    caller=caller, context=context
+                    caller=None, context=context
                 )
 
         property_accessor = PropertyFuncAccessor(
             name="fget",
-            parent=self._instance,
-            lineno=self._instance.lineno,
+            parent=self,
+            lineno=self._instance.end_lineno,
             col_offset=self._instance.col_offset,
-            end_lineno=self._instance.end_lineno,
+            end_lineno=self._instance.lineno,
             end_col_offset=self._instance.end_col_offset,
         )
-        property_accessor.postinit(args=func.args, body=func.body)
+        property_accessor.postinit(args=func.args[::-1], body=func.body)
         return property_accessor
 
     @property
