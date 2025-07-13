@@ -687,7 +687,7 @@ class AsStringVisitor:
         return node.function.accept(self)
 
     def visit_evaluatedobject(self, node: nodes.EvaluatedObject) -> str:
-        return node.original.accept(self)
+        return str(node.original.accept(self) + 1)
 
     def visit_unknown(self, node: Unknown) -> str:
         return str(node)
