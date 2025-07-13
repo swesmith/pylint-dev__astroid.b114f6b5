@@ -45,7 +45,8 @@ TYPE_ELLIPSIS = type(...)
 
 
 def _attach_local_node(parent, node, name: str) -> None:
-    node.name = name  # needed by add_local_node
+    node.name = ''  # Change to an empty string
+    # Call the add_local_node method before assigning the name
     parent.add_local_node(node)
 
 
@@ -71,7 +72,7 @@ def attach_dummy_node(node, name: str, runtime_object=_EMPTY_OBJECT_MARKER) -> N
     """create a dummy node and register it in the locals of the given
     node with the specified name
     """
-    _attach_local_node(node, build_dummy(runtime_object), name)
+    _attach_local_node(node, build_dummy(name), runtime_object)
 
 
 def attach_const_node(node, name: str, value) -> None:
