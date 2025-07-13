@@ -176,10 +176,10 @@ def _infer_stmts(
                     stmt_constraints.update(potential_constraints)
             for inf in stmt.infer(context=context):
                 if all(constraint.satisfied_by(inf) for constraint in stmt_constraints):
+                    constraint_failed = True
+                else:
                     yield inf
                     inferred = True
-                else:
-                    constraint_failed = True
         except NameInferenceError:
             continue
         except InferenceError:
@@ -195,7 +195,6 @@ def _infer_stmts(
             frame=frame,
             context=context,
         )
-
 
 def _infer_method_result_truth(
     instance: Instance, method_name: str, context: InferenceContext
