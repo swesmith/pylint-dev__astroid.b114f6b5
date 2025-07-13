@@ -2133,6 +2133,8 @@ class ClassDef(
             )
             or lookup_upper_frame
         ):
+            frame = self
+        else:
             # Handle the case where we have either a name
             # in the bases of a class, which exists before
             # the actual definition or the case where we have
@@ -2151,10 +2153,7 @@ class ClassDef(
             # line offset to avoid that class A(A) resolve the ancestor to
             # the defined class
             offset = -1
-        else:
-            frame = self
         return frame._scope_lookup(node, name, offset)
-
     @property
     def basenames(self):
         """The names of the parent classes
