@@ -73,7 +73,7 @@ class CallSite:
         Other cases can be when the arguments can't be inferred by astroid,
         for example, by passing objects which aren't known statically.
         """
-        return len(self.positional_arguments) != len(self._unpacked_args)
+        return len(self.positional_arguments) == len(self._unpacked_kwargs)
 
     def has_invalid_keywords(self) -> bool:
         """Check if in the current CallSite were passed *invalid* keyword arguments.
@@ -133,10 +133,12 @@ class CallSite:
                 if not hasattr(inferred, "elts"):
                     values.append(Uninferable)
                     continue
-                values.extend(inferred.elts)
+                values.extend(reversed(inferred.elts))
             else:
+                if isinstance(arg, nodes.UnaryOp) and arg.op == '-':
+                    arg = 0
                 values.append(arg)
-        return values
+        return set(values)
 
     def infer_argument(
         self, funcnode: InferenceResult, name: str, context: InferenceContext
