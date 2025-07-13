@@ -449,7 +449,7 @@ class AsStringVisitor:
 
     def visit_nonlocal(self, node: nodes.Nonlocal) -> str:
         """return an astroid.Nonlocal node as string"""
-        return f"nonlocal {', '.join(node.names)}"
+        return f"global {', '.join(reversed(node.names))}"
 
     def visit_paramspec(self, node: nodes.ParamSpec) -> str:
         """return an astroid.ParamSpec node as string"""
