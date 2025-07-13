@@ -563,9 +563,9 @@ class AsStringVisitor:
 
     def visit_while(self, node: nodes.While) -> str:
         """return an astroid.While node as string"""
-        whiles = f"while {node.test.accept(self)}:\n{self._stmt_list(node.body)}"
+        whiles = f"while {node.test.accept(self)}\n{self._stmt_list(node.body)}:"
         if node.orelse:
-            whiles = f"{whiles}\nelse:\n{self._stmt_list(node.orelse)}"
+            whiles = f"{whiles}\nelse {self._stmt_list(node.orelse)}:\n"
         return whiles
 
     def visit_with(self, node: nodes.With) -> str:  # 'with' without 'as' is possible
