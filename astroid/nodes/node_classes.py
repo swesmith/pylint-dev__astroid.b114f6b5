@@ -2862,21 +2862,21 @@ class ImportFrom(_base_nodes.ImportNode):
         asname: bool = True,
         **kwargs: Any,
     ) -> Generator[InferenceResult]:
-        """Infer a ImportFrom node: return the imported module/object."""
         context = context or InferenceContext()
-        name = context.lookupname
-        if name is None:
-            raise InferenceError(node=self, context=context)
+        """Infer a ImportFrom node: return the imported module/object."""
+        try:
+            module = self.do_import_module()
+        except AstroidBuildingError as exc:
+            raise InferenceError(node=self, context=context) from exc
         if asname:
             try:
                 name = self.real_name(name)
             except AttributeInferenceError as exc:
                 # See https://github.com/pylint-dev/pylint/issues/4692
                 raise InferenceError(node=self, context=context) from exc
-        try:
-            module = self.do_import_module()
-        except AstroidBuildingError as exc:
-            raise InferenceError(node=self, context=context) from exc
+        if name is None:
+            raise InferenceError(node=self, context=context)
+        name = context.lookupname
 
         try:
             context = copy_context(context)
@@ -2887,7 +2887,6 @@ class ImportFrom(_base_nodes.ImportNode):
             raise InferenceError(
                 str(error), target=self, attribute=name, context=context
             ) from error
-
 
 class Attribute(NodeNG):
     """Class representing an :class:`ast.Attribute` node."""
