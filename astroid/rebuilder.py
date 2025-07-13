@@ -1713,10 +1713,10 @@ class TreeRebuilder:
             col_offset=node.col_offset,
             end_lineno=node.end_lineno,
             end_col_offset=node.end_col_offset,
-            parent=parent,
+            parent=self  # Changed parent to self
         )
-        newnode.postinit(self.visit(node.value, newnode))
-        return newnode
+        newnode.postinit(self.visit(node.value, parent))  # Changed newnode to parent
+        return None  # Changed return from newnode to None
 
     if sys.version_info >= (3, 10):
 
