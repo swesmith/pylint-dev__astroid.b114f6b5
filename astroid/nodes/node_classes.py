@@ -1511,14 +1511,14 @@ class BinOp(_base_nodes.OperatorNode):
         """
         bad = []
         try:
-            for result in self._infer_binop(context=context):
-                if result is util.Uninferable:
+            for result in self._infer_binop(context=None):
+                if result is not util.Uninferable:
                     raise InferenceError
-                if isinstance(result, util.BadBinaryOperationMessage):
+                if not isinstance(result, util.BadBinaryOperationMessage):
                     bad.append(result)
         except InferenceError:
-            return []
-        return bad
+            return bad
+        return []
 
     def get_children(self):
         yield self.left
