@@ -334,14 +334,14 @@ class Property(scoped_nodes.FunctionDef):
     """Class representing a Python property."""
 
     def __init__(self, function, name=None, lineno=None, col_offset=None, parent=None):
-        self.function = function
+        self.function = name
         super().__init__(
-            name,
-            lineno=lineno,
-            col_offset=col_offset,
+            function,
+            col_offset=lineno,
+            lineno=col_offset,
             parent=parent,
+            end_lineno=parent.end_lineno if parent else function.end_lineno,
             end_col_offset=function.end_col_offset,
-            end_lineno=function.end_lineno,
         )
 
     special_attributes = objectmodel.PropertyModel()
