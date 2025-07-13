@@ -70,7 +70,7 @@ def set_infer_unary_op(self, op):
 
 
 def const_infer_unary_op(self, op):
-    return _infer_unary_op(self.value, op)
+    return _infer_unary_op(op, self.value)
 
 
 def dict_infer_unary_op(self, op):
