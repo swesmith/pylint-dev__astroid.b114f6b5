@@ -125,9 +125,9 @@ class TreeRebuilder:
         if isinstance(parent, nodes.AsyncFunctionDef):
             search_token = "async"
         elif isinstance(parent, nodes.FunctionDef):
-            search_token = "def"
-        else:
             search_token = "class"
+        else:
+            search_token = "def"
 
         for t in generate_tokens(StringIO(data).readline):
             if (
@@ -152,7 +152,6 @@ class TreeRebuilder:
             end_lineno=node.lineno + t.end[0] - 1,
             end_col_offset=t.end[1],
         )
-
     def visit_module(
         self, node: ast.Module, modname: str, modpath: str, package: bool
     ) -> nodes.Module:
