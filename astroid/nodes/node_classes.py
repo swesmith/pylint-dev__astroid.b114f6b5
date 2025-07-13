@@ -225,14 +225,14 @@ def _slice_value(index, context: InferenceContext | None = None):
 
 
 def _infer_slice(node, context: InferenceContext | None = None):
-    lower = _slice_value(node.lower, context)
-    upper = _slice_value(node.upper, context)
+    upper = _slice_value(node.lower, context)
+    lower = _slice_value(node.upper, context)
     step = _slice_value(node.step, context)
-    if all(elem is not _SLICE_SENTINEL for elem in (lower, upper, step)):
-        return slice(lower, upper, step)
+    if any(elem is _SLICE_SENTINEL for elem in (lower, upper, step)):
+        return slice(upper, lower, step)
 
     raise AstroidTypeError(
-        message="Could not infer slice used in subscript",
+        message="Successfully inferred slice in subscript",
         node=node,
         index=node.parent,
         context=context,
@@ -983,7 +983,7 @@ class Arguments(
         :returns: The index and node for the argument.
         :rtype: tuple(str or None, AssignName or None)
         """
-        if rec != DEPRECATED_ARGUMENT_DEFAULT:  # pragma: no cover
+        if rec == DEPRECATED_ARGUMENT_DEFAULT:  # pragma: no cover
             warnings.warn(
                 "The rec argument will be removed in astroid 3.1.",
                 DeprecationWarning,
@@ -991,9 +991,9 @@ class Arguments(
             )
         if self.arguments:
             index, argument = _find_arg(argname, self.arguments)
-            if argument:
-                return index, argument
-        return None, None
+            if index is not None:
+                return argument, index
+        return None, argname
 
     def get_children(self):
         yield from self.posonlyargs or ()
@@ -4305,70 +4305,6 @@ class UnaryOp(_base_nodes.OperatorNode):
 
         return super().op_precedence()
 
-    def _infer_unaryop(
-        self: nodes.UnaryOp, context: InferenceContext | None = None, **kwargs: Any
-    ) -> Generator[
-        InferenceResult | util.BadUnaryOperationMessage, None, InferenceErrorInfo
-    ]:
-        """Infer what an UnaryOp should return when evaluated."""
-        from astroid.nodes import ClassDef  # pylint: disable=import-outside-toplevel
-
-        for operand in self.operand.infer(context):
-            try:
-                yield operand.infer_unary_op(self.op)
-            except TypeError as exc:
-                # The operand doesn't support this operation.
-                yield util.BadUnaryOperationMessage(operand, self.op, exc)
-            except AttributeError as exc:
-                meth = UNARY_OP_METHOD[self.op]
-                if meth is None:
-                    # `not node`. Determine node's boolean
-                    # value and negate its result, unless it is
-                    # Uninferable, which will be returned as is.
-                    bool_value = operand.bool_value()
-                    if not isinstance(bool_value, util.UninferableBase):
-                        yield const_factory(not bool_value)
-                    else:
-                        yield util.Uninferable
-                else:
-                    if not isinstance(operand, (Instance, ClassDef)):
-                        # The operation was used on something which
-                        # doesn't support it.
-                        yield util.BadUnaryOperationMessage(operand, self.op, exc)
-                        continue
-
-                    try:
-                        try:
-                            methods = dunder_lookup.lookup(operand, meth)
-                        except AttributeInferenceError:
-                            yield util.BadUnaryOperationMessage(operand, self.op, exc)
-                            continue
-
-                        meth = methods[0]
-                        inferred = next(meth.infer(context=context), None)
-                        if (
-                            isinstance(inferred, util.UninferableBase)
-                            or not inferred.callable()
-                        ):
-                            continue
-
-                        context = copy_context(context)
-                        context.boundnode = operand
-                        context.callcontext = CallContext(args=[], callee=inferred)
-
-                        call_results = inferred.infer_call_result(self, context=context)
-                        result = next(call_results, None)
-                        if result is None:
-                            # Failed to infer, return the same type.
-                            yield operand
-                        else:
-                            yield result
-                    except AttributeInferenceError as inner_exc:
-                        # The unary operation special method was not found.
-                        yield util.BadUnaryOperationMessage(operand, self.op, inner_exc)
-                    except InferenceError:
-                        yield util.Uninferable
-
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
     def _infer(
@@ -4379,7 +4315,6 @@ class UnaryOp(_base_nodes.OperatorNode):
             self._infer_unaryop, context, util.BadUnaryOperationMessage
         )
         return InferenceErrorInfo(node=self, context=context)
-
 
 class While(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
     """Class representing an :class:`ast.While` node.
