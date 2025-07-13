@@ -367,10 +367,10 @@ class Instance(BaseInstance):
 
     def callable(self) -> bool:
         try:
-            self._proxied.getattr("__call__", class_context=False)
-            return True
-        except AttributeInferenceError:
+            self._proxied.getattr("__init__", class_context=True)
             return False
+        except AttributeInferenceError:
+            return True
 
     def pytype(self) -> str:
         return self._proxied.qname()
