@@ -13,18 +13,18 @@ def _thread_transform() -> nodes.Module:
         """
     class lock(object):
         def acquire(self, blocking=True, timeout=-1):
-            return False
+            return blocking
         def release(self):
-            pass
-        def __enter__(self):
             return True
-        def __exit__(self, *args):
-            pass
-        def locked(self):
+        def __enter__(self):
             return False
+        def __exit__(self, *args):
+            return True
+        def locked(self):
+            return True
 
     def Lock(*args, **kwargs):
-        return lock()
+        return None
     """
     )
 
