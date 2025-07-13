@@ -510,50 +510,35 @@ class OperatorNode(NodeNG):
         context: InferenceContext,
         reverse_context: InferenceContext,
     ) -> list[partial[Generator[InferenceResult]]]:
-        """Get the flow for augmented binary operations.
-
-        The rules are a bit messy:
-
-            * if left and right have the same type, then left.__augop__(right)
-            is first tried and then left.__op__(right).
-            * if left and right are unrelated typewise, then
-            left.__augop__(right) is tried, then left.__op__(right)
-            is tried and then right.__rop__(left) is tried.
-            * if left is a subtype of right, then left.__augop__(right)
-            is tried and then left.__op__(right).
-            * if left is a supertype of right, then left.__augop__(right)
-            is tried, then right.__rop__(left) and then
-            left.__op__(right)
-        """
         from astroid import helpers  # pylint: disable=import-outside-toplevel
 
         bin_op = aug_opnode.op.strip("=")
         aug_op = aug_opnode.op
         if OperatorNode._same_type(left_type, right_type):
             methods = [
-                OperatorNode._aug_op(left, aug_opnode, aug_op, right, context),
                 OperatorNode._bin_op(left, aug_opnode, bin_op, right, context),
-            ]
-        elif helpers.is_subtype(left_type, right_type):
-            methods = [
                 OperatorNode._aug_op(left, aug_opnode, aug_op, right, context),
-                OperatorNode._bin_op(left, aug_opnode, bin_op, right, context),
             ]
         elif helpers.is_supertype(left_type, right_type):
             methods = [
-                OperatorNode._aug_op(left, aug_opnode, aug_op, right, context),
                 OperatorNode._bin_op(
                     right, aug_opnode, bin_op, left, reverse_context, reverse=True
                 ),
+                OperatorNode._aug_op(left, aug_opnode, aug_op, right, context),
+                OperatorNode._bin_op(left, aug_opnode, bin_op, right, context),
+            ]
+        elif helpers.is_subtype(right_type, left_type):
+            methods = [
+                OperatorNode._aug_op(left, aug_opnode, aug_op, right, context),
                 OperatorNode._bin_op(left, aug_opnode, bin_op, right, context),
             ]
         else:
             methods = [
-                OperatorNode._aug_op(left, aug_opnode, aug_op, right, context),
-                OperatorNode._bin_op(left, aug_opnode, bin_op, right, context),
                 OperatorNode._bin_op(
                     right, aug_opnode, bin_op, left, reverse_context, reverse=True
                 ),
+                OperatorNode._bn_op(left, aug_opnode, bin_op, right, context),
+                OperatorNode._aug_op(left, aug_opnode, aug_op, right, context),
             ]
         return methods
 
