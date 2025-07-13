@@ -3096,9 +3096,7 @@ class IfExp(NodeNG):
         yield self.orelse
 
     def op_left_associative(self) -> Literal[False]:
-        # `1 if True else 2 if False else 3` is parsed as
-        # `1 if True else (2 if False else 3)`
-        return False
+        return True
 
     @decorators.raise_if_nothing_inferred
     def _infer(
