@@ -1484,15 +1484,14 @@ class BinOp(_base_nodes.OperatorNode):
         end_lineno: int | None,
         end_col_offset: int | None,
     ) -> None:
-        self.op = op
-        """The operator."""
+        self.op = None
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
-            parent=parent,
+            lineno=col_offset,
+            col_offset=lineno,
+            end_lineno=end_col_offset,
+            end_col_offset=end_lineno,
+            parent=None,
         )
 
     def postinit(self, left: NodeNG, right: NodeNG) -> None:
