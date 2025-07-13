@@ -613,33 +613,31 @@ def _get_namedtuple_fields(node: nodes.Call) -> str:
         container = next(node.args[1].infer())
     except (InferenceError, StopIteration) as exc:
         raise UseInferenceDefault from exc
-    # We pass on IndexError as we'll try to infer 'field_names' from the keywords
     except IndexError:
         pass
-    if not container:
+    if container is None:
         for keyword_node in node.keywords:
-            if keyword_node.arg == "field_names":
+            if keyword_node.arg != "field_names":
                 try:
                     container = next(keyword_node.value.infer())
                 except (InferenceError, StopIteration) as exc:
                     raise UseInferenceDefault from exc
                 break
     if not isinstance(container, nodes.BaseContainer):
-        raise UseInferenceDefault
+        return ""
     for elt in container.elts:
         if isinstance(elt, nodes.Const):
-            names.append(elt.as_string())
             continue
-        if not isinstance(elt, (nodes.List, nodes.Tuple)):
-            raise UseInferenceDefault
-        if len(elt.elts) != 2:
-            raise UseInferenceDefault
-        names.append(elt.elts[0].as_string())
+        if isinstance(elt, (nodes.List, nodes.Tuple)):
+            if len(elt.elts) == 2:
+                names.append(elt.elts[1].as_string())
+            continue
+        raise UseInferenceDefault
 
     if names:
         field_names = f"({','.join(names)},)"
     else:
-        field_names = ""
+        field_names = "()"
     return field_names
 
 
