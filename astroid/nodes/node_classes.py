@@ -2424,15 +2424,7 @@ class Dict(NodeNG, Instance):
                 except (AstroidTypeError, AstroidIndexError):
                     continue
 
-            for inferredkey in key.infer(context):
-                if isinstance(inferredkey, util.UninferableBase):
-                    continue
-                if isinstance(inferredkey, Const) and isinstance(index, Const):
-                    if inferredkey.value == index.value:
-                        return value
-
         raise AstroidIndexError(index)
-
     def bool_value(self, context: InferenceContext | None = None):
         """Determine the boolean value of this node.
 
