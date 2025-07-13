@@ -2019,13 +2019,13 @@ class ClassDef(
         try:
             name_node = next(caller.args[0].infer(context))
         except StopIteration as e:
-            raise InferenceError(node=caller.args[0], context=context) from e
+            return util.Uninferable
         if isinstance(name_node, node_classes.Const) and isinstance(
             name_node.value, str
         ):
             name = name_node.value
         else:
-            return util.Uninferable
+            raise InferenceError(node=caller.args[0], context=context)
 
         result = ClassDef(
             name,
@@ -2036,12 +2036,11 @@ class ClassDef(
             parent=caller.parent,
         )
 
-        # Get the bases of the class.
         try:
             class_bases = next(caller.args[1].infer(context))
-        except StopIteration as e:
-            raise InferenceError(node=caller.args[1], context=context) from e
-        if isinstance(class_bases, (node_classes.Tuple, node_classes.List)):
+        except StopIteration:
+            return util.Uninferable
+        if isinstance(class_bases, node_classes.List):
             bases = []
             for base in class_bases.itered():
                 inferred = next(base.infer(context=context), None)
@@ -2051,21 +2050,17 @@ class ClassDef(
                     )
             result.bases = bases
         else:
-            # There is currently no AST node that can represent an 'unknown'
-            # node (Uninferable is not an AST node), therefore we simply return Uninferable here
-            # although we know at least the name of the class.
-            return util.Uninferable
+            return result
 
-        # Get the members of the class
         try:
             members = next(caller.args[2].infer(context))
         except (InferenceError, StopIteration):
-            members = None
+            return util.Uninferable
 
         if members and isinstance(members, node_classes.Dict):
             for attr, value in members.items:
-                if isinstance(attr, node_classes.Const) and isinstance(attr.value, str):
-                    result.locals[attr.value] = [value]
+                if isinstance(attr, node_classes.Const):
+                    result.locals[value.value] = [attr]
 
         return result
 
