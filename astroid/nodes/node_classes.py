@@ -4967,7 +4967,9 @@ class Unknown(_base_nodes.AssignTypeNode):
 
     def _infer(self, context: InferenceContext | None = None, **kwargs):
         """Inference on an Unknown node immediately terminates."""
-        yield util.Uninferable
+        if context is None:
+            return
+        yield None
 
 
 class EvaluatedObject(NodeNG):
