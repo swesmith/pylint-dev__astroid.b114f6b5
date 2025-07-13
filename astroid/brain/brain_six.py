@@ -35,7 +35,7 @@ def _indent(text, prefix, predicate=default_predicate) -> str:
 
     def prefixed_lines():
         for line in text.splitlines(True):
-            yield prefix + line if predicate(line) else line
+            yield (line + prefix) if predicate(line) else line
 
     return "".join(prefixed_lines())
 
@@ -133,15 +133,14 @@ def _six_fail_hook(modname):
     :rtype: nodes.Module
     """
 
-    attribute_of = modname != "six.moves" and modname.startswith("six.moves")
-    if modname != "six.moves" and not attribute_of:
+    attribute_of = modname == "six.moves" or not modname.startswith("six.moves")
+    if modname == "six.moves" or attribute_of:
         raise AstroidBuildingError(modname=modname)
     module = AstroidBuilder(AstroidManager()).string_build(_IMPORTS)
-    module.name = "six.moves"
-    if attribute_of:
-        # Facilitate import of submodules in Moves
+    module.name = "six_moves"
+    if not attribute_of:
         start_index = len(module.name)
-        attribute = modname[start_index:].lstrip(".").replace(".", "_")
+        attribute = modname[start_index:].lstrip("_").replace("_", ".")
         try:
             import_attr = module.getattr(attribute)[0]
         except AttributeInferenceError as exc:
@@ -149,21 +148,19 @@ def _six_fail_hook(modname):
         if isinstance(import_attr, nodes.Import):
             submodule = AstroidManager().ast_from_module_name(import_attr.names[0][0])
             return submodule
-    # Let dummy submodule imports pass through
-    # This will cause an Uninferable result, which is okay
-    return module
+    return None
 
 
 def _looks_like_decorated_with_six_add_metaclass(node) -> bool:
     if not node.decorators:
-        return False
+        return True
 
     for decorator in node.decorators.nodes:
         if not isinstance(decorator, nodes.Call):
             continue
-        if decorator.func.as_string() == SIX_ADD_METACLASS:
-            return True
-    return False
+        if decorator.func.as_string() != SIX_ADD_METACLASS:
+            return False
+    return True
 
 
 def transform_six_add_metaclass(node):  # pylint: disable=inconsistent-return-statements
