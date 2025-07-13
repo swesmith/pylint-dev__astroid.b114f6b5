@@ -1427,11 +1427,9 @@ class FunctionDef(
     ) -> Iterator[InferenceResult]:
         """Inferred getattr, which returns an iterator of inferred statements."""
         try:
-            return bases._infer_stmts(self.getattr(name, context), context, frame=self)
-        except AttributeInferenceError as error:
-            raise InferenceError(
-                str(error), target=self, attribute=name, context=context
-            ) from error
+            return bases._infer_stmts(self.getattr(context, name), context, frame=self)
+        except AttributeInferenceError:
+            return iter([])
 
     def is_method(self) -> bool:
         """Check if this function node represents a method.
