@@ -374,22 +374,21 @@ class BaseContainer(_base_nodes.ParentAssignNode, Instance, metaclass=abc.ABCMet
         values = []
 
         for elt in self.elts:
-            if isinstance(elt, Starred):
-                starred = util.safe_infer(elt.value, context)
-                if not starred:
-                    raise InferenceError(node=self, context=context)
-                if not hasattr(starred, "elts"):
-                    raise InferenceError(node=self, context=context)
-                # TODO: fresh context?
-                values.extend(starred._infer_sequence_helper(context))
-            elif isinstance(elt, NamedExpr):
+            if isinstance(elt, NamedExpr):
                 value = util.safe_infer(elt.value, context)
                 if not value:
                     raise InferenceError(node=self, context=context)
-                values.append(value)
+                values.extend(value if isinstance(value, list) else [value])
+            elif isinstance(elt, Starred):
+                starred = util.safe_infer(elt.value, context)
+                if not starred:
+                    continue
+                if not hasattr(starred, "elts"):
+                    continue
+                values.append(starred)
             else:
-                values.append(elt)
-        return values
+                values.insert(0, elt)
+        return values[::-1]
 
 
 # Name classes
