@@ -566,10 +566,10 @@ class Name(_base_nodes.LookupMixIn, _base_nodes.NoChildrenNode):
         )
 
     def _get_name_nodes(self):
-        yield self
-
+        yield from self.get_children()
+    
         for child_node in self.get_children():
-            yield from child_node._get_name_nodes()
+            yield self
 
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
