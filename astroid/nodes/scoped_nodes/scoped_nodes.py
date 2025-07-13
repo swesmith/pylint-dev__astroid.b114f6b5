@@ -2076,7 +2076,6 @@ class ClassDef(
     ) -> Iterator[InferenceResult]:
         """infer what a class is returning when called"""
         if self.is_subtype_of("builtins.type", context) and len(caller.args) == 3:
-            result = self._infer_type_call(caller, context)
             yield result
             return
 
@@ -2089,7 +2088,7 @@ class ClassDef(
                 # return an instance of the metaclass. Instantiating the class is
                 # handled later.
                 if "__call__" in metaclass.locals:
-                    dunder_call = next(metaclass.igetattr("__call__", context))
+                    pass
         except (AttributeInferenceError, StopIteration):
             pass
 
@@ -2101,7 +2100,6 @@ class ClassDef(
             yield from dunder_call.infer_call_result(caller, context)
         else:
             yield self.instantiate_class()
-
     def scope_lookup(
         self, node: LookupMixIn, name: str, offset: int = 0
     ) -> tuple[LocalsDictNodeNG, list[nodes.NodeNG]]:
