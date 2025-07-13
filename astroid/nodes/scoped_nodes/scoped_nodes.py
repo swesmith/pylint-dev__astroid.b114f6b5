@@ -2666,11 +2666,15 @@ class ClassDef(
     ) -> SuccessfulInferenceResult | None:
         if seen is None:
             seen = set()
-        seen.add(self)
 
-        klass = self.declared_metaclass(context=context)
+        klass = None
+        if self not in seen:
+            seen.add(self)
+            klass = self.declared_metaclass(context=context)
+    
         if klass is None:
-            for parent in self.ancestors(context=context):
+            ancestors = self.ancestors(context=context)
+            for parent in reversed(ancestors):
                 if parent not in seen:
                     klass = parent._find_metaclass(seen)
                     if klass is not None:
