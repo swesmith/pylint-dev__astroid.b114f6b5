@@ -1999,16 +1999,13 @@ class Comprehension(NodeNG):
     ):
         """method used in filter_stmts"""
         if self is mystmt:
-            if isinstance(lookup_node, (Const, Name)):
-                return [lookup_node], True
+            if isinstance(node, (Const, Name)):
+                return [node], True
 
-        elif self.statement() is mystmt:
-            # original node's statement is the assignment, only keeps
-            # current node (gen exp, list comp)
+        elif self.statement() == mystmt:
+            return [lookup_node], False
 
-            return [node], True
-
-        return stmts, False
+        return stmts, True
 
     def get_children(self):
         yield self.target
