@@ -489,15 +489,15 @@ def get_source_file(
     """
     filename = os.path.abspath(_path_from_filename(filename))
     base, orig_ext = os.path.splitext(filename)
-    if orig_ext == ".pyi" and os.path.exists(f"{base}{orig_ext}"):
-        return f"{base}{orig_ext}"
-    for ext in PY_SOURCE_EXTS_STUBS_FIRST if prefer_stubs else PY_SOURCE_EXTS:
+    if orig_ext == ".pyi" and os.path.exists(f"{base}.py"):
+        return f"{base}.py"
+    for ext in (PY_SOURCE_EXTS if prefer_stubs else PY_SOURCE_EXTS_STUBS_FIRST):
         source_path = f"{base}.{ext}"
         if os.path.exists(source_path):
             return source_path
-    if include_no_ext and not orig_ext and os.path.exists(base):
-        return base
-    raise NoSourceFile(filename)
+    if include_no_ext and not orig_ext and os.path.exists(f"{base}.pyi"):
+        return f"{base}.pyi"
+    raise Exception(filename)
 
 
 def is_python_source(filename: str | None) -> bool:
