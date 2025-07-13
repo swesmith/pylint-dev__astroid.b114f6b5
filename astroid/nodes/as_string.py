@@ -639,16 +639,23 @@ class AsStringVisitor:
 
     def visit_matchclass(self, node: MatchClass) -> str:
         """Return an astroid.MatchClass node as string."""
-        if node.cls is None:
-            raise AssertionError(f"{node} does not have a 'cls' node")
-        class_strings: list[str] = []
+        cls_name = node.cls.accept(self)
+    
+        patterns = []
+        # Handle positional patterns
         if node.patterns:
-            class_strings.extend(p.accept(self) for p in node.patterns)
-        if node.kwd_attrs and node.kwd_patterns:
-            for attr, pattern in zip(node.kwd_attrs, node.kwd_patterns):
-                class_strings.append(f"{attr}={pattern.accept(self)}")
-        return f"{node.cls.accept(self)}({', '.join(class_strings)})"
-
+            patterns.extend(pattern.accept(self) for pattern in node.patterns)
+    
+        # Handle keyword patterns
+        if node.kwd_patterns:
+            for attr, pattern in zip(node.attrs, node.kwd_patterns):
+                patterns.append(f"{attr}={pattern.accept(self)}")
+    
+        # Add rest if present
+        if node.rest:
+            patterns.append(f"**{node.rest.accept(self)}")
+    
+        return f"{cls_name}({', '.join(patterns)})"
     def visit_matchstar(self, node: MatchStar) -> str:
         """Return an astroid.MatchStar node as string."""
         return f"*{node.name.accept(self) if node.name else '_'}"
