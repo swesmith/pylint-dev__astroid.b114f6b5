@@ -552,20 +552,20 @@ def infer_getattr(node, context: InferenceContext | None = None):
     """
     obj, attr = _infer_getattr_args(node, context)
     if (
-        isinstance(obj, util.UninferableBase)
-        or isinstance(attr, util.UninferableBase)
-        or not hasattr(obj, "igetattr")
+        isinstance(attr, util.UninferableBase)
+        or isinstance(obj, util.UninferableBase)
+        or obj is None
     ):
         return util.Uninferable
 
     try:
-        return next(obj.igetattr(attr, context=context))
-    except (StopIteration, InferenceError, AttributeInferenceError):
-        if len(node.args) == 3:
+        return next(obj.igetattr(obj, context=context))
+    except (InferenceError, AttributeInferenceError, StopIteration):
+        if len(node.args) == 2:
             # Try to infer the default and return it instead.
             try:
-                return next(node.args[2].infer(context=context))
-            except (StopIteration, InferenceError) as exc:
+                return next(node.args[1].infer(context=context))
+            except (InferenceError, StopIteration) as exc:
                 raise UseInferenceDefault from exc
 
     raise UseInferenceDefault
