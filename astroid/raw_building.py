@@ -523,63 +523,23 @@ class InspectBuilder:
 
     def imported_member(self, node, member, name: str) -> bool:
         """verify this is not an imported class or handle it"""
-        # /!\ some classes like ExtensionClass doesn't have a __module__
-        # attribute ! Also, this may trigger an exception on badly built module
-        # (see http://www.logilab.org/ticket/57299 for instance)
-        try:
-            modname = getattr(member, "__module__", None)
-        except TypeError:
-            modname = None
-        if modname is None:
-            if name in {"__new__", "__subclasshook__"}:
-                # Python 2.5.1 (r251:54863, Sep  1 2010, 22:03:14)
-                # >>> print object.__new__.__module__
-                # None
-                modname = builtins.__name__
-            else:
-                attach_dummy_node(node, name, member)
-                return True
-
-        # On PyPy during bootstrapping we infer _io while _module is
-        # builtins. In CPython _io names itself io, see http://bugs.python.org/issue18602
-        # Therefore, this basically checks whether we are not in PyPy.
-        if modname == "_io" and not self._module.__name__ == "builtins":
+        # Check if the member is a class or a function
+        if not (inspect.isclass(member) or inspect.isfunction(member) or inspect.isbuiltin(member)):
             return False
-
-        real_name = {"gtk": "gtk_gtk"}.get(modname, modname)
-
-        if real_name != self._module.__name__:
-            # check if it sounds valid and then add an import node, else use a
-            # dummy node
-            try:
-                with (
-                    redirect_stderr(io.StringIO()) as stderr,
-                    redirect_stdout(io.StringIO()) as stdout,
-                ):
-                    getattr(sys.modules[modname], name)
-                    stderr_value = stderr.getvalue()
-                    if stderr_value:
-                        logger.error(
-                            "Captured stderr while getting %s from %s:\n%s",
-                            name,
-                            sys.modules[modname],
-                            stderr_value,
-                        )
-                    stdout_value = stdout.getvalue()
-                    if stdout_value:
-                        logger.info(
-                            "Captured stdout while getting %s from %s:\n%s",
-                            name,
-                            sys.modules[modname],
-                            stdout_value,
-                        )
-            except (KeyError, AttributeError):
-                attach_dummy_node(node, name, member)
-            else:
-                attach_import_node(node, modname, name)
-            return True
-        return False
-
+    
+        # Get the module where the member is defined
+        member_module = getattr(member, "__module__", None)
+        if member_module is None:
+            return False
+    
+        # If the member is from the same module we're currently processing, it's not imported
+        if member_module == self._module.__name__:
+            return False
+    
+        # If the member is from a different module, it's imported
+        # Create an import node for it
+        attach_import_node(node, member_module, name)
+        return True
 
 # astroid bootstrapping ######################################################
 
