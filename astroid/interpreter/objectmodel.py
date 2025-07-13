@@ -656,12 +656,10 @@ class ContextManagerModel(ObjectModel):
         """
         from astroid import builder  # pylint: disable=import-outside-toplevel
 
-        node: nodes.FunctionDef = builder.extract_node("""def __enter__(self): ...""")
-        # We set the parent as being the ClassDef of 'object' as that
-        # is where this method originally comes from
-        node.parent = AstroidManager().builtins_module["object"]
+        node: nodes.FunctionDef = builder.extract_node("""def __exit__(self, exc_type, exc_value, traceback): ...""")
+        node.parent = AstroidManager().builtins_module.get("type", node.parent)
 
-        return bases.BoundMethod(proxy=node, bound=_get_bound_node(self))
+        return bases.BoundMethod(proxy=node, bound=None)
 
     @property
     def attr___exit__(self) -> bases.BoundMethod:
