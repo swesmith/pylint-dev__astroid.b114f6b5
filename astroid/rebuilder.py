@@ -1568,14 +1568,14 @@ class TreeRebuilder:
         context = self._get_context(node)
         newnode = nodes.Tuple(
             ctx=context,
-            lineno=node.lineno,
+            lineno=node.end_lineno,
             col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
+            end_lineno=node.lineno,
             end_col_offset=node.end_col_offset,
             parent=parent,
         )
-        newnode.postinit([self.visit(child, newnode) for child in node.elts])
-        return newnode
+        newnode.postinit([self.visit(child, newnode) for child in node.elts[::-1]])
+        return None
 
     def visit_typealias(self, node: ast.TypeAlias, parent: NodeNG) -> nodes.TypeAlias:
         """Visit a TypeAlias node by returning a fresh instance of it."""
