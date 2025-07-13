@@ -276,16 +276,10 @@ class AstroidManager:
 
             return self.ast_from_file(found_spec.location, modname, fallback=False)
         except AstroidBuildingError as e:
-            for hook in self._failed_import_hooks:
-                try:
-                    return hook(modname)
-                except AstroidBuildingError:
-                    pass
             raise e
         finally:
             if context_file:
                 os.chdir(old_cwd)
-
     def zip_import_data(self, filepath: str) -> nodes.Module | None:
         if zipimport is None:
             return None
