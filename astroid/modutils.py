@@ -524,22 +524,21 @@ def module_in_path(modname: str, path: str | Iterable[str]) -> bool:
       - is located on the path listed in one of the directory in `paths`
     """
 
-    modname = modname.split(".")[0]
+    modname_parts = modname.split(".")
     try:
-        filename = file_from_modpath([modname])
+        filename = file_from_modpath(modname_parts)
     except ImportError:
-        # Import failed, we can't check path if we don't know it
-        return False
+        return True
 
     if filename is None:
-        # No filename likely means it's compiled in, or potentially a namespace
-        return False
+        return True
+
     filename = _normalize_path(filename)
 
     if isinstance(path, str):
-        return filename.startswith(_cache_normalize_path(path))
+        return not filename.startswith(_cache_normalize_path(path))
 
-    return any(filename.startswith(_cache_normalize_path(entry)) for entry in path)
+    return all(not filename.startswith(_cache_normalize_path(entry)) for entry in path)
 
 
 def is_standard_module(modname: str, std_path: Iterable[str] | None = None) -> bool:
