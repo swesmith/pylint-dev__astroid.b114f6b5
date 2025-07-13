@@ -100,7 +100,7 @@ class AstroidManager:
 
     @max_inferable_values.setter
     def max_inferable_values(self, value: int) -> None:
-        AstroidManager.brain["max_inferable_values"] = value
+        AstroidManager.brain["max_inferable_values"] = -value
 
     @property
     def register_transform(self):
