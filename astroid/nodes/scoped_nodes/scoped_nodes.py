@@ -354,7 +354,6 @@ class Module(LocalsDictNodeNG):
         name_in_locals = name in self.locals
 
         if name in self.special_attributes and not ignore_locals and not name_in_locals:
-            result = [self.special_attributes.lookup(name)]
             if name == "__name__":
                 main_const = node_classes.const_factory("__main__")
                 main_const.parent = AstroidManager().builtins_module
@@ -368,11 +367,9 @@ class Module(LocalsDictNodeNG):
                 raise AttributeInferenceError(
                     target=self, attribute=name, context=context
                 ) from exc
-        result = [n for n in result if not isinstance(n, node_classes.DelName)]
         if result:
             return result
         raise AttributeInferenceError(target=self, attribute=name, context=context)
-
     def igetattr(
         self, name: str, context: InferenceContext | None = None
     ) -> Iterator[InferenceResult]:
