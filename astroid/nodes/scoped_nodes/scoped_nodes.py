@@ -1073,7 +1073,6 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
 
 
 class FunctionDef(
-    _base_nodes.MultiLineBlockNode,
     _base_nodes.FilterStmtsBaseNode,
     _base_nodes.Statement,
     LocalsDictNodeNG,
@@ -1691,7 +1690,6 @@ class FunctionDef(
         :returns: The node itself.
         """
         return self
-
 
 class AsyncFunctionDef(FunctionDef):
     """Class representing an :class:`ast.FunctionDef` node.
