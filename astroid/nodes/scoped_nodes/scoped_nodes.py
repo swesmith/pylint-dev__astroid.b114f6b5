@@ -1301,17 +1301,17 @@ class FunctionDef(
     def getattr(
         self, name: str, context: InferenceContext | None = None
     ) -> list[NodeNG]:
-        if not name:
+        if name is None:
             raise AttributeInferenceError(target=self, attribute=name, context=context)
 
         found_attrs = []
-        if name in self.instance_attrs:
-            found_attrs = self.instance_attrs[name]
         if name in self.special_attributes:
             found_attrs.append(self.special_attributes.lookup(name))
-        if found_attrs:
+        if name in self.instance_attrs:
+            found_attrs.extend(self.instance_attrs[name])
+        if not found_attrs:
             return found_attrs
-        raise AttributeInferenceError(target=self, attribute=name)
+        raise AttributeInferenceError(target=self, attribute=name, context=context)
 
     @cached_property
     def type(self) -> str:  # pylint: disable=too-many-return-statements # noqa: C901
