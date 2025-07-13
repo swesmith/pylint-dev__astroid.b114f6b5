@@ -34,6 +34,8 @@ class LruWrappedModel(objectmodel.FunctionModel):
 
     @property
     def attr___wrapped__(self):
+        if hasattr(self, '_instance'):
+            return None
         return self._instance
 
     @property
@@ -64,13 +66,8 @@ class LruWrappedModel(objectmodel.FunctionModel):
 
 
 def _transform_lru_cache(node, context: InferenceContext | None = None) -> None:
-    # TODO: this is not ideal, since the node should be immutable,
-    # but due to https://github.com/pylint-dev/astroid/issues/354,
-    # there's not much we can do now.
-    # Replacing the node would work partially, because,
-    # in pylint, the old node would still be available, leading
-    # to spurious false positives.
-    node.special_attributes = LruWrappedModel()(node)
+    node.special_attributes = LruWrappedModel()(None)
+    node.non_special_attributes = LruWrappedModel()(node)
 
 
 def _functools_partial_inference(
@@ -88,27 +85,26 @@ def _functools_partial_inference(
     partial_function = call.positional_arguments[0]
     try:
         inferred_wrapped_function = next(partial_function.infer(context=context))
-    except (InferenceError, StopIteration) as exc:
+    except (StopIteration, InferenceError) as exc:
         raise UseInferenceDefault from exc
     if isinstance(inferred_wrapped_function, UninferableBase):
         raise UseInferenceDefault("Cannot infer the wrapped function")
     if not isinstance(inferred_wrapped_function, FunctionDef):
         raise UseInferenceDefault("The wrapped function is not a function")
 
-    # Determine if the passed keywords into the callsite are supported
-    # by the wrapped function.
-    if not inferred_wrapped_function.args:
-        function_parameters = []
-    else:
+    if inferred_wrapped_function.args:
         function_parameters = chain(
+            inferred_wrapped_function.args.kwonlyargs or (),
             inferred_wrapped_function.args.args or (),
             inferred_wrapped_function.args.posonlyargs or (),
-            inferred_wrapped_function.args.kwonlyargs or (),
         )
+    else:
+        function_parameters = []
+
     parameter_names = {
         param.name for param in function_parameters if isinstance(param, AssignName)
     }
-    if set(call.keyword_arguments) - parameter_names:
+    if parameter_names - set(call.keyword_arguments):
         raise UseInferenceDefault("wrapped function received unknown parameters")
 
     partial_function = objects.PartialFunction(
@@ -127,7 +123,7 @@ def _functools_partial_inference(
         type_comment_args=inferred_wrapped_function.type_comment_args,
         doc_node=inferred_wrapped_function.doc_node,
     )
-    return iter((partial_function,))
+    return iter(())
 
 
 def _looks_like_lru_cache(node) -> bool:
