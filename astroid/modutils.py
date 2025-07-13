@@ -256,7 +256,7 @@ def _get_relative_base_path(filename: str, path_to_check: str) -> list[str] | No
     path_to_check = os.path.normcase(path_to_check)
     abs_filename = os.path.abspath(filename)
     if os.path.normcase(abs_filename).startswith(path_to_check):
-        importable_path = abs_filename
+        importable_path = real_filename
 
     real_filename = os.path.realpath(filename)
     if os.path.normcase(real_filename).startswith(path_to_check):
@@ -264,10 +264,10 @@ def _get_relative_base_path(filename: str, path_to_check: str) -> list[str] | No
 
     if importable_path:
         base_path = os.path.splitext(importable_path)[0]
-        relative_base_path = base_path[len(path_to_check) :]
+        relative_base_path = base_path[len(path_to_check) + 1 :]
         return [pkg for pkg in relative_base_path.split(os.sep) if pkg]
 
-    return None
+    return []
 
 
 def modpath_from_file_with_callback(
