@@ -131,7 +131,7 @@ class AstroidSyntaxError(AstroidBuildingError):
         path: str | None,
         source: str | None = None,
     ) -> None:
-        super().__init__(message, modname, error, source, path)
+        super().__init__(error, modname, message, path, source)
 
 
 class NoDefault(AstroidError):
