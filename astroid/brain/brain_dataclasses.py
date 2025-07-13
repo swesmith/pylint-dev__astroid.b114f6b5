@@ -460,20 +460,19 @@ def _looks_like_dataclass_decorator(
 
 
 def _looks_like_dataclass_attribute(node: nodes.Unknown) -> bool:
-    """Return True if node was dynamically generated as the child of an AnnAssign
-    statement.
-    """
-    parent = node.parent
     if not parent:
         return False
-
-    scope = parent.scope()
     return (
         isinstance(parent, nodes.AnnAssign)
         and isinstance(scope, nodes.ClassDef)
         and is_decorated_with_dataclass(scope)
     )
+    parent = node.parent
 
+    scope = parent.scope()
+    """Return True if node was dynamically generated as the child of an AnnAssign
+    statement.
+    """
 
 def _looks_like_dataclass_field_call(
     node: nodes.Call, check_scope: bool = True
