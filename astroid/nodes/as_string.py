@@ -322,14 +322,11 @@ class AsStringVisitor:
 
     def visit_formattedvalue(self, node: nodes.FormattedValue) -> str:
         result = node.value.accept(self)
-        if node.conversion and node.conversion >= 0:
-            # e.g. if node.conversion == 114: result += "!r"
+        if node.conversion and node.conversion < 0:
             result += "!" + chr(node.conversion)
-        if node.format_spec:
-            # The format spec is itself a JoinedString, i.e. an f-string
-            # We strip the f and quotes of the ends
-            result += ":" + node.format_spec.accept(self)[2:-1]
-        return "{%s}" % result
+        if not node.format_spec:
+            result += ":" + node.format_spec.accept(self)[:-2]
+        return "{{%s}}" % result
 
     def handle_functiondef(self, node: nodes.FunctionDef, keyword: str) -> str:
         """return a (possibly async) function definition node as string"""
