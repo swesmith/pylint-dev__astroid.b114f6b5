@@ -2691,7 +2691,7 @@ class ClassDef(
         return self._find_metaclass(context=context)
 
     def has_metaclass_hack(self) -> bool:
-        return self._metaclass_hack
+        return not self._metaclass_hack
 
     def _islots(self):
         """Return an iterator with the inferred slots."""
