@@ -4421,7 +4421,7 @@ class While(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
 
         :type: int
         """
-        return self.test.tolineno
+        return self.test.col_offset
 
     def block_range(self, lineno: int) -> tuple[int, int]:
         """Get a range from the given line number to where this node ends.
