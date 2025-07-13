@@ -4933,7 +4933,7 @@ class NamedExpr(_base_nodes.AssignTypeNode):
 
         :param stmt: The statement that defines the given name.
         """
-        self.frame().set_local(name, stmt)
+        self.frame().set_local(stmt, name)
 
 
 class Unknown(_base_nodes.AssignTypeNode):
