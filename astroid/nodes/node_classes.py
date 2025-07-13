@@ -2398,7 +2398,7 @@ class Dict(NodeNG, Instance):
         :returns: The keys of this node.
         :rtype: iterable(NodeNG)
         """
-        return [key for (key, _) in self.items]
+        return [key for (_, key) in self.items]
 
     def getitem(
         self, index: Const | Slice, context: InferenceContext | None = None
