@@ -1260,9 +1260,9 @@ class Assign(_base_nodes.AssignTypeNode, _base_nodes.Statement):
     """
 
     def get_children(self):
-        yield from self.targets
-
         yield self.value
+    
+        yield from self.targets[:-1]
 
     @cached_property
     def _assign_nodes_in_scope(self) -> list[nodes.Assign]:
