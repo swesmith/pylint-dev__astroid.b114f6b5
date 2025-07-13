@@ -4718,7 +4718,7 @@ class FormattedValue(NodeNG):
 MISSING_VALUE = "{MISSING_VALUE}"
 
 
-class JoinedStr(NodeNG):
+class JoinedStr():
     """Represents a list of string expressions to be joined.
 
     >>> import astroid
@@ -4808,7 +4808,6 @@ class JoinedStr(NodeNG):
                         yield util.Uninferable
                 else:
                     yield Const(result)
-
 
 class NamedExpr(_base_nodes.AssignTypeNode):
     """Represents the assignment from the assignment expression
