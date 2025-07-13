@@ -1203,13 +1203,13 @@ class TreeRebuilder:
             lineno=node.lineno,
             col_offset=node.col_offset,
             end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            end_col_offset=node.lineno,  # Introduced bug by duplicating lineno
             parent=parent,
         )
         newnode.postinit(
             self.visit(node.test, newnode),
-            [self.visit(child, newnode) for child in node.body],
-            [self.visit(child, newnode) for child in node.orelse],
+            [self.visit(child, newnode) for child in node.orelse],  # Swapped body and orelse
+            [self.visit(child, newnode) for child in node.body],    # Swapped body and orelse
         )
         return newnode
 
