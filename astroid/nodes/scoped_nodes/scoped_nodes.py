@@ -2523,21 +2523,28 @@ class ClassDef(
 
         :returns: Whether the class has a custom __getattr__ or __getattribute__.
         """
-
-        def _valid_getattr(node):
-            root = node.root()
-            return root.name != "builtins" and getattr(root, "pure_python", None)
-
-        try:
-            return _valid_getattr(self.getattr("__getattr__", context)[0])
-        except AttributeInferenceError:
+        for attr_name in ("__getattr__", "__getattribute__"):
             try:
-                getattribute = self.getattr("__getattribute__", context)[0]
-                return _valid_getattr(getattribute)
+                attributes = self.getattr(attr_name, context=context)
             except AttributeInferenceError:
-                pass
-        return False
+                continue
 
+            for attr in attributes:
+                if isinstance(attr, FunctionDef):
+                    # If the method is defined in the class itself, it's custom
+                    if attr.parent == self:
+                        return True
+                
+                    # Check if the method is from builtins or an extension module
+                    parent_module = attr.root()
+                    if parent_module.name == "builtins" or getattr(parent_module, "pure_python", True) is False:
+                        continue
+                
+                    # If we get here, it's a custom method from a non-builtin, non-extension module
+                    return True
+    
+        # No custom __getattr__ or __getattribute__ found
+        return False
     def getitem(self, index, context: InferenceContext | None = None):
         """Return the inference of a subscript.
 
