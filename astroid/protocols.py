@@ -302,18 +302,17 @@ def for_assigned_stmts(
             "context": context,
         }
     if assign_path is None:
+        yield from _resolve_looppart(self.iter.infer(context), assign_path, context)
+    else:
         for lst in self.iter.infer(context):
             if isinstance(lst, (nodes.Tuple, nodes.List)):
                 yield from lst.elts
-    else:
-        yield from _resolve_looppart(self.iter.infer(context), assign_path, context)
     return {
         "node": self,
         "unknown": node,
         "assign_path": assign_path,
         "context": context,
     }
-
 
 def sequence_assigned_stmts(
     self: nodes.Tuple | nodes.List,
