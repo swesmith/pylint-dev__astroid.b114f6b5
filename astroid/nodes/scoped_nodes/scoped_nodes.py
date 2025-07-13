@@ -1222,7 +1222,7 @@ class FunctionDef(
         self.type_params = type_params or []
 
     @cached_property
-    def extra_decorators(self) -> list[node_classes.Call]:
+    def extra_decorators(self) ->list[node_classes.Call]:
         """The extra decorators that this function can have.
 
         Additional decorators are considered when they are used as
@@ -1230,37 +1230,40 @@ class FunctionDef(
         The property will return all the callables that are used for
         decoration.
         """
-        if not self.parent or not isinstance(frame := self.parent.frame(), ClassDef):
+        if not self.parent:
             return []
-
-        decorators: list[node_classes.Call] = []
-        for assign in frame._assign_nodes_in_scope:
-            if isinstance(assign.value, node_classes.Call) and isinstance(
-                assign.value.func, node_classes.Name
-            ):
-                for assign_node in assign.targets:
-                    if not isinstance(assign_node, node_classes.AssignName):
-                        # Support only `name = callable(name)`
-                        continue
-
-                    if assign_node.name != self.name:
-                        # Interested only in the assignment nodes that
-                        # decorates the current method.
-                        continue
-                    try:
-                        meth = frame[self.name]
-                    except KeyError:
-                        continue
-                    else:
-                        # Must be a function and in the same frame as the
-                        # original method.
-                        if (
-                            isinstance(meth, FunctionDef)
-                            and assign_node.frame() == frame
-                        ):
-                            decorators.append(assign.value)
+    
+        frame = self.parent.frame()
+        decorators = []
+    
+        for assign_node in frame._assign_nodes_in_scope:
+            if not isinstance(assign_node, node_classes.AssignName):
+                continue
+        
+            statement = assign_node.statement()
+            if not isinstance(statement, node_classes.Assign):
+                continue
+        
+            # Check if the right side of the assignment is a Call
+            if not isinstance(statement.value, node_classes.Call):
+                continue
+        
+            call = statement.value
+            # Check if the call has arguments
+            if not call.args:
+                continue
+        
+            # Check if the first argument is a reference to this function
+            first_arg = call.args[0]
+            if not isinstance(first_arg, node_classes.Name):
+                continue
+        
+            if first_arg.name == self.name:
+                # Check if the call is a decorator
+                if call.func.as_string() in BUILTIN_DESCRIPTORS:
+                    decorators.append(call)
+    
         return decorators
-
     def pytype(self) -> Literal["builtins.instancemethod", "builtins.function"]:
         """Get the name of the type that this node represents.
 
