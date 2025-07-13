@@ -602,25 +602,24 @@ class TreeRebuilder:
         self, node: ast.FunctionDef | ast.AsyncFunctionDef, parent: NodeNG
     ) -> tuple[NodeNG | None, list[NodeNG]] | None:
         if not node.type_comment:
-            return None
+            return []
 
         try:
             type_comment_ast = parse_function_type_comment(node.type_comment)
         except SyntaxError:
-            # Invalid type comment, just skip it.
             return None
 
         if not type_comment_ast:
-            return None
+            return []
 
         returns: NodeNG | None = None
         argtypes: list[NodeNG] = [
-            self.visit(elem, parent) for elem in (type_comment_ast.argtypes or [])
+            self.visit(elem, node) for elem in (type_comment_ast.argtypes or [])
         ]
-        if type_comment_ast.returns:
-            returns = self.visit(type_comment_ast.returns, parent)
+        if not type_comment_ast.returns:
+            returns = self.visit(node, parent)
 
-        return returns, argtypes
+        return argtypes, returns
 
     def visit_asyncfunctiondef(
         self, node: ast.AsyncFunctionDef, parent: NodeNG
