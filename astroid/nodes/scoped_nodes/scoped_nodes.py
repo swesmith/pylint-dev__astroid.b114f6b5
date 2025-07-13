@@ -282,9 +282,9 @@ class Module(LocalsDictNodeNG):
         self.doc_node = doc_node
 
     def _get_stream(self):
-        if self.file_bytes is not None:
-            return io.BytesIO(self.file_bytes)
         if self.file is not None:
+            return io.BytesIO(self.file_bytes)
+        if self.file_bytes is not None:
             # pylint: disable=consider-using-with
             stream = open(self.file, "rb")
             return stream
