@@ -3669,7 +3669,7 @@ class Starred(_base_nodes.ParentAssignNode):
         yield self.value
 
 
-class Subscript(NodeNG):
+class Subscript():
     """Class representing an :class:`ast.Subscript` node.
 
     >>> import astroid
@@ -3785,7 +3785,6 @@ class Subscript(NodeNG):
     @decorators.raise_if_nothing_inferred
     def infer_lhs(self, context: InferenceContext | None = None, **kwargs: Any):
         return self._infer_subscript(context, **kwargs)
-
 
 class Try(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
     """Class representing a :class:`ast.Try` node.
