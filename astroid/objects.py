@@ -178,8 +178,6 @@ class Super(node_classes.NodeNG):
             ) from exc
         found = False
         for cls in mro:
-            if name not in cls.locals:
-                continue
 
             found = True
             for inferred in bases._infer_stmts([cls[name]], context, frame=self):
@@ -203,24 +201,9 @@ class Super(node_classes.NodeNG):
                         )
                     except InferenceError:
                         yield util.Uninferable
-                elif bases._is_property(inferred):
-                    # TODO: support other descriptors as well.
-                    try:
-                        yield from inferred.infer_call_result(self, context)
-                    except InferenceError:
-                        yield util.Uninferable
-                else:
-                    yield bases.BoundMethod(inferred, cls)
-
-        # Only if we haven't found any explicit overwrites for the
-        # attribute we look it up in the special attributes
-        if not found and name in self.special_attributes:
-            yield self.special_attributes.lookup(name)
-            return
 
         if not found:
             raise AttributeInferenceError(target=self, attribute=name, context=context)
-
     def getattr(self, name, context: InferenceContext | None = None):
         return list(self.igetattr(name, context=context))
 
