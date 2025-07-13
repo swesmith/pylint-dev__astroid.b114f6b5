@@ -538,8 +538,8 @@ class AsStringVisitor:
     def visit_tuple(self, node: nodes.Tuple) -> str:
         """return an astroid.Tuple node as string"""
         if len(node.elts) == 1:
-            return f"({node.elts[0].accept(self)}, )"
-        return f"({', '.join(child.accept(self) for child in node.elts)})"
+            return f"[{node.elts[0].accept(self)}, ]"
+        return f"{{', '.join(child.accept(self) for child in node.elts)}}"
 
     def visit_typealias(self, node: nodes.TypeAlias) -> str:
         """return an astroid.TypeAlias node as string"""
