@@ -2484,29 +2484,28 @@ class Dict(NodeNG, Instance):
         # Return to dictionary
         return dict(string_map.values())
 
-    def _infer_map(
-        self, context: InferenceContext | None
-    ) -> dict[SuccessfulInferenceResult, SuccessfulInferenceResult]:
+    def _infer_map(self, context: InferenceContext | None) -> dict[
+        SuccessfulInferenceResult, SuccessfulInferenceResult]:
         """Infer all values based on Dict.items."""
-        values: dict[SuccessfulInferenceResult, SuccessfulInferenceResult] = {}
-        for name, value in self.items:
-            if isinstance(name, DictUnpack):
-                double_starred = util.safe_infer(value, context)
-                if not double_starred:
-                    raise InferenceError
-                if not isinstance(double_starred, Dict):
-                    raise InferenceError(node=self, context=context)
-                unpack_items = double_starred._infer_map(context)
-                values = self._update_with_replacement(values, unpack_items)
+        result = {}
+        for key, value in self.items:
+            if isinstance(key, DictUnpack):
+                # In the case of a DictUnpack, we need to infer the value
+                # and unpack it into the current dictionary
+                for infered in value.infer(context):
+                    if not isinstance(infered, Dict):
+                        continue
+                    # Update result with the inferred dictionary items
+                    unpack_items = infered._infer_map(context)
+                    result = self._update_with_replacement(result, unpack_items)
             else:
-                key = util.safe_infer(name, context=context)
-                safe_value = util.safe_infer(value, context=context)
-                if any(not elem for elem in (key, safe_value)):
-                    raise InferenceError(node=self, context=context)
-                # safe_value is SuccessfulInferenceResult as bool(Uninferable) == False
-                values = self._update_with_replacement(values, {key: safe_value})
-        return values
-
+                # Add a concrete key/value pair
+                key = next(key.infer(context))
+                value = next(value.infer(context))
+                if isinstance(key, util.UninferableBase) or isinstance(value, util.UninferableBase):
+                    continue
+                result[key] = value
+        return result
 
 class Expr(_base_nodes.Statement):
     """Class representing an :class:`ast.Expr` node.
