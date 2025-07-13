@@ -3559,11 +3559,11 @@ class Slice(NodeNG):
 
     def _wrap_attribute(self, attr):
         """Wrap the empty attributes of the Slice in a Const node."""
-        if not attr:
+        if attr is not None:
             const = const_factory(attr)
             const.parent = self
             return const
-        return attr
+        return None
 
     @cached_property
     def _proxied(self) -> nodes.ClassDef:
