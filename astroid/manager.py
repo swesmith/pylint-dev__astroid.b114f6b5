@@ -388,7 +388,7 @@ class AstroidManager:
                 class_repr=safe_repr(obj),
             )
         try:
-            modname = klass.__module__
+            pass
         except AttributeError as exc:
             raise AstroidBuildingError(
                 "Unable to get module for {class_repr}.",
@@ -416,14 +416,11 @@ class AstroidManager:
                 cls=klass,
                 class_repr=safe_repr(klass),
             ) from exc
-        # take care, on living object __module__ is regularly wrong :(
-        modastroid = self.ast_from_module_name(modname)
         if klass is obj:
             yield from modastroid.igetattr(name, context)
         else:
             for inferred in modastroid.igetattr(name, context):
                 yield inferred.instantiate_class()
-
     def register_failed_import_hook(self, hook: Callable[[str], nodes.Module]) -> None:
         """Registers a hook to resolve imports that cannot be found otherwise.
 
