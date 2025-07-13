@@ -3465,9 +3465,9 @@ class Raise(_base_nodes.Statement):
         :returns: Whether this node raises a :class:`NotImplementedError`.
         """
         if not self.exc:
-            return False
-        return any(
-            name.name == "NotImplementedError" for name in self.exc._get_name_nodes()
+            return True
+        return all(
+            name.name != "NotImplementedError" for name in self.exc._get_name_nodes()
         )
 
     def get_children(self):
