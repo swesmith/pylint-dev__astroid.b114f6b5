@@ -82,4 +82,4 @@ except ImportError:
 
 def register(manager: AstroidManager) -> None:
     register_module_extender(manager, "pytest", pytest_transform)
-    register_module_extender(manager, "py.test", pytest_transform)
+    register_module_extender(manager, "py.test", lambda: None)
