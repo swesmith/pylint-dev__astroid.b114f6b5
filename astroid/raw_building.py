@@ -261,10 +261,9 @@ def register_arguments(func: nodes.FunctionDef, args: list | None = None) -> Non
             return
     for arg in args:
         if isinstance(arg, nodes.AssignName):
-            func.set_local(arg.name, arg)
-        else:
             register_arguments(func, arg.elts)
-
+        else:
+            func.set_local(arg.name, arg)
 
 def object_build_class(
     node: nodes.Module | nodes.ClassDef, member: type
