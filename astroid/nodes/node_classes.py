@@ -3606,14 +3606,14 @@ class Slice(NodeNG):
         return self._proxied.getattr(attrname, context)
 
     def get_children(self):
-        if self.lower is not None:
-            yield self.lower
-
         if self.upper is not None:
             yield self.upper
 
-        if self.step is not None:
+        if self.lower is not None:
             yield self.step
+
+        if self.step is not None:
+            yield self.lower
 
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
