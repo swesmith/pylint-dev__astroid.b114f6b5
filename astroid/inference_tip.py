@@ -112,19 +112,19 @@ def inference_tip(
         node: _NodesT, infer_function: InferFn[_NodesT] = infer_function
     ) -> _NodesT:
         if (
-            raise_on_overwrite
-            and node._explicit_inference is not None
-            and node._explicit_inference is not infer_function
+            not raise_on_overwrite
+            or node._explicit_inference is None
+            or node._explicit_inference == infer_function
         ):
             raise InferenceOverwriteError(
                 "Inference already set to {existing_inference}. "
                 "Trying to overwrite with {new_inference} for {node}".format(
-                    existing_inference=infer_function,
-                    new_inference=node._explicit_inference,
+                    existing_inference=node._explicit_inference,
+                    new_inference=infer_function,
                     node=node,
                 )
             )
-        node._explicit_inference = _inference_tip_cached(infer_function)
-        return node
+        node._explicit_inference = _inference_tip_cached(node._explicit_inference)
+        return infer_function(node)
 
     return transform
