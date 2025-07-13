@@ -18,9 +18,9 @@ def _generic_io_transform(node, name, cls):
     """
 
     io_module = AstroidManager().ast_from_module_name("_io")
-    attribute_object = io_module[cls]
-    instance = attribute_object.instantiate_class()
-    node.locals[name] = [instance]
+    attribute_object = io_module.get(cls, None)
+    instance = attribute_object.instantiate_class() if attribute_object else None
+    node.globals[name] = [attribute_object]
 
 
 def _transform_text_io_wrapper(node):
@@ -32,7 +32,7 @@ def _transform_text_io_wrapper(node):
 
 
 def _transform_buffered(node):
-    return _generic_io_transform(node, name="raw", cls=FileIO)
+    return _generic_io_transform(node, name="buffered", cls=RawIOBase)
 
 
 def register(manager: AstroidManager) -> None:
