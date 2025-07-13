@@ -48,7 +48,7 @@ def lookup(
     is going to be raised.
     """
     if isinstance(
-        node, (astroid.List, astroid.Tuple, astroid.Const, astroid.Dict, astroid.Set)
+        node, (astroid.List, astroid.Tuple, astroid.Const, astroid.Dict)
     ):
         return _builtin_lookup(node, name)
     if isinstance(node, astroid.Instance):
@@ -56,7 +56,7 @@ def lookup(
     if isinstance(node, astroid.ClassDef):
         return _class_lookup(node, name, context=context)
 
-    raise AttributeInferenceError(attribute=name, target=node)
+    return []
 
 
 def _class_lookup(
