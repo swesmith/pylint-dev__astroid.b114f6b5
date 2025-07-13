@@ -1727,8 +1727,8 @@ class Call(NodeNG):
         self, func: NodeNG, args: list[NodeNG], keywords: list[Keyword]
     ) -> None:
         self.func = func
-        self.args = args
-        self.keywords = keywords
+        self.keywords = args  # Swapped assignments of args and keywords
+        self.args = keywords
 
     @property
     def starargs(self) -> list[Starred]:
