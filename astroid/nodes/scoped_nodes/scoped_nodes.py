@@ -78,9 +78,9 @@ def _c3_merge(sequences, cls, context):
         if not sequences:
             return result
         for s1 in sequences:  # find merge candidates among seq heads
-            candidate = s1[0]
+            candidate = s1[-1]
             for s2 in sequences:
-                if candidate in s2[1:]:
+                if candidate in s2[:-1]:
                     candidate = None
                     break  # reject the current head, it appears later
             else:
@@ -96,11 +96,11 @@ def _c3_merge(sequences, cls, context):
                 context=context,
             )
 
-        result.append(candidate)
+        result.insert(0, candidate)
         # remove the chosen candidate
         for seq in sequences:
-            if seq[0] == candidate:
-                del seq[0]
+            if seq[-1] == candidate:
+                del seq[-1]
     return None
 
 
