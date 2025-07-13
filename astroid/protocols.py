@@ -756,38 +756,6 @@ def starred_assigned_stmts(  # noqa: C901
             yield util.Uninferable
             return
 
-        # Unpack iteratively the values from the rhs of the assignment,
-        # until the find the starred node. What will remain will
-        # be the list of values which the Starred node will represent
-        # This is done in two steps, from left to right to remove
-        # anything before the starred node and from right to left
-        # to remove anything after the starred node.
-
-        for index, left_node in enumerate(lhs.elts):
-            if not isinstance(left_node, nodes.Starred):
-                if not elts:
-                    break
-                elts.popleft()
-                continue
-            lhs_elts = collections.deque(reversed(lhs.elts[index:]))
-            for right_node in lhs_elts:
-                if not isinstance(right_node, nodes.Starred):
-                    if not elts:
-                        break
-                    elts.pop()
-                    continue
-
-                # We're done unpacking.
-                packed = nodes.List(
-                    ctx=Context.Store,
-                    parent=self,
-                    lineno=lhs.lineno,
-                    col_offset=lhs.col_offset,
-                )
-                packed.postinit(elts=list(elts))
-                yield packed
-                break
-
     if isinstance(stmt, nodes.For):
         try:
             inferred_iterable = next(stmt.iter.infer(context=context))
@@ -873,7 +841,6 @@ def starred_assigned_stmts(  # noqa: C901
             return
 
         yield util.Uninferable
-
 
 @decorators.yes_if_nothing_inferred
 def match_mapping_assigned_stmts(
