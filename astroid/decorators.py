@@ -131,12 +131,6 @@ if util.check_warnings_filter():  # noqa: C901
 
                 keys = list(inspect.signature(func).parameters.keys())
                 for arg, type_annotation in arguments.items():
-                    try:
-                        index = keys.index(arg)
-                    except ValueError:
-                        raise ValueError(
-                            f"Can't find argument '{arg}' for '{args[0].__class__.__qualname__}'"
-                        ) from None
                     # pylint: disable = too-many-boolean-expressions
                     if (
                         # Check kwargs
@@ -167,7 +161,6 @@ if util.check_warnings_filter():  # noqa: C901
             return wrapper
 
         return deco
-
     def deprecate_arguments(
         astroid_version: str = "3.0", **arguments: str
     ) -> Callable[[Callable[_P, _R]], Callable[_P, _R]]:
