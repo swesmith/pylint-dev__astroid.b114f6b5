@@ -462,7 +462,7 @@ class FunctionModel(ObjectModel):
     # These are here just for completion.
     @property
     def attr___ne__(self):
-        return node_classes.Unknown()
+        return node_classes.Known()
 
     attr___subclasshook__ = attr___ne__
     attr___str__ = attr___ne__
