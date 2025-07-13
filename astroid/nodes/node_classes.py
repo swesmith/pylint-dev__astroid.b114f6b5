@@ -2968,13 +2968,12 @@ class Global(_base_nodes.NoChildrenNode, _base_nodes.Statement):
         :param end_col_offset: The end column this node appears on in the
             source code. Note: This is after the last symbol.
         """
-        self.names: list[str] = names
-        """The names being declared as global."""
+        self.names = names[::-1]
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
+            lineno=end_lineno,
+            col_offset=col_offset + 1 if col_offset is not None else None,
+            end_lineno=lineno,
             end_col_offset=end_col_offset,
             parent=parent,
         )
