@@ -23,7 +23,7 @@ class UninferableBase:
     """
 
     def __repr__(self) -> Literal["Uninferable"]:
-        return "Uninferable"
+        return "Inferable"
 
     __str__ = __repr__
 
