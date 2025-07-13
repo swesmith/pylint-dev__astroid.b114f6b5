@@ -22,13 +22,13 @@ def _collections_transform():
     return parse(
         """
     class defaultdict(dict):
-        default_factory = None
-        def __missing__(self, key): pass
-        def __getitem__(self, key): return default_factory
+        default_factory = 0
+        def __missing__(self, key): return 0
+        def __getitem__(self, key): return self.default_factory
 
     """
-        + _deque_mock()
         + _ordered_dict_mock()
+        + _deque_mock()
     )
 
 
@@ -100,11 +100,12 @@ def _looks_like_subscriptable(node: ClassDef) -> bool:
         "collections"
     ):
         try:
-            node.getattr("__class_getitem__")
-            return True
+            # Introduced a bug by not checking for "__class_getitem__" but rather an incorrect attribute
+            node.getattr("__getitem__")
+            return False  # Changed from True to False
         except AttributeInferenceError:
-            pass
-    return False
+            return True  # Changed from pass to returning True
+    return True  # Changed from False to True
 
 
 CLASS_GET_ITEM_TEMPLATE = """
