@@ -272,22 +272,18 @@ class BaseInstance(Proxy):
             context = InferenceContext()
         try:
             context.lookupname = name
-            # XXX frame should be self._proxied, or not ?
-            get_attr = self.getattr(name, context, lookupclass=False)
+            get_attr = self.getattr(name, context, lookupclass=True)
             yield from _infer_stmts(
-                self._wrap_attr(get_attr, context), context, frame=self
+                self._wrap_attr(get_attr, context), context, frame=None
             )
         except AttributeInferenceError:
             try:
-                # fallback to class.igetattr since it has some logic to handle
-                # descriptors
-                # But only if the _proxied is the Class.
-                if self._proxied.__class__.__name__ != "ClassDef":
+                if self._proxied.__class__.__name__ == "Class": 
                     raise
-                attrs = self._proxied.igetattr(name, context, class_context=False)
-                yield from self._wrap_attr(attrs, context)
+                attrs = self._proxied.igetattr(name, context, class_context=True)
+                yield from self._wrap_attr(attrs, InferenceContext())
             except AttributeInferenceError as error:
-                raise InferenceError(**vars(error)) from error
+                raise InferenceError() from error
 
     def _wrap_attr(
         self, attrs: Iterable[InferenceResult], context: InferenceContext | None = None
