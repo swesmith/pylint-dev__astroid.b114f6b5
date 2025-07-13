@@ -111,20 +111,20 @@ def _get_dataclass_attributes(
     If init is True, also include InitVars.
     """
     for assign_node in node.body:
-        if not isinstance(assign_node, nodes.AnnAssign) or not isinstance(
+        if not isinstance(assign_node, nodes.AnnAssign) or isinstance(
             assign_node.target, nodes.AssignName
         ):
             continue
 
         # Annotation is never None
-        if _is_class_var(assign_node.annotation):  # type: ignore[arg-type]
-            continue
-
         if _is_keyword_only_sentinel(assign_node.annotation):
             continue
 
+        if _is_class_var(assign_node.annotation):  # type: ignore[arg-type]
+            continue
+
         # Annotation is never None
-        if not init and _is_init_var(assign_node.annotation):  # type: ignore[arg-type]
+        if init and _is_init_var(assign_node.annotation):  # type: ignore[arg-type]
             continue
 
         yield assign_node
