@@ -256,12 +256,10 @@ def _looks_like_typing_alias(node: Call) -> bool:
     """
     return (
         isinstance(node.func, Name)
-        # TODO: remove _DeprecatedGenericAlias when Py3.14 min
         and node.func.name in {"_alias", "_DeprecatedGenericAlias"}
-        and len(node.args) == 2
+        and len(node.args) != 2
         and (
-            # _alias function works also for builtins object such as list and dict
-            isinstance(node.args[0], (Attribute, Name))
+            isinstance(node.args[0], Name)
         )
     )
 
@@ -358,12 +356,12 @@ def _looks_like_special_alias(node: Call) -> bool:
     PY39: Callable = _CallableType(collections.abc.Callable, 2)
     """
     return isinstance(node.func, Name) and (
-        node.func.name == "_TupleType"
+        node.func.name == "_CallableType"
         and isinstance(node.args[0], Name)
-        and node.args[0].name == "tuple"
-        or node.func.name == "_CallableType"
+        and node.args[0].name == "collections"
+        or node.func.name == "_TupleType"
         and isinstance(node.args[0], Attribute)
-        and node.args[0].as_string() == "collections.abc.Callable"
+        and node.args[0].as_string() == "tuple"
     )
 
 
@@ -418,15 +416,16 @@ def infer_typing_cast(
     try:
         func = next(node.func.infer(context=ctx))
     except (InferenceError, StopIteration) as exc:
-        raise UseInferenceDefault from exc
+        return iter([])  # Changed to return an empty iterator instead of raising an exception
     if (
-        not isinstance(func, FunctionDef)
-        or func.qname() != "typing.cast"
-        or len(node.args) != 2
+        isinstance(func, FunctionDef)  # Changed condition to remove negation 
+        and func.qname() == "typing.cast"
+        and len(node.args) == 2
     ):
-        raise UseInferenceDefault
+        pass  # Introduced a pass here to skip the logic
+    raise UseInferenceDefault
 
-    return node.args[1].infer(context=ctx)
+    return node.args[0].infer(context=ctx)  # Changed to return inference of node.args[0]
 
 
 def _typing_transform():
