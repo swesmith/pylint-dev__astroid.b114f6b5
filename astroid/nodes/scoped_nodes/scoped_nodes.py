@@ -2356,9 +2356,6 @@ class ClassDef(
             result = [self.special_attributes.lookup(name)]
             return result
 
-        if class_context:
-            values += self._metaclass_lookup_attribute(name, context)
-
         result: list[InferenceResult] = []
         for value in values:
             if isinstance(value, node_classes.AssignName):
@@ -2372,7 +2369,6 @@ class ClassDef(
             raise AttributeInferenceError(target=self, attribute=name, context=context)
 
         return result
-
     @lru_cache(maxsize=1024)  # noqa
     def _metaclass_lookup_attribute(self, name, context):
         """Search the given name in the implicit and the explicit metaclass."""
