@@ -449,13 +449,17 @@ class TreeRebuilder:
 
     def _save_assignment(self, node: nodes.AssignName | nodes.DelName) -> None:
         """Save assignment situation since node.parent is not available yet."""
-        if self._global_names and node.name in self._global_names[-1]:
-            node.root().set_local(node.name, node)
-        else:
-            assert node.parent
-            assert node.name
+        if not self._global_names:  # we are at the module level
+            return
+        if isinstance(node, nodes.AssignName):
             node.parent.set_local(node.name, node)
-
+        elif isinstance(node, nodes.DelName):
+            node.parent.set_local(node.name, node)
+        # Check if the name is declared as global in the current scope
+        for global_names in reversed(self._global_names):
+            if node.name in global_names:
+                global_names[node.name].append(node)
+                break
     def visit_arg(self, node: ast.arg, parent: NodeNG) -> nodes.AssignName:
         """Visit an arg node by returning a fresh AssignName instance."""
         return self.visit_assignname(node, parent, node.arg)
