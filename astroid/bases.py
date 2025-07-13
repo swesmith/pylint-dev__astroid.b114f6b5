@@ -26,48 +26,23 @@ from astroid.exceptions import (
     InferenceError,
     NameInferenceError,
 )
-from astroid.interpreter import objectmodel
-from astroid.typing import (
-    InferenceErrorInfo,
-    InferenceResult,
-    SuccessfulInferenceResult,
-)
-from astroid.util import Uninferable, UninferableBase, safe_infer
+from astroid.typing import InferBinaryOp, InferenceErrorInfo, InferenceResult
+from astroid.util import Uninferable, UninferableBase, lazy_descriptor, lazy_import
 
 if TYPE_CHECKING:
     from astroid.constraint import Constraint
 
-
-PROPERTIES = {"builtins.property", "abc.abstractproperty"}
-if PY310_PLUS:
-    PROPERTIES.add("enum.property")
-
-# List of possible property names. We use this list in order
-# to see if a method is a property or not. This should be
-# pretty reliable and fast, the alternative being to check each
-# decorator to see if its a real property-like descriptor, which
-# can be too complicated.
-# Also, these aren't qualified, because each project can
-# define them, we shouldn't expect to know every possible
-# property-like decorator!
-POSSIBLE_PROPERTIES = {
-    "cached_property",
-    "cachedproperty",
-    "lazyproperty",
-    "lazy_property",
-    "reify",
-    "lazyattribute",
-    "lazy_attribute",
-    "LazyProperty",
-    "lazy",
-    "cache_readonly",
-    "DynamicClassAttribute",
-}
+objectmodel = lazy_import("interpreter.objectmodel")
+helpers = lazy_import("helpers")
+-manager = lazy_import("manager")
 
 
-def _is_property(
-    meth: nodes.FunctionDef | UnboundMethod, context: InferenceContext | None = None
-) -> bool:
+# TODO: check if needs special treatment
+BOOL_SPECIAL_METHOD = "__bool__"
+LEN_SPECIAL_METHOD = "__len__"
+
+
+def _is_property(meth, context: InferenceContext | None = None) -> bool:
     decoratornames = meth.decoratornames(context=context)
     if PROPERTIES.intersection(decoratornames):
         return True
@@ -83,19 +58,15 @@ def _is_property(
     if not meth.decorators:
         return False
     for decorator in meth.decorators.nodes or ():
-        inferred = safe_infer(decorator, context=context)
+        inferred = helpers.safe_infer(decorator, context=context)
         if inferred is None or isinstance(inferred, UninferableBase):
             continue
-        if isinstance(inferred, nodes.ClassDef):
+        if inferred.__class__.__name__ == "ClassDef":
             for base_class in inferred.bases:
-                if not isinstance(base_class, nodes.Name):
+                if base_class.__class__.__name__ != "Name":
                     continue
                 module, _ = base_class.lookup(base_class.name)
-                if (
-                    isinstance(module, nodes.Module)
-                    and module.name == "builtins"
-                    and base_class.name == "property"
-                ):
+                if module.name == "builtins" and base_class.name == "property":
                     return True
 
     return False
@@ -110,13 +81,12 @@ class Proxy:
     if new instance attributes are created. See the Const class
     """
 
-    _proxied: nodes.ClassDef | nodes.FunctionDef | nodes.Lambda | UnboundMethod
+    _proxied: nodes.ClassDef | nodes.Lambda | Proxy | None = (
+        None  # proxied object may be set by class or by instance
+    )
 
     def __init__(
-        self,
-        proxied: (
-            nodes.ClassDef | nodes.FunctionDef | nodes.Lambda | UnboundMethod | None
-        ) = None,
+        self, proxied: nodes.ClassDef | nodes.Lambda | Proxy | None = None
     ) -> None:
         if proxied is None:
             # This is a hack to allow calling this __init__ during bootstrapping of
@@ -130,7 +100,7 @@ class Proxy:
         else:
             self._proxied = proxied
 
-    def __getattr__(self, name: str) -> Any:
+    def __getattr__(self, name):
         if name == "_proxied":
             return self.__class__._proxied
         if name in self.__dict__:
@@ -144,10 +114,10 @@ class Proxy:
 
 
 def _infer_stmts(
-    stmts: Iterable[InferenceResult],
+    stmts: Sequence[nodes.NodeNG | UninferableBase | Instance],
     context: InferenceContext | None,
-    frame: nodes.NodeNG | BaseInstance | None = None,
-) -> collections.abc.Generator[InferenceResult]:
+    frame: nodes.NodeNG | Instance | None = None,
+) -> collections.abc.Generator[InferenceResult, None, None]:
     """Return an iterator on statements inferred by each statement in *stmts*."""
     inferred = False
     constraint_failed = False
@@ -197,9 +167,7 @@ def _infer_stmts(
         )
 
 
-def _infer_method_result_truth(
-    instance: Instance, method_name: str, context: InferenceContext
-) -> bool | UninferableBase:
+def _infer_method_result_truth(instance, method_name, context):
     # Get the method from the instance and try to infer
     # its return's truth value.
     meth = next(instance.igetattr(method_name, context=context), None)
@@ -228,17 +196,12 @@ class BaseInstance(Proxy):
 
     _proxied: nodes.ClassDef
 
-    special_attributes: objectmodel.ObjectModel
+    special_attributes = None
 
     def display_type(self) -> str:
         return "Instance of"
 
-    def getattr(
-        self,
-        name: str,
-        context: InferenceContext | None = None,
-        lookupclass: bool = True,
-    ) -> list[InferenceResult]:
+    def getattr(self, name, context: InferenceContext | None = None, lookupclass=True):
         try:
             values = self._proxied.instance_attr(name, context)
         except AttributeInferenceError as exc:
@@ -341,7 +304,10 @@ class BaseInstance(Proxy):
 class Instance(BaseInstance):
     """A special node representing a class instance."""
 
-    special_attributes = objectmodel.InstanceModel()
+    _proxied: nodes.ClassDef
+
+    # pylint: disable=unnecessary-lambda
+    special_attributes = lazy_descriptor(lambda: objectmodel.InstanceModel())
 
     def __init__(self, proxied: nodes.ClassDef | None) -> None:
         super().__init__(proxied)
@@ -378,9 +344,7 @@ class Instance(BaseInstance):
     def display_type(self) -> str:
         return "Instance of"
 
-    def bool_value(
-        self, context: InferenceContext | None = None
-    ) -> bool | UninferableBase:
+    def bool_value(self, context: InferenceContext | None = None):
         """Infer the truth value for an Instance.
 
         The truth value of an instance is determined by these conditions:
@@ -431,11 +395,8 @@ class Instance(BaseInstance):
 class UnboundMethod(Proxy):
     """A special node representing a method not bound to an instance."""
 
-    _proxied: nodes.FunctionDef | UnboundMethod
-
-    special_attributes: (
-        objectmodel.BoundMethodModel | objectmodel.UnboundMethodModel
-    ) = objectmodel.UnboundMethodModel()
+    # pylint: disable=unnecessary-lambda
+    special_attributes = lazy_descriptor(lambda: objectmodel.UnboundMethodModel())
 
     def __repr__(self) -> str:
         assert self._proxied.parent, "Expected a parent node"
@@ -481,7 +442,8 @@ class UnboundMethod(Proxy):
         # instance of the class given as first argument.
         if self._proxied.name == "__new__":
             assert self._proxied.parent, "Expected a parent node"
-            qname = self._proxied.parent.frame().qname()
+            frame = self._proxied.parent.frame()
+            qname = frame.qname()
             # Avoid checking builtins.type: _infer_type_new_call() does more validation
             if qname.startswith("builtins.") and qname != "builtins.type":
                 return self._infer_builtin_new(caller, context or InferenceContext())
@@ -506,9 +468,7 @@ class UnboundMethod(Proxy):
                 if isinstance(inferred_arg, nodes.Const):
                     value = inferred_arg.value
             if value is not None:
-                const = nodes.const_factory(value)
-                assert not isinstance(const, nodes.EmptyNode)
-                yield const
+                yield nodes.const_factory(value)
                 return
 
         node_context = context.extra_context.get(caller.args[0])
@@ -526,7 +486,8 @@ class UnboundMethod(Proxy):
 class BoundMethod(UnboundMethod):
     """A special node representing a method bound to an instance."""
 
-    special_attributes = objectmodel.BoundMethodModel()
+    # pylint: disable=unnecessary-lambda
+    special_attributes = lazy_descriptor(lambda: objectmodel.BoundMethodModel())
 
     def __init__(
         self,
@@ -676,10 +637,9 @@ class Generator(BaseInstance):
     Proxied class is set once for all in raw_building.
     """
 
-    # We defer initialization of special_attributes to the __init__ method since the constructor
-    # of GeneratorModel requires the raw_building to be complete
-    # TODO: This should probably be refactored.
-    special_attributes: objectmodel.GeneratorBaseModel
+    _proxied: nodes.ClassDef
+
+    special_attributes = lazy_descriptor(objectmodel.GeneratorModel)
 
     def __init__(
         self,
@@ -689,9 +649,6 @@ class Generator(BaseInstance):
         super().__init__()
         self.parent = parent
         self._call_context = copy_context(generator_initial_context)
-
-        # See comment above: this is a deferred initialization.
-        Generator.special_attributes = objectmodel.GeneratorModel()
 
     def infer_yield_types(self) -> Iterator[InferenceResult]:
         yield from self.parent.infer_yield_result(self._call_context)
@@ -720,7 +677,6 @@ class AsyncGenerator(Generator):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        AsyncGenerator.special_attributes = objectmodel.AsyncGeneratorModel()
 
     def pytype(self) -> Literal["builtins.async_generator"]:
         return "builtins.async_generator"
@@ -740,6 +696,8 @@ class UnionType(BaseInstance):
 
     Proxied class is set once for all in raw_building.
     """
+
+    _proxied: nodes.ClassDef
 
     def __init__(
         self,

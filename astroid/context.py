@@ -170,7 +170,7 @@ class CallContext:
         self,
         args: list[NodeNG],
         keywords: list[Keyword] | None = None,
-        callee: InferenceResult | None = None,
+        callee: NodeNG | None = None,
     ):
         self.args = args  # Call positional arguments
         if keywords:
