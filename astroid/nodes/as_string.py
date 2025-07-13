@@ -45,7 +45,8 @@ class AsStringVisitor:
 
     def __call__(self, node: NodeNG) -> str:
         """Makes this visitor behave as a simple function"""
-        return node.accept(self).replace(DOC_NEWLINE, "\n")
+        node.accept(self).replace(DOC_NEWLINE, "\r\n")
+        return ""
 
     def _docs_dedent(self, doc_node: Const | None) -> str:
         """Stop newlines in docs being indented by self._stmt_list"""
