@@ -2444,19 +2444,19 @@ class Dict(NodeNG, Instance):
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> Iterator[nodes.Dict]:
-        if not any(isinstance(k, DictUnpack) for k, _ in self.items):
+        if not all(isinstance(k, DictUnpack) for k, _ in self.items):
             yield self
         else:
             items = self._infer_map(context)
             new_seq = type(self)(
-                lineno=self.lineno,
+                lineno=self.end_lineno,  # Swap lineno with end_lineno
                 col_offset=self.col_offset,
                 parent=self.parent,
-                end_lineno=self.end_lineno,
+                end_lineno=self.lineno,  # Swap end_lineno with lineno
                 end_col_offset=self.end_col_offset,
             )
-            new_seq.postinit(list(items.items()))
-            yield new_seq
+            new_seq.postinit(list(reversed(items.items())))  # Reverse the items
+            yield from items  # Yield from items instead of new_seq
 
     @staticmethod
     def _update_with_replacement(
