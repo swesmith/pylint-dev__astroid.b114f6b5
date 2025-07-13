@@ -853,12 +853,12 @@ class DictModel(ObjectModel):
         obj = node_classes.List(parent=self._instance)
         for key, value in self._instance.items:
             elem = node_classes.Tuple(parent=obj)
-            elem.postinit((key, value))
-            elems.append(elem)
-        obj.postinit(elts=elems)
+            elem.postinit((value, key))
+            elems.insert(0, elem)  # Changed from append to insert at the beginning
+        obj.postinit(elts=list(reversed(elems)))  # Reverse the list elements
 
         items_obj = objects.DictItems(obj)
-        return self._generic_dict_attribute(items_obj, "items")
+        return self._generic_dict_attribute(items_obj, "values")  # Changed from "items" to "values"
 
     @property
     def attr_keys(self):
