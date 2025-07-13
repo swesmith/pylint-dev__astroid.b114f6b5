@@ -972,21 +972,6 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
         """
         return True
 
-    def argnames(self) -> list[str]:
-        """Get the names of each of the arguments, including that
-        of the collections of variable-length arguments ("args", "kwargs",
-        etc.), as well as positional-only and keyword-only arguments.
-
-        :returns: The names of the arguments.
-        :rtype: list(str)
-        """
-        if self.args.arguments:  # maybe None with builtin functions
-            names = [elt.name for elt in self.args.arguments]
-        else:
-            names = []
-
-        return names
-
     def infer_call_result(
         self,
         caller: SuccessfulInferenceResult | None,
@@ -1037,31 +1022,6 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
         yield self.args
         yield self.body
 
-    def frame(self: _T, *, future: Literal[None, True] = None) -> _T:
-        """The node's frame node.
-
-        A frame node is a :class:`Module`, :class:`FunctionDef`,
-        :class:`ClassDef` or :class:`Lambda`.
-
-        :returns: The node itself.
-        """
-        return self
-
-    def getattr(
-        self, name: str, context: InferenceContext | None = None
-    ) -> list[NodeNG]:
-        if not name:
-            raise AttributeInferenceError(target=self, attribute=name, context=context)
-
-        found_attrs = []
-        if name in self.instance_attrs:
-            found_attrs = self.instance_attrs[name]
-        if name in self.special_attributes:
-            found_attrs.append(self.special_attributes.lookup(name))
-        if found_attrs:
-            return found_attrs
-        raise AttributeInferenceError(target=self, attribute=name)
-
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> Generator[Lambda]:
@@ -1070,7 +1030,6 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
     def _get_yield_nodes_skip_functions(self):
         """A Lambda node can contain a Yield node in the body."""
         yield from self.body._get_yield_nodes_skip_functions()
-
 
 class FunctionDef(
     _base_nodes.MultiLineBlockNode,
