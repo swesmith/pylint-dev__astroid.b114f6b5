@@ -51,14 +51,18 @@ def _infer_first(node, context):
 
 
 def _find_func_form_arguments(node, context):
-    def _extract_namedtuple_arg_or_keyword(  # pylint: disable=inconsistent-return-statements
-        position, key_name=None
-    ):
-        if len(args) > position:
-            return _infer_first(args[position], context)
+    def _extract_namedtuple_arg_or_keyword(position, key_name=None):
+        """Extract an argument from a call, either by position or by keyword.
+    
+        If the argument is available by position, return it.
+        Otherwise, if key_name is provided, try to find it in the keywords.
+        Return None if the argument can't be found.
+        """
+        if args and len(args.args) > position:
+            return args.args[position]
         if key_name and key_name in found_keywords:
-            return _infer_first(found_keywords[key_name], context)
-
+            return found_keywords[key_name]
+        return None
     args = node.args
     keywords = node.keywords
     found_keywords = (
