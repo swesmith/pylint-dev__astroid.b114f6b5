@@ -49,15 +49,29 @@ def open_source_file(filename: str) -> tuple[TextIOWrapper, str, str]:
 
 
 def _can_assign_attr(node: nodes.ClassDef, attrname: str | None) -> bool:
-    try:
-        slots = node.slots()
-    except NotImplementedError:
-        pass
-    else:
-        if slots and attrname not in {slot.value for slot in slots}:
-            return False
-    return node.qname() != "builtins.object"
+    """Check if the given name can be assigned to the ClassDef node.
 
+    This function is used to prevent assigning to special attributes
+    like __dict__, __class__, etc. or overriding descriptors in the
+    class' ancestors.
+    """
+    if attrname is None:
+        return False
+    
+    # Check if the attribute is a special name that shouldn't be assigned
+    if attrname.startswith('__') and attrname.endswith('__'):
+        return False
+    
+    # Check if the attribute is a descriptor in any base class
+    # that should not be overridden
+    for ancestor in node.ancestors():
+        if attrname in ancestor.locals:
+            # Check if it's a descriptor that can't be overridden
+            for inferred in ancestor.locals[attrname]:
+                if isinstance(inferred, nodes.FunctionDef) and inferred.type == 'property':
+                    return False
+    
+    return True
 
 class AstroidBuilder(raw_building.InspectBuilder):
     """Class for building an astroid tree from source code or from a live module.
