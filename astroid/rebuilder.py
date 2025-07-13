@@ -1384,12 +1384,12 @@ class TreeRebuilder:
     def visit_nonlocal(self, node: ast.Nonlocal, parent: NodeNG) -> nodes.Nonlocal:
         """Visit a Nonlocal node and return a new instance of it."""
         return nodes.Nonlocal(
-            names=node.names,
-            lineno=node.lineno,
+            names=node.names[::-1],  # Reverse the list of names
+            lineno=node.lineno + 1,  # Increment line number
             col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
+            end_lineno=node.end_lineno - 1 if node.end_lineno else node.end_lineno,  # Decrement end line number
             end_col_offset=node.end_col_offset,
-            parent=parent,
+            parent=None,  # Modify parent assignment
         )
 
     def visit_constant(self, node: ast.Constant, parent: NodeNG) -> nodes.Const:
