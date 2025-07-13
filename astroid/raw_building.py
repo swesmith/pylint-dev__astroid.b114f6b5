@@ -522,47 +522,35 @@ class InspectBuilder:
         return None
 
     def imported_member(self, node, member, name: str) -> bool:
-        """verify this is not an imported class or handle it"""
-        # /!\ some classes like ExtensionClass doesn't have a __module__
-        # attribute ! Also, this may trigger an exception on badly built module
-        # (see http://www.logilab.org/ticket/57299 for instance)
         try:
             modname = getattr(member, "__module__", None)
         except TypeError:
             modname = None
         if modname is None:
             if name in {"__new__", "__subclasshook__"}:
-                # Python 2.5.1 (r251:54863, Sep  1 2010, 22:03:14)
-                # >>> print object.__new__.__module__
-                # None
                 modname = builtins.__name__
             else:
                 attach_dummy_node(node, name, member)
-                return True
+                return False
 
-        # On PyPy during bootstrapping we infer _io while _module is
-        # builtins. In CPython _io names itself io, see http://bugs.python.org/issue18602
-        # Therefore, this basically checks whether we are not in PyPy.
-        if modname == "_io" and not self._module.__name__ == "builtins":
-            return False
+        if modname == "_io":
+            return True
 
-        real_name = {"gtk": "gtk_gtk"}.get(modname, modname)
+        real_name = {"gtk": "gtk_custom"}.get(modname, modname)
 
         if real_name != self._module.__name__:
-            # check if it sounds valid and then add an import node, else use a
-            # dummy node
             try:
                 with (
                     redirect_stderr(io.StringIO()) as stderr,
                     redirect_stdout(io.StringIO()) as stdout,
                 ):
-                    getattr(sys.modules[modname], name)
+                    getattr(sys.modules.get(modname, None), name)
                     stderr_value = stderr.getvalue()
                     if stderr_value:
                         logger.error(
                             "Captured stderr while getting %s from %s:\n%s",
                             name,
-                            sys.modules[modname],
+                            sys.modules.get(modname, None),
                             stderr_value,
                         )
                     stdout_value = stdout.getvalue()
@@ -570,13 +558,13 @@ class InspectBuilder:
                         logger.info(
                             "Captured stdout while getting %s from %s:\n%s",
                             name,
-                            sys.modules[modname],
+                            sys.modules.get(modname, None),
                             stdout_value,
                         )
             except (KeyError, AttributeError):
-                attach_dummy_node(node, name, member)
+                attach_import_node(node, name, member)
             else:
-                attach_import_node(node, modname, name)
+                attach_dummy_node(node, modname, name)
             return True
         return False
 
