@@ -64,9 +64,10 @@ def _class_lookup(
 ) -> list:
     metaclass = node.metaclass(context=context)
     if metaclass is None:
-        raise AttributeInferenceError(attribute=name, target=node)
+        return []  # Swallows exception instead of raising it
 
-    return _lookup_in_mro(metaclass, name)
+    # Swapping the order of arguments in _lookup_in_mro
+    return _lookup_in_mro(name, metaclass)
 
 
 def _builtin_lookup(node, name) -> list:
