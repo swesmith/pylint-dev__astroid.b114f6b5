@@ -300,27 +300,46 @@ class PartialFunction(scoped_nodes.FunctionDef):
 
         self.filled_positionals = len(self.filled_args)
 
-    def infer_call_result(
-        self,
-        caller: SuccessfulInferenceResult | None,
-        context: InferenceContext | None = None,
-    ) -> Iterator[InferenceResult]:
-        if context:
-            assert (
-                context.callcontext
-            ), "CallContext should be set before inferring call result"
-            current_passed_keywords = {
-                keyword for (keyword, _) in context.callcontext.keywords
-            }
-            for keyword, value in self.filled_keywords.items():
-                if keyword not in current_passed_keywords:
-                    context.callcontext.keywords.append((keyword, value))
-
-            call_context_args = context.callcontext.args or []
-            context.callcontext.args = self.filled_args + call_context_args
-
-        return super().infer_call_result(caller=caller, context=context)
-
+    def infer_call_result(self, caller: SuccessfulInferenceResult | None,
+        context: InferenceContext | None=None) -> Iterator[InferenceResult]:
+        """Infer what a partial function returns when called."""
+        if not caller:
+            yield util.Uninferable
+            return
+    
+        # Get the wrapped function
+        wrapped_function = next(self.filled_args[0].infer())
+        if wrapped_function is util.Uninferable:
+            yield util.Uninferable
+            return
+    
+        # Get the arguments from the current call
+        args = list(self.filled_args[1:])  # Skip the wrapped function
+        keywords = dict(self.filled_keywords)
+    
+        # Add arguments from the caller
+        if hasattr(caller, 'args'):
+            args.extend(caller.args)
+        if hasattr(caller, 'keywords'):
+            keywords.update(caller.keywords)
+    
+        # Create a new call context
+        new_call = node_classes.Call(
+            func=wrapped_function,
+            args=args,
+            keywords=keywords,
+            lineno=self.lineno,
+            col_offset=self.col_offset,
+            parent=self,
+            end_lineno=self.end_lineno,
+            end_col_offset=self.end_col_offset,
+        )
+    
+        # Infer the result of the call
+        try:
+            yield from wrapped_function.infer_call_result(new_call, context)
+        except (InferenceError, AttributeError):
+            yield util.Uninferable
     def qname(self) -> str:
         return self.__class__.__name__
 
