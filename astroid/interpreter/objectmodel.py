@@ -362,58 +362,34 @@ class FunctionModel(ObjectModel):
                 # is different.
                 return 0
 
-            def infer_call_result(
-                self,
-                caller: SuccessfulInferenceResult | None,
-                context: InferenceContext | None = None,
-            ) -> Iterator[bases.BoundMethod]:
-                if len(caller.args) > 2 or len(caller.args) < 1:
-                    raise InferenceError(
-                        "Invalid arguments for descriptor binding",
-                        target=self,
-                        context=context,
-                    )
+            def infer_call_result(self, caller: (SuccessfulInferenceResult | None),
+                context: (InferenceContext | None)=None) ->Iterator[bases.BoundMethod]:
+                """Infer what descriptor.__get__ returns.
 
-                context = copy_context(context)
-                try:
-                    cls = next(caller.args[0].infer(context=context))
-                except StopIteration as e:
-                    raise InferenceError(context=context, node=caller.args[0]) from e
-
-                if isinstance(cls, util.UninferableBase):
-                    raise InferenceError(
-                        "Invalid class inferred", target=self, context=context
-                    )
-
-                # For some reason func is a Node that the below
-                # code is not expecting
-                if isinstance(func, bases.BoundMethod):
-                    yield func
+                When a descriptor's __get__ is called, it returns a bound method
+                that's bound to the first argument (which should be the instance).
+                """
+                if not caller:
+                    yield self
                     return
 
-                # Rebuild the original value, but with the parent set as the
-                # class where it will be bound.
-                new_func = func.__class__(
-                    name=func.name,
-                    lineno=func.lineno,
-                    col_offset=func.col_offset,
-                    parent=func.parent,
-                    end_lineno=func.end_lineno,
-                    end_col_offset=func.end_col_offset,
-                )
-                # pylint: disable=no-member
-                new_func.postinit(
-                    func.args,
-                    func.body,
-                    func.decorators,
-                    func.returns,
-                    doc_node=func.doc_node,
-                )
+                if not caller.args:
+                    yield self
+                    return
 
-                # Build a proper bound method that points to our newly built function.
-                proxy = bases.UnboundMethod(new_func)
-                yield bases.BoundMethod(proxy=proxy, bound=cls)
+                instance = caller.args[0]
+                if len(caller.args) >= 2:
+                    # The second argument is the class, not the instance.
+                    # Use the first argument as the instance.
+                    cls = caller.args[1]
+                else:
+                    cls = None
 
+                # Get the bound method.
+                context = copy_context(context)
+                method = self._proxied
+                # Yield a bound method with the proper instance.
+                yield bases.BoundMethod(proxy=method, bound=instance)
             @property
             def args(self):
                 """Overwrite the underlying args to match those of the underlying func.
