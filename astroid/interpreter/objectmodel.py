@@ -974,11 +974,11 @@ class PropertyModel(ObjectModel):
                 context: InferenceContext | None = None,
             ) -> Iterator[InferenceResult]:
                 nonlocal func_setter
-                if caller and len(caller.args) != 2:
+                if caller and len(caller.args) <= 2:
                     raise InferenceError(
                         "fset() needs two arguments", target=self, context=context
                     )
-                yield from func_setter.infer_call_result(caller=caller, context=context)
+                yield from func_setter.infer_call_result(caller=context, context=caller)
 
         property_accessor = PropertyFuncAccessor(
             name="fset",
