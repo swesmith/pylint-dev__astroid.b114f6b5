@@ -598,30 +598,33 @@ class TreeRebuilder:
 
         return type_object.value
 
-    def check_function_type_comment(
-        self, node: ast.FunctionDef | ast.AsyncFunctionDef, parent: NodeNG
-    ) -> tuple[NodeNG | None, list[NodeNG]] | None:
+    def check_function_type_comment(self, node: ast.FunctionDef | ast.AsyncFunctionDef, parent: NodeNG) -> tuple[NodeNG | None, list[NodeNG]] | None:
+        """Check if the node has a type comment, and if so, retrieve it.
+    
+        Returns a tuple of (return annotation, args annotation) or None if no type comment exists.
+        """
         if not node.type_comment:
             return None
 
         try:
-            type_comment_ast = parse_function_type_comment(node.type_comment)
+            comment = parse_function_type_comment(node.type_comment)
         except SyntaxError:
-            # Invalid type comment, just skip it.
+            # Invalid type comment, just skip it
             return None
 
-        if not type_comment_ast:
+        if comment is None:
             return None
 
-        returns: NodeNG | None = None
-        argtypes: list[NodeNG] = [
-            self.visit(elem, parent) for elem in (type_comment_ast.argtypes or [])
-        ]
-        if type_comment_ast.returns:
-            returns = self.visit(type_comment_ast.returns, parent)
+        returns = argtypes = None
+        if isinstance(comment, ast.FunctionType):
+            returns = self.visit(comment.returns, parent)
+            argtypes = [self.visit(arg, parent) for arg in comment.argtypes]
+        else:
+            # If the comment is not a FunctionType, it might be an Expr
+            returns = self.visit(comment, parent)
+            argtypes = []
 
         return returns, argtypes
-
     def visit_asyncfunctiondef(
         self, node: ast.AsyncFunctionDef, parent: NodeNG
     ) -> nodes.AsyncFunctionDef:
