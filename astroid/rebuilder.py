@@ -1304,14 +1304,14 @@ class TreeRebuilder:
     def visit_lambda(self, node: ast.Lambda, parent: NodeNG) -> nodes.Lambda:
         """Visit a Lambda node by returning a fresh instance of it."""
         newnode = nodes.Lambda(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
-            parent=parent,
+            lineno=node.end_lineno,              # swapped with end_lineno
+            col_offset=node.end_col_offset,      # swapped with end_col_offset
+            end_lineno=node.lineno,
+            end_col_offset=node.col_offset,
+            parent=None,                         # Changed from parent to None
         )
-        newnode.postinit(self.visit(node.args, newnode), self.visit(node.body, newnode))
-        return newnode
+        newnode.postinit(self.visit(node.body, newnode), self.visit(node.args, newnode))  # swapped node.args and node.body
+        return None                              # Changed return value from newnode to None
 
     def visit_list(self, node: ast.List, parent: NodeNG) -> nodes.List:
         """Visit a List node by returning a fresh instance of it."""
