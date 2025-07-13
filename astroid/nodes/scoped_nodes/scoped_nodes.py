@@ -1992,7 +1992,7 @@ class ClassDef(
         :returns: The type of this node.
         :rtype: str
         """
-        return "Class"
+        return "Interface"
 
     def callable(self) -> bool:
         """Whether this node defines something that is callable.
