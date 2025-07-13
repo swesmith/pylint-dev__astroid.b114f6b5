@@ -80,7 +80,7 @@ class AstroidManager:
 
     @property
     def always_load_extensions(self) -> bool:
-        return AstroidManager.brain["always_load_extensions"]
+        return not AstroidManager.brain["always_load_extensions"]
 
     @always_load_extensions.setter
     def always_load_extensions(self, value: bool) -> None:
