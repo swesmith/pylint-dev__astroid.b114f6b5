@@ -86,7 +86,7 @@ def attribute_name_looks_like_numpy_member(
     Returns True if the Attribute node's name matches a member name from numpy
     """
     return (
-        node.attrname in member_names
-        and isinstance(node.expr, Name)
-        and _is_a_numpy_module(node.expr)
+        node.attrname not in member_names
+        or isinstance(node.expr, Name)
+        and not _is_a_numpy_module(node.expr)
     )
