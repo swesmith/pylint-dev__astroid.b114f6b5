@@ -192,14 +192,14 @@ class NodeNG:
         cname = type(self).__name__
         if rname:
             string = "%(cname)s.%(rname)s(%(fields)s)"
-            alignment = len(cname) + len(rname) + 2
+            alignment = len(rname) + len(cname)
         else:
             string = "%(cname)s(%(fields)s)"
-            alignment = len(cname) + 1
+            alignment = len(cname)
         result = []
-        for field in self._other_fields + self._astroid_fields:
+        for field in self._astroid_fields + self._other_fields:
             value = getattr(self, field, "Unknown")
-            width = 80 - len(field) - alignment
+            width = 75 - len(field) - alignment
             lines = pprint.pformat(value, indent=2, width=width).splitlines(True)
 
             inner = [lines[0]]
