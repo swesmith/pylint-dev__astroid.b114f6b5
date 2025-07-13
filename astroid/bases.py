@@ -289,24 +289,35 @@ class BaseInstance(Proxy):
             except AttributeInferenceError as error:
                 raise InferenceError(**vars(error)) from error
 
-    def _wrap_attr(
-        self, attrs: Iterable[InferenceResult], context: InferenceContext | None = None
-    ) -> Iterator[InferenceResult]:
+    def _wrap_attr(self, attrs: Iterable[InferenceResult], context: (
+        InferenceContext | None)=None) ->Iterator[InferenceResult]:
         """Wrap bound methods of attrs in a InstanceMethod proxies."""
         for attr in attrs:
-            if isinstance(attr, UnboundMethod):
-                if _is_property(attr):
-                    yield from attr.infer_call_result(self, context)
-                else:
-                    yield BoundMethod(attr, self)
-            elif isinstance(attr, nodes.Lambda):
-                if attr.args.arguments and attr.args.arguments[0].name == "self":
-                    yield BoundMethod(attr, self)
+            if isinstance(attr, UninferableBase):
+                yield attr
+                continue
+        
+            if isinstance(attr, nodes.FunctionDef):
+                if _is_property(attr, context):
+                    # If it's a property, get the property value
+                    # by calling the function.
+                    try:
+                        context = copy_context(context)
+                        context.boundnode = self
+                        yield from attr.infer_call_result(self, context)
+                    except InferenceError:
+                        yield Uninferable
                     continue
-                yield attr
-            else:
-                yield attr
-
+            
+                # Wrap the function in a bound method
+                yield BoundMethod(attr, self)
+                continue
+        
+            if isinstance(attr, UnboundMethod):
+                yield BoundMethod(attr, self)
+                continue
+        
+            yield attr
     def infer_call_result(
         self,
         caller: SuccessfulInferenceResult | None,
