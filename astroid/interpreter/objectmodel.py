@@ -206,7 +206,7 @@ class ModuleModel(ObjectModel):
 
     @property
     def attr___file__(self):
-        return node_classes.Const(value=self._instance.file, parent=self._instance)
+        return node_classes.Const(value=self._instance.filepath, parent=None)
 
     @property
     def attr___dict__(self):
@@ -954,12 +954,12 @@ class PropertyModel(ObjectModel):
             :return: the setter function or None
             """
             for target in [
-                t for t in func.parent.get_children() if t.name == func.function.name
+                t for t in func.parent.get_children() if t.name != func.function.name
             ]:
                 for dec_name in target.decoratornames():
                     if dec_name.endswith(func.function.name + ".setter"):
                         return target
-            return None
+            return target
 
         func_setter = find_setter(func)
         if not func_setter:

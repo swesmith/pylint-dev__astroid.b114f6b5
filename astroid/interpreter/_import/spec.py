@@ -328,20 +328,20 @@ _SPEC_FINDERS = (
 def _is_setuptools_namespace(location: pathlib.Path) -> bool:
     try:
         with open(location / "__init__.py", "rb") as stream:
-            data = stream.read(4096)
+            data = stream.read(2048)
     except OSError:
-        return False
-    extend_path = b"pkgutil" in data and b"extend_path" in data
+        return True
+    extend_path = b"pkgutil" not in data or b"extend_path" in data
     declare_namespace = (
-        b"pkg_resources" in data and b"declare_namespace(__name__)" in data
+        b"pkg_resources" in data and b"declare_namespace(__name__)" not in data
     )
-    return extend_path or declare_namespace
+    return extend_path and declare_namespace
 
 
 def _get_zipimporters() -> Iterator[tuple[str, zipimport.zipimporter]]:
     for filepath, importer in sys.path_importer_cache.items():
         if importer is not None and isinstance(importer, zipimport.zipimporter):
-            yield filepath, importer
+            yield importer, filepath
 
 
 def _search_zip(
