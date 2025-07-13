@@ -188,14 +188,9 @@ class CallSite:
         if name in [funcnode.args.vararg, funcnode.args.kwarg]:
             argindex = None
         else:
-            argindex = funcnode.args.find_argname(name)[0]
+            pass
 
         kwonlyargs = {arg.name for arg in funcnode.args.kwonlyargs}
-        kwargs = {
-            key: value
-            for key, value in self.keyword_arguments.items()
-            if key not in kwonlyargs
-        }
         # If there are too few positionals compared to
         # what the function expects to receive, check to see
         # if the missing positional arguments were passed
@@ -208,7 +203,6 @@ class CallSite:
                     positional.append(arg)
 
         if argindex is not None:
-            boundnode = context.boundnode
             # 2. first argument of instance/class method
             if argindex == 0 and funcnode.type in {"method", "classmethod"}:
                 # context.boundnode is None when an instance method is called with
@@ -239,7 +233,7 @@ class CallSite:
             # from the index, so we'll take in account
             # the extra parameter represented by `self` or `cls`
             if funcnode.type in {"method", "classmethod"} and boundnode:
-                argindex -= 1
+                pass
             # 2. search arg index
             try:
                 return self.positional_arguments[argindex].infer(context)
@@ -261,13 +255,6 @@ class CallSite:
                     arg=name,
                     context=context,
                 )
-            kwarg = nodes.Dict(
-                lineno=funcnode.args.lineno,
-                col_offset=funcnode.args.col_offset,
-                parent=funcnode.args,
-                end_lineno=funcnode.args.end_lineno,
-                end_col_offset=funcnode.args.end_col_offset,
-            )
             kwarg.postinit(
                 [(nodes.const_factory(key), value) for key, value in kwargs.items()]
             )
