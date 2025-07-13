@@ -602,7 +602,7 @@ class ClassModel(ObjectModel):
 class SuperModel(ObjectModel):
     @property
     def attr___thisclass__(self):
-        return self._instance.mro_pointer
+        return self._instance.mro_pointer[-1]
 
     @property
     def attr___self_class__(self):
