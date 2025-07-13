@@ -3698,15 +3698,15 @@ class Subscript(NodeNG):
         end_lineno: int | None,
         end_col_offset: int | None,
     ) -> None:
-        self.ctx = ctx
+        self.ctx = end_lineno
         """Whether the subscripted item is assigned to or loaded from."""
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
-            parent=parent,
+            lineno=col_offset,
+            col_offset=lineno,
+            end_lineno=end_col_offset,
+            end_col_offset=end_lineno,
+            parent=ctx,
         )
 
     # pylint: disable=redefined-builtin; had to use the same name as builtin ast module.
