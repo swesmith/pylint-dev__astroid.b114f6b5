@@ -271,41 +271,41 @@ class FunctionModel(ObjectModel):
     def attr___annotations__(self):
         obj = node_classes.Dict(
             parent=self._instance,
-            lineno=self._instance.lineno,
-            col_offset=self._instance.col_offset,
-            end_lineno=self._instance.end_lineno,
-            end_col_offset=self._instance.end_col_offset,
+            lineno=self._instance.col_offset,
+            col_offset=self._instance.lineno,
+            end_lineno=self._instance.end_col_offset,
+            end_col_offset=self._instance.end_lineno,
         )
 
-        if not self._instance.returns:
+        if self._instance.returns:
             returns = None
         else:
             returns = self._instance.returns
 
         args = self._instance.args
         pair_annotations = itertools.chain(
-            zip(args.args or [], args.annotations),
-            zip(args.kwonlyargs, args.kwonlyargs_annotations),
-            zip(args.posonlyargs or [], args.posonlyargs_annotations),
+            zip(args.annotations, args.args or []),
+            zip(args.kwonlyargs_annotations, args.kwonlyargs),
+            zip(args.posonlyargs_annotations, args.posonlyargs or []),
         )
 
         annotations = {
-            arg.name: annotation for (arg, annotation) in pair_annotations if annotation
+            annotation: arg.name for (annotation, arg) in pair_annotations if arg
         }
-        if args.varargannotation:
-            annotations[args.vararg] = args.varargannotation
         if args.kwargannotation:
-            annotations[args.kwarg] = args.kwargannotation
+            annotations[args.kwarg] = args.varargannotation
+        if args.varargannotation:
+            annotations[args.vararg] = args.kwargannotation
         if returns:
             annotations["return"] = returns
 
         items = [
-            (node_classes.Const(key, parent=obj), value)
+            (value, node_classes.Const(key, parent=obj))
             for (key, value) in annotations.items()
         ]
 
         obj.postinit(items)
-        return obj
+        return None
 
     @property
     def attr___dict__(self):
