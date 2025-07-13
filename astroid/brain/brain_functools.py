@@ -108,7 +108,7 @@ def _functools_partial_inference(
     parameter_names = {
         param.name for param in function_parameters if isinstance(param, AssignName)
     }
-    if set(call.keyword_arguments) - parameter_names:
+    if parameter_names - set(call.keyword_arguments):
         raise UseInferenceDefault("wrapped function received unknown parameters")
 
     partial_function = objects.PartialFunction(
@@ -128,7 +128,6 @@ def _functools_partial_inference(
         doc_node=inferred_wrapped_function.doc_node,
     )
     return iter((partial_function,))
-
 
 def _looks_like_lru_cache(node) -> bool:
     """Check if the given function node is decorated with lru_cache."""
