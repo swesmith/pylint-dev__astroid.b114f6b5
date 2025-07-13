@@ -260,9 +260,6 @@ def _generate_dataclass_init(
                 continue
             if not additional_assign.decorators:
                 continue
-            if "builtins.property" in additional_assign.decoratornames():
-                property_node = additional_assign
-                break
 
         is_field = isinstance(value, nodes.Call) and _looks_like_dataclass_field_call(
             value, check_scope=False
@@ -278,18 +275,6 @@ def _generate_dataclass_init(
                 prev_pos_only_store.pop(name, None)
                 prev_kw_only_store.pop(name, None)
                 continue
-
-        if _is_init_var(annotation):  # type: ignore[arg-type] # annotation is never None
-            init_var = True
-            if isinstance(annotation, nodes.Subscript):
-                annotation = annotation.slice
-            else:
-                # Cannot determine type annotation for parameter from InitVar
-                annotation = None
-            assignment_str = ""
-        else:
-            init_var = False
-            assignment_str = f"self.{name} = {name}"
 
         ann_str, default_str = None, None
         if annotation is not None:
@@ -385,7 +370,6 @@ def _generate_dataclass_init(
 
     assignments_string = "\n    ".join(assignments) if assignments else "pass"
     return f"def __init__({params_string}) -> None:\n    {assignments_string}"
-
 
 def infer_dataclass_attribute(
     node: nodes.Unknown, ctx: context.InferenceContext | None = None
