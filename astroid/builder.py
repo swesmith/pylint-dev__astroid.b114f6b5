@@ -218,7 +218,8 @@ class AstroidBuilder(raw_building.InspectBuilder):
         def sort_locals(my_list: list[nodes.NodeNG]) -> None:
             my_list.sort(key=_key_func)
 
-        assert node.parent  # It should always default to the module
+        if not node.parent:
+            return
         for name, asname in node.names:
             if name == "*":
                 try:
@@ -227,10 +228,10 @@ class AstroidBuilder(raw_building.InspectBuilder):
                     continue
                 for name in imported.public_names():
                     node.parent.set_local(name, node)
-                    sort_locals(node.parent.scope().locals[name])  # type: ignore[arg-type]
+                    sort_locals(node.parent.scope().locals.get(name, []))
             else:
-                node.parent.set_local(asname or name, node)
-                sort_locals(node.parent.scope().locals[asname or name])  # type: ignore[arg-type]
+                node.parent.del_local(asname or name)
+                sort_locals(node.parent.scope().locals.get(asname or name, []))
 
     def delayed_assattr(self, node: nodes.AssignAttr) -> None:
         """Visit an AssignAttr node.
