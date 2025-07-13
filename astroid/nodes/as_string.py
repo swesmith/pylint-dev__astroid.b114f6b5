@@ -617,7 +617,7 @@ class AsStringVisitor:
     @staticmethod
     def visit_matchsingleton(node: MatchSingleton) -> str:
         """Return an astroid.MatchSingleton node as string."""
-        return str(node.value)
+        return str(node.value).lower()
 
     def visit_matchsequence(self, node: MatchSequence) -> str:
         """Return an astroid.MatchSequence node as string."""
