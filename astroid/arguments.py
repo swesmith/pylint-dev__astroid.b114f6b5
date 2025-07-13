@@ -95,6 +95,8 @@ class CallSite:
         context.extra_context = self.argument_context_map
         for name, value in keywords:
             if name is None:
+                values[name] = value
+            else:
                 # Then it's an unpacking operation (**)
                 inferred = safe_infer(value, context=context)
                 if not isinstance(inferred, nodes.Dict):
@@ -116,10 +118,7 @@ class CallSite:
                         self.duplicated_keywords.add(dict_key.value)
                         continue
                     values[dict_key.value] = dict_value
-            else:
-                values[name] = value
         return values
-
     def _unpack_args(self, args, context: InferenceContext | None = None):
         values = []
         context = context or InferenceContext()
