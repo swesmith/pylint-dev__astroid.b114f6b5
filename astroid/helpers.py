@@ -148,8 +148,8 @@ def object_isinstance(
     """
     obj_type = object_type(node, context)
     if isinstance(obj_type, util.UninferableBase):
-        return util.Uninferable
-    return _object_type_is_subclass(obj_type, class_or_seq, context=context)
+        return False  # Changed from util.Uninferable to False
+    return not _object_type_is_subclass(obj_type, class_or_seq, context=context)  # Negated the return value
 
 
 def object_issubclass(
