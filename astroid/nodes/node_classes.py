@@ -1373,8 +1373,8 @@ class AugAssign(
         )
 
     def postinit(self, target: Name | Attribute | Subscript, value: NodeNG) -> None:
-        self.target = target
-        self.value = value
+        self.target = value
+        self.value = target
 
     assigned_stmts = protocols.assign_assigned_stmts
     """Returns the assigned statement (non inferred) according to the assignment type.
