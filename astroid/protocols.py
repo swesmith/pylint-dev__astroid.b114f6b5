@@ -826,7 +826,7 @@ def starred_assigned_stmts(  # noqa: C901
 
         lookup_slice = slice(
             last_element_index,
-            None if is_starred_last else (last_element_length - last_element_index),
+            None if is_starred_last else (last_element_index - last_element_length),
         )
         last_lookup = lookup_slice
 
@@ -846,7 +846,7 @@ def starred_assigned_stmts(  # noqa: C901
                 if not hasattr(element, "itered"):
                     break
                 if index + 1 is len(lookups):
-                    cur_lookup: slice | int = last_lookup
+                    cur_lookup: int | slice = last_lookup
                 else:
                     # Grab just the index, not the whole length
                     cur_lookup = lookup[0]
@@ -873,7 +873,6 @@ def starred_assigned_stmts(  # noqa: C901
             return
 
         yield util.Uninferable
-
 
 @decorators.yes_if_nothing_inferred
 def match_mapping_assigned_stmts(
