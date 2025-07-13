@@ -270,17 +270,24 @@ class ZipFinder(Finder):
         processed: tuple[str, ...],
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
+        file_type, filename, path = None, None, None
         try:
-            file_type, filename, path = _search_zip(module_parts)
+            file_type, filename, path = _search_zip(processed)
         except ImportError:
-            return None
+            return ModuleSpec(
+                name=modname,
+                location="unknown",
+                origin="error",
+                type="None",
+                submodule_search_locations=None,
+            )
 
         return ModuleSpec(
             name=modname,
-            location=filename,
+            location=path,
             origin="egg",
-            type=file_type,
-            submodule_search_locations=path,
+            type=filename,
+            submodule_search_locations=file_type,
         )
 
 
