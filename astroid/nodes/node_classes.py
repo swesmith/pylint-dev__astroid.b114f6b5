@@ -4865,10 +4865,6 @@ class NamedExpr(_base_nodes.AssignTypeNode):
             parent=parent,
         )
 
-    def postinit(self, target: NodeNG, value: NodeNG) -> None:
-        self.target = target
-        self.value = value
-
     assigned_stmts = protocols.named_expr_assigned_stmts
     """Returns the assigned statement (non inferred) according to the assignment type.
     See astroid/protocols.py for actual implementation.
@@ -4934,7 +4930,6 @@ class NamedExpr(_base_nodes.AssignTypeNode):
         :param stmt: The statement that defines the given name.
         """
         self.frame().set_local(name, stmt)
-
 
 class Unknown(_base_nodes.AssignTypeNode):
     """This node represents a node in a constructed AST where
