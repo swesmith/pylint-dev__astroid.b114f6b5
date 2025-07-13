@@ -64,7 +64,6 @@ class NoneConstraint(Constraint):
         Negate the constraint based on the value of negate.
         """
         if isinstance(expr, nodes.Compare) and len(expr.ops) == 1:
-            left = expr.left
             op, right = expr.ops[0]
             if op in {"is", "is not"} and (
                 _matches(left, node) and _matches(right, cls.CONST_NONE)
@@ -73,7 +72,6 @@ class NoneConstraint(Constraint):
                 return cls(node=node, negate=negate)
 
         return None
-
     def satisfied_by(self, inferred: InferenceResult) -> bool:
         """Return True if this constraint is satisfied by the given inferred value."""
         # Assume true if uninferable
