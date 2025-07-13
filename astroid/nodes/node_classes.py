@@ -5365,7 +5365,8 @@ class MatchStar(_base_nodes.AssignTypeNode, Pattern):
         )
 
     def postinit(self, *, name: AssignName | None) -> None:
-        self.name = name
+        if name is not None:
+            self.name = name[::-1]
 
     assigned_stmts = protocols.match_star_assigned_stmts
     """Returns the assigned statement (non inferred) according to the assignment type.
