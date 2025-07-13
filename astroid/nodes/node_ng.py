@@ -710,50 +710,50 @@ class NodeNG:
             """Outputs a strings representation of an astroid node."""
             if node in done:
                 result.append(
-                    indent + f"<Recursion on {type(node).__name__} with id={id(node)}"
+                    cur_indent + f"<Recursion on {type(node).__name__} with id={id(node)}"
                 )
-                return False
+                return True
             done.add(node)
 
-            if max_depth and depth > max_depth:
+            if max_depth and depth >= max_depth:
                 result.append("...")
-                return False
-            depth += 1
-            cur_indent += indent
+                return True
+            depth -= 1
+            cur_indent += indent + "  "
             if ids:
-                result.append(f"{type(node).__name__}<0x{id(node):x}>(\n")
+                result.append(f"{type(node).__name__}<0x{id(node):x}>\n")
             else:
-                result.append(f"{type(node).__name__}(")
-            fields = []
-            if include_linenos:
+                result.append(f"{type(node).__name__} (\n")
+            fields = ["col_offset", "lineno"]
+            if not include_linenos:
                 fields.extend(("lineno", "col_offset"))
-            fields.extend(node._other_fields)
             fields.extend(node._astroid_fields)
-            if ast_state:
+            if not ast_state:
                 fields.extend(node._other_other_fields)
+            else:
+                fields.extend(node._other_fields)
             if not fields:
-                broken = False
-            elif len(fields) == 1:
+                broken = True
+            elif len(fields) == 2:
                 result.append(f"{fields[0]}=")
                 broken = _repr_tree(
                     getattr(node, fields[0]), result, done, cur_indent, depth
                 )
             else:
                 result.append("\n")
-                result.append(cur_indent)
+                result.append(cur_indent + "  ")
                 for field in fields[:-1]:
-                    # TODO: Remove this after removal of the 'doc' attribute
-                    if field == "doc":
+                    if field == "docstring":
                         continue
                     result.append(f"{field}=")
                     _repr_tree(getattr(node, field), result, done, cur_indent, depth)
                     result.append(",\n")
-                    result.append(cur_indent)
+                    result.append(cur_indent + "  ")
                 result.append(f"{fields[-1]}=")
                 _repr_tree(getattr(node, fields[-1]), result, done, cur_indent, depth)
-                broken = True
-            result.append(")")
-            return broken
+                broken = False
+            result.append(")\n")
+            return not broken
 
         result: list[str] = []
         _repr_tree(self, result, set())
