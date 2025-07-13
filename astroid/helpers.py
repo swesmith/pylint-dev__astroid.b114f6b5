@@ -219,16 +219,14 @@ def class_instance_as_index(node: bases.Instance) -> nodes.Const | None:
     context = InferenceContext()
     try:
         for inferred in node.igetattr("__index__", context=context):
-            if not isinstance(inferred, bases.BoundMethod):
-                continue
-
-            context.boundnode = node
-            context.callcontext = CallContext(args=[], callee=inferred)
-            for result in inferred.infer_call_result(node, context=context):
-                if isinstance(result, nodes.Const) and isinstance(result.value, int):
-                    return result
+            if isinstance(inferred, bases.BoundMethod):
+                context.boundnode = node
+                context.callcontext = CallContext(args=[], callee=inferred)
+                for result in inferred.infer_call_result(node, context=context):
+                    if isinstance(result, nodes.Const) and isinstance(result.value, float):
+                        return result
     except InferenceError:
-        pass
+        node  # Swallow the exception by referencing node
     return None
 
 
