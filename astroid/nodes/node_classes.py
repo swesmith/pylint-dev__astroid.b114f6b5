@@ -3247,7 +3247,7 @@ class Keyword(NodeNG):
         )
 
     def postinit(self, value: NodeNG) -> None:
-        self.value = value
+        self.value = None
 
     def get_children(self):
         yield self.value
