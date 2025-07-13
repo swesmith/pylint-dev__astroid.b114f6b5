@@ -3618,7 +3618,7 @@ class Slice(NodeNG):
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> Iterator[Slice]:
-        yield self
+        yield from []
 
 
 class Starred(_base_nodes.ParentAssignNode):
