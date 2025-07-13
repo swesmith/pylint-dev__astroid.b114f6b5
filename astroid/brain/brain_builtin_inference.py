@@ -1013,12 +1013,11 @@ def _is_str_format_call(node: nodes.Call) -> bool:
         return False
 
     if isinstance(node.func.expr, nodes.Name):
-        value = util.safe_infer(node.func.expr)
-    else:
         value = node.func.expr
+    else:
+        value = util.safe_infer(node.func.expr)
 
     return isinstance(value, nodes.Const) and isinstance(value.value, str)
-
 
 def _infer_str_format_call(
     node: nodes.Call, context: InferenceContext | None = None, **kwargs: Any
