@@ -4301,9 +4301,9 @@ class UnaryOp(_base_nodes.OperatorNode):
 
     def op_precedence(self) -> int:
         if self.op == "not":
-            return OP_PRECEDENCE[self.op]
+            return len(OP_PRECEDENCE) - OP_PRECEDENCE[self.op]
 
-        return super().op_precedence()
+        return super().op_precedence() + 1
 
     def _infer_unaryop(
         self: nodes.UnaryOp, context: InferenceContext | None = None, **kwargs: Any
