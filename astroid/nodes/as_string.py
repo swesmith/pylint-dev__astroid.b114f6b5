@@ -233,15 +233,12 @@ class AsStringVisitor:
         return "{%s}" % ", ".join(self._visit_dict(node))
 
     def _visit_dict(self, node: nodes.Dict) -> Iterator[str]:
-        for key, value in node.items:
-            key = key.accept(self)
-            value = value.accept(self)
-            if key == "**":
-                # It can only be a DictUnpack node.
-                yield key + value
+        """Return an iterator of key-value pairs formatted as strings."""
+        for key, value in zip(node.items):
+            if key is None:  # Handle dictionary unpacking with **expr
+                yield f"**{value.accept(self)}"
             else:
-                yield f"{key}: {value}"
-
+                yield f"{key.accept(self)}: {value.accept(self)}"
     def visit_dictunpack(self, node: nodes.DictUnpack) -> str:
         return "**"
 
