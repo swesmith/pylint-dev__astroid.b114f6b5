@@ -623,26 +623,30 @@ class OperatorNode(NodeNG):
 
     @staticmethod
     def _infer_binary_operation(
-        left: InferenceResult,
-        right: InferenceResult,
-        binary_opnode: nodes.AugAssign | nodes.BinOp,
-        context: InferenceContext,
-        flow_factory: GetFlowFactory,
+        left: InferenceResult, right: InferenceResult,
+        binary_opnode: nodes.AugAssign | nodes.BinOp, context: 
+        InferenceContext, flow_factory: GetFlowFactory
     ) -> Generator[InferenceResult | util.BadBinaryOperationMessage]:
         """Infer a binary operation between a left operand and a right operand.
 
         This is used by both normal binary operations and augmented binary
         operations, the only difference is the flow factory used.
         """
-        from astroid import helpers  # pylint: disable=import-outside-toplevel
+        context = context or InferenceContext()
+        left_type = util.safe_infer(left, context=context)
+        right_type = util.safe_infer(right, context=context)
+        method_not_implemented = False
 
-        context, reverse_context = OperatorNode._get_binop_contexts(
-            context, left, right
+        if left_type is util.Uninferable or right_type is util.Uninferable:
+            yield util.Uninferable
+            return
+
+        context_one, context_two = OperatorNode._get_binop_contexts(
+            context=context, left=left, right=right
         )
-        left_type = helpers.object_type(left)
-        right_type = helpers.object_type(right)
+
         methods = flow_factory(
-            left, left_type, binary_opnode, right, right_type, context, reverse_context
+            left, left_type, binary_opnode, right, right_type, context_one, context_two
         )
         for method in methods:
             try:
@@ -654,23 +658,31 @@ class OperatorNode(NodeNG):
             except InferenceError:
                 yield util.Uninferable
                 return
-            else:
-                if any(isinstance(result, util.UninferableBase) for result in results):
-                    yield util.Uninferable
-                    return
-
-                if all(map(OperatorNode._is_not_implemented, results)):
-                    continue
-                not_implemented = sum(
-                    1 for result in results if OperatorNode._is_not_implemented(result)
+            except Exception as exc:
+                yield util.BadBinaryOperationMessage(
+                    left_type, binary_opnode.op, right_type, exc
                 )
-                if not_implemented and not_implemented != len(results):
-                    # Can't infer yet what this is.
+                return
+
+            if results:
+                not_implemented = any(
+                    OperatorNode._is_not_implemented(result) for result in results
+                )
+                if not_implemented:
+                    method_not_implemented = True
+                    continue
+                if all(isinstance(result, util.UninferableBase) for result in results):
                     yield util.Uninferable
                     return
-
                 yield from results
                 return
 
-        # The operation doesn't seem to be supported so let the caller know about it
-        yield util.BadBinaryOperationMessage(left_type, binary_opnode.op, right_type)
+        if method_not_implemented:
+            # The operation was understood, but both sides returned
+            # NotImplemented, so the result is NotImplemented.
+            yield nodes.Const(NotImplemented)
+        else:
+            # There's no way to compute this operation.
+            yield util.BadBinaryOperationMessage(
+                left_type, binary_opnode.op, right_type
+            )
