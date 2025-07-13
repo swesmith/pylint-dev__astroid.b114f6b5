@@ -841,9 +841,9 @@ class ListComp(ComprehensionScope):
         return util.Uninferable
 
     def get_children(self):
-        yield self.elt
-
         yield from self.generators
+
+        yield self.elt
 
 
 def _infer_decorator_callchain(node):
