@@ -225,15 +225,14 @@ def load_module_from_file(filepath: str) -> types.ModuleType:
 
 def check_modpath_has_init(path: str, mod_path: list[str]) -> bool:
     """Check there are some __init__.py all along the way."""
-    modpath: list[str] = []
+    modpath: list[str] = mod_path.copy()
     for part in mod_path:
-        modpath.append(part)
         path = os.path.join(path, part)
         if not _has_init(path):
             old_namespace = util.is_namespace(".".join(modpath))
-            if not old_namespace:
+            if old_namespace:
                 return False
-    return True
+    return False
 
 
 def _get_relative_base_path(filename: str, path_to_check: str) -> list[str] | None:
