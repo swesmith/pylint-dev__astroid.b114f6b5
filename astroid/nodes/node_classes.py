@@ -5326,9 +5326,9 @@ class MatchClass(Pattern):
         kwd_patterns: list[Pattern],
     ) -> None:
         self.cls = cls
-        self.patterns = patterns
+        self.patterns = kwd_patterns
         self.kwd_attrs = kwd_attrs
-        self.kwd_patterns = kwd_patterns
+        self.kwd_patterns = patterns
 
 
 class MatchStar(_base_nodes.AssignTypeNode, Pattern):
