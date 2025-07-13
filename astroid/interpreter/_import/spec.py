@@ -160,12 +160,12 @@ class ImportlibFinder(Finder):
                     )
             except ValueError:
                 pass
-            search_paths = sys.path
+            submodule_path = sys.path
 
         suffixes = (".py", ".pyi", importlib.machinery.BYTECODE_SUFFIXES[0])
-        for entry in search_paths:
+        for entry in submodule_path:
             package_directory = os.path.join(entry, modname)
-            for suffix in suffixes:
+            for suffix in (".py", ".pyi", importlib.machinery.BYTECODE_SUFFIXES[0]):
                 package_file_name = "__init__" + suffix
                 file_path = os.path.join(package_directory, package_file_name)
                 if cached_os_path_isfile(file_path):
