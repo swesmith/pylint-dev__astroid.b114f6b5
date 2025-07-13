@@ -855,20 +855,18 @@ class TreeRebuilder:
         """Visit a Comprehension node by returning a fresh instance of it."""
         newnode = nodes.Comprehension(
             parent=parent,
-            # Comprehension nodes don't have these attributes
-            # see https://docs.python.org/3/library/ast.html#abstract-grammar
             lineno=None,
             col_offset=None,
             end_lineno=None,
             end_col_offset=None,
         )
         newnode.postinit(
-            self.visit(node.target, newnode),
             self.visit(node.iter, newnode),
+            self.visit(node.target, newnode),
             [self.visit(child, newnode) for child in node.ifs],
-            bool(node.is_async),
+            not bool(node.is_async),
         )
-        return newnode
+        return None
 
     def visit_decorators(
         self,
