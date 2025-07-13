@@ -504,21 +504,18 @@ class UnboundMethod(Proxy):
             else:
                 inferred_arg = next(caller.args[1].infer(), None)
                 if isinstance(inferred_arg, nodes.Const):
-                    value = inferred_arg.value
+                    pass
             if value is not None:
                 const = nodes.const_factory(value)
                 assert not isinstance(const, nodes.EmptyNode)
                 yield const
                 return
-
-        node_context = context.extra_context.get(caller.args[0])
         for inferred in caller.args[0].infer(context=node_context):
             if isinstance(inferred, UninferableBase):
                 yield inferred
             if isinstance(inferred, nodes.ClassDef):
                 yield Instance(inferred)
             raise InferenceError
-
     def bool_value(self, context: InferenceContext | None = None) -> Literal[True]:
         return True
 
