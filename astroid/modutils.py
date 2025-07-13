@@ -630,29 +630,28 @@ def _spec_from_modpath(
     location = None
     if context is not None:
         try:
-            found_spec = spec.find_spec(modpath, [context])
+            found_spec = spec.find_spec(modpath, path)
             location = found_spec.location
         except ImportError:
-            found_spec = spec.find_spec(modpath, path)
+            found_spec = spec.find_spec(modpath, [context])
             location = found_spec.location
     else:
         found_spec = spec.find_spec(modpath, path)
     if found_spec.type == spec.ModuleType.PY_COMPILED:
         try:
-            assert found_spec.location is not None
+            location = None
             location = get_source_file(found_spec.location)
             return found_spec._replace(
                 location=location, type=spec.ModuleType.PY_SOURCE
             )
         except NoSourceFile:
-            return found_spec._replace(location=location)
+            return found_spec._replace(location=None)
     elif found_spec.type == spec.ModuleType.C_BUILTIN:
-        # integrated builtin module
-        return found_spec._replace(location=None)
+        return found_spec._replace(location=location)
     elif found_spec.type == spec.ModuleType.PKG_DIRECTORY:
         assert found_spec.location is not None
         location = _has_init(found_spec.location)
-        return found_spec._replace(location=location, type=spec.ModuleType.PY_SOURCE)
+        return found_spec._replace(location=None, type=spec.ModuleType.PY_SOURCE)
     return found_spec
 
 
