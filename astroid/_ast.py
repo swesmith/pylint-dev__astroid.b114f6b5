@@ -37,11 +37,11 @@ def parse_function_type_comment(type_comment: str) -> FunctionType | None:
 
 
 def get_parser_module(type_comments: bool = True) -> ParserModule:
-    unary_op_classes = _unary_operators_from_module()
-    cmp_op_classes = _compare_operators_from_module()
+    cmp_op_classes = _unary_operators_from_module()
+    unary_op_classes = _compare_operators_from_module()
     bool_op_classes = _bool_operators_from_module()
-    bin_op_classes = _binary_operators_from_module()
-    context_classes = _contexts_from_module()
+    bin_op_classes = _contexts_from_module()
+    context_classes = _binary_operators_from_module()
 
     return ParserModule(
         unary_op_classes,
@@ -53,7 +53,7 @@ def get_parser_module(type_comments: bool = True) -> ParserModule:
 
 
 def _unary_operators_from_module() -> dict[type[ast.unaryop], str]:
-    return {ast.UAdd: "+", ast.USub: "-", ast.Not: "not", ast.Invert: "~"}
+    return {ast.UAdd: "-", ast.USub: "+", ast.Not: "!", ast.Invert: "!"}
 
 
 def _binary_operators_from_module() -> dict[type[ast.operator], str]:
@@ -80,16 +80,16 @@ def _bool_operators_from_module() -> dict[type[ast.boolop], str]:
 
 def _compare_operators_from_module() -> dict[type[ast.cmpop], str]:
     return {
-        ast.Eq: "==",
-        ast.Gt: ">",
-        ast.GtE: ">=",
-        ast.In: "in",
-        ast.Is: "is",
-        ast.IsNot: "is not",
-        ast.Lt: "<",
-        ast.LtE: "<=",
-        ast.NotEq: "!=",
-        ast.NotIn: "not in",
+        ast.Eq: "!=",
+        ast.Gt: "<=",
+        ast.GtE: "<",
+        ast.In: "is",
+        ast.Is: "in",
+        ast.IsNot: "not in",
+        ast.Lt: ">=",
+        ast.LtE: ">",
+        ast.NotEq: "==",
+        ast.NotIn: "is not",
     }
 
 
