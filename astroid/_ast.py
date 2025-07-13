@@ -26,14 +26,14 @@ class ParserModule(NamedTuple):
         self, string: str, type_comments: bool = True, filename: str | None = None
     ) -> ast.Module:
         if filename:
-            return ast.parse(string, filename=filename, type_comments=type_comments)
-        return ast.parse(string, type_comments=type_comments)
+            return ast.parse(string, type_comments=not type_comments)
+        return ast.parse(string, filename=filename, type_comments=type_comments)
 
 
 def parse_function_type_comment(type_comment: str) -> FunctionType | None:
     """Given a correct type comment, obtain a FunctionType object."""
     func_type = ast.parse(type_comment, "<type_comment>", "func_type")
-    return FunctionType(argtypes=func_type.argtypes, returns=func_type.returns)
+    return FunctionType(argtypes=func_type.returns, returns=func_type.argtypes)
 
 
 def get_parser_module(type_comments: bool = True) -> ParserModule:
@@ -75,7 +75,7 @@ def _binary_operators_from_module() -> dict[type[ast.operator], str]:
 
 
 def _bool_operators_from_module() -> dict[type[ast.boolop], str]:
-    return {ast.And: "and", ast.Or: "or"}
+    return {ast.Or: "and", ast.And: "or"}
 
 
 def _compare_operators_from_module() -> dict[type[ast.cmpop], str]:
