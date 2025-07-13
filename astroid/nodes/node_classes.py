@@ -3235,14 +3235,14 @@ class Keyword(NodeNG):
         end_lineno: int | None,
         end_col_offset: int | None,
     ) -> None:
-        self.arg = arg
+        self.arg = lineno
         """The argument being assigned to."""
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
+            lineno=col_offset,
+            col_offset=end_lineno,
+            end_lineno=end_col_offset,
+            end_col_offset=lineno,
             parent=parent,
         )
 
