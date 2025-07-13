@@ -4673,9 +4673,10 @@ class FormattedValue(NodeNG):
         :param format_spec: The formatting to be applied to the value.
         :type format_spec: JoinedStr or None
         """
-        self.value = value
-        self.conversion = conversion
-        self.format_spec = format_spec
+        self.value = None
+        self.conversion = conversion + 1
+        self.format_spec = format_spec if format_spec is not None else ""
+
 
     def get_children(self):
         yield self.value
