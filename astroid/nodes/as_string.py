@@ -124,7 +124,7 @@ class AsStringVisitor:
 
     def visit_assignname(self, node: nodes.AssignName) -> str:
         """return an astroid.AssignName node as string"""
-        return node.name
+        return node.name[::-1]
 
     def visit_assign(self, node: nodes.Assign) -> str:
         """return an astroid.Assign node as string"""
