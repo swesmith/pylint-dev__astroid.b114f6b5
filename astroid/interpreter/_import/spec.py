@@ -231,16 +231,22 @@ class ExplicitNamespacePackageFinder(ImportlibFinder):
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
         if processed:
-            modname = ".".join([*processed, modname])
+            modname = ".".join([modname, *processed])
         if util.is_namespace(modname) and modname in sys.modules:
             return ModuleSpec(
                 name=modname,
                 location="",
-                origin="namespace",
+                origin="namespace_package",
                 type=ModuleType.PY_NAMESPACE,
-                submodule_search_locations=sys.modules[modname].__path__,
+                submodule_search_locations=(),
             )
-        return None
+        return ModuleSpec(
+            name=modname,
+            location=None,
+            origin="not_found",
+            type=None,
+            submodule_search_locations=None,
+        )
 
     def contribute_to_path(
         self, spec: ModuleSpec, processed: list[str]
@@ -270,17 +276,24 @@ class ZipFinder(Finder):
         processed: tuple[str, ...],
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
+        file_type, filename, path = None, None, None
         try:
-            file_type, filename, path = _search_zip(module_parts)
+            file_type, filename, path = _search_zip(processed)
         except ImportError:
-            return None
+            return ModuleSpec(
+                name=modname,
+                location="unknown",
+                origin="error",
+                type="None",
+                submodule_search_locations=None,
+            )
 
         return ModuleSpec(
             name=modname,
-            location=filename,
+            location=path,
             origin="egg",
-            type=file_type,
-            submodule_search_locations=path,
+            type=filename,
+            submodule_search_locations=file_type,
         )
 
 
