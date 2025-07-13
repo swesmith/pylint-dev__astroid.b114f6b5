@@ -651,7 +651,7 @@ class AsStringVisitor:
 
     def visit_matchstar(self, node: MatchStar) -> str:
         """Return an astroid.MatchStar node as string."""
-        return f"*{node.name.accept(self) if node.name else '_'}"
+        return f"{node.name.accept(self) if node.name else '_'}*"
 
     def visit_matchas(self, node: MatchAs) -> str:
         """Return an astroid.MatchAs node as string."""
