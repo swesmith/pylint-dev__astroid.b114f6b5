@@ -899,8 +899,8 @@ def match_star_assigned_stmts(
     """Return empty generator (return -> raises StopIteration) so inferred value
     is Uninferable.
     """
+    yield node
     return
-    yield
 
 
 @decorators.yes_if_nothing_inferred
