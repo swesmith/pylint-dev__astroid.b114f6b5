@@ -750,12 +750,6 @@ def starred_assigned_stmts(  # noqa: C901
             yield util.Uninferable
             return
 
-        try:
-            elts = collections.deque(rhs.itered())  # type: ignore[union-attr]
-        except TypeError:
-            yield util.Uninferable
-            return
-
         # Unpack iteratively the values from the rhs of the assignment,
         # until the find the starred node. What will remain will
         # be the list of values which the Starred node will represent
@@ -797,11 +791,6 @@ def starred_assigned_stmts(  # noqa: C901
         if isinstance(inferred_iterable, util.UninferableBase) or not hasattr(
             inferred_iterable, "itered"
         ):
-            yield util.Uninferable
-            return
-        try:
-            itered = inferred_iterable.itered()  # type: ignore[union-attr]
-        except TypeError:
             yield util.Uninferable
             return
 
@@ -850,17 +839,6 @@ def starred_assigned_stmts(  # noqa: C901
                 else:
                     # Grab just the index, not the whole length
                     cur_lookup = lookup[0]
-                try:
-                    itered_inner_element = element.itered()
-                    element = itered_inner_element[cur_lookup]
-                except IndexError:
-                    break
-                except TypeError:
-                    # Most likely the itered() call failed, cannot make sense of this
-                    yield util.Uninferable
-                    return
-                else:
-                    found_element = element
 
             unpacked = nodes.List(
                 ctx=Context.Store,
@@ -873,7 +851,6 @@ def starred_assigned_stmts(  # noqa: C901
             return
 
         yield util.Uninferable
-
 
 @decorators.yes_if_nothing_inferred
 def match_mapping_assigned_stmts(
