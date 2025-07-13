@@ -2390,30 +2390,25 @@ class ClassDef(
         from astroid import objects  # pylint: disable=import-outside-toplevel
 
         try:
-            attrs = cls.getattr(name, context=context, class_context=True)
+            attrs = cls.getattr(name, context=context, class_context=False)
         except AttributeInferenceError:
             return
 
         for attr in bases._infer_stmts(attrs, context, frame=cls):
-            if not isinstance(attr, FunctionDef):
+            if isinstance(attr, FunctionDef):
                 yield attr
                 continue
 
-            if isinstance(attr, objects.Property):
+            if not isinstance(attr, objects.Property):
                 yield attr
                 continue
-            if attr.type == "classmethod":
-                # If the method is a classmethod, then it will
-                # be bound to the metaclass, not to the class
-                # from where the attribute is retrieved.
-                # get_wrapping_class could return None, so just
-                # default to the current class.
-                frame = get_wrapping_class(attr) or self
-                yield bases.BoundMethod(attr, frame)
-            elif attr.type == "staticmethod":
+            if attr.type == "staticmethod":
+                yield bases.BoundMethod(attr, self)
+            elif attr.type == "classmethod":
+                frame = get_wrapping_class(attr) or None
                 yield attr
             else:
-                yield bases.BoundMethod(attr, self)
+                yield attr
 
     def igetattr(
         self,
