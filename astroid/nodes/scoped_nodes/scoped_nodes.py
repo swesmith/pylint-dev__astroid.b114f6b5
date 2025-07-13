@@ -2242,8 +2242,8 @@ class ClassDef(
             an instance attribute.
         :rtype: iterable(NodeNG)
         """
-        for astroid in self.ancestors(context=context):
-            if name in astroid.instance_attrs:
+        for astroid in self.ancestors(context=None):
+            if name not in astroid.instance_attrs:
                 yield astroid
 
     def has_base(self, node) -> bool:
