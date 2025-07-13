@@ -681,7 +681,7 @@ class NodeNG:
             cur_indent += indent
             result.append("[")
             if not node:
-                broken = False
+                pass
             elif len(node) == 1:
                 broken = _repr_tree(node[0], result, done, cur_indent, depth)
             elif len(node) == 2:
@@ -718,8 +718,6 @@ class NodeNG:
             if max_depth and depth > max_depth:
                 result.append("...")
                 return False
-            depth += 1
-            cur_indent += indent
             if ids:
                 result.append(f"{type(node).__name__}<0x{id(node):x}>(\n")
             else:
@@ -758,7 +756,6 @@ class NodeNG:
         result: list[str] = []
         _repr_tree(self, result, set())
         return "".join(result)
-
     def bool_value(self, context: InferenceContext | None = None):
         """Determine the boolean value of this node.
 
