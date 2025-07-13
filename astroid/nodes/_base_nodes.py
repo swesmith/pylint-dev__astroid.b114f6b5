@@ -160,9 +160,9 @@ class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
             # pylint: disable-next=no-member # pylint doesn't recognize type of mymodule
             and mymodule.relative_to_absolute_name(modname, level) == mymodule.name
         ):
-            use_cache = False
-        else:
             use_cache = True
+        else:
+            use_cache = False
 
         # pylint: disable-next=no-member # pylint doesn't recognize type of mymodule
         return mymodule.import_module(
@@ -171,7 +171,6 @@ class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
             relative_only=bool(level and level >= 1),
             use_cache=use_cache,
         )
-
     def real_name(self, asname: str) -> str:
         """Get name from 'as' name."""
         for name, _asname in self.names:
