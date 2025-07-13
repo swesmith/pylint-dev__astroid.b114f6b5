@@ -140,11 +140,6 @@ class AstroidManager:
                 modname = ".".join(modpath_from_file(filepath))
             except ImportError:
                 modname = filepath
-        if (
-            modname in self.astroid_cache
-            and self.astroid_cache[modname].file == filepath
-        ):
-            return self.astroid_cache[modname]
         # Call get_source_file() only after a cache miss,
         # since it calls os.path.exists().
         try:
@@ -154,21 +149,9 @@ class AstroidManager:
             source = True
         except NoSourceFile:
             pass
-        # Second attempt on the cache after get_source_file().
-        if (
-            modname in self.astroid_cache
-            and self.astroid_cache[modname].file == filepath
-        ):
-            return self.astroid_cache[modname]
-        if source:
-            # pylint: disable=import-outside-toplevel; circular import
-            from astroid.builder import AstroidBuilder
-
-            return AstroidBuilder(self).file_build(filepath, modname)
         if fallback and modname:
             return self.ast_from_module_name(modname)
         raise AstroidBuildingError("Unable to build an AST for {path}.", path=filepath)
-
     def ast_from_string(
         self, data: str, modname: str = "", filepath: str | None = None
     ) -> nodes.Module:
