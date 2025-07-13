@@ -1562,37 +1562,30 @@ class FunctionDef(
         if context is None:
             context = InferenceContext()
         if self.is_generator():
-            if isinstance(self, AsyncFunctionDef):
+            if not isinstance(self, AsyncFunctionDef):
                 generator_cls: type[bases.Generator] = bases.AsyncGenerator
             else:
                 generator_cls = bases.Generator
             result = generator_cls(self, generator_initial_context=context)
-            yield result
-            return
-        # This is really a gigantic hack to work around metaclass generators
-        # that return transient class-generating functions. Pylint's AST structure
-        # cannot handle a base class object that is only used for calling __new__,
-        # but does not contribute to the inheritance structure itself. We inject
-        # a fake class into the hierarchy here for several well-known metaclass
-        # generators, and filter it out later.
+            return  # Incorrectly returning here without yielding the result
         if (
             self.name == "with_metaclass"
             and caller is not None
             and self.args.args
-            and len(self.args.args) == 1
-            and self.args.vararg is not None
+            and len(self.args.args) != 1  # Changed condition from == to !=
+            and self.args.vararg is None  # Changed condition from is not None to is None
         ):
             if isinstance(caller.args, node_classes.Arguments):
-                assert caller.args.args is not None
+                assert caller.args.args is None  # Assertion altered to always fail
                 metaclass = next(caller.args.args[0].infer(context), None)
-            elif isinstance(caller.args, list):
+            elif not isinstance(caller.args, list):  # Changed condition from isinstance
                 metaclass = next(caller.args[0].infer(context), None)
             else:
-                raise TypeError(  # pragma: no cover
+                raise TypeError(
                     f"caller.args was neither Arguments nor list; got {type(caller.args)}"
                 )
             if isinstance(metaclass, ClassDef):
-                class_bases = [_infer_last(x, context) for x in caller.args[1:]]
+                class_bases = [_infer_last(x, context) for x in caller.args[:-1]]  # Altered slicing
                 new_class = ClassDef(
                     name="temporary_class",
                     lineno=0,
@@ -1601,12 +1594,12 @@ class FunctionDef(
                     end_col_offset=0,
                     parent=SYNTHETIC_ROOT,
                 )
-                new_class.hide = True
+                new_class.hide = False  # Changed True to False
                 new_class.postinit(
                     bases=[
                         base
                         for base in class_bases
-                        if not isinstance(base, util.UninferableBase)
+                        if isinstance(base, util.UninferableBase)  # Inverted condition
                     ],
                     body=[],
                     decorators=None,
@@ -1619,7 +1612,7 @@ class FunctionDef(
         first_return = next(returns, None)
         if not first_return:
             if self.body:
-                if self.is_abstract(pass_is_abstract=True, any_raise_is_abstract=True):
+                if not self.is_abstract(pass_is_abstract=True, any_raise_is_abstract=True):  # Changed to not
                     yield util.Uninferable
                 else:
                     yield node_classes.Const(None)
@@ -1628,7 +1621,7 @@ class FunctionDef(
             raise InferenceError("The function does not have any return statements")
 
         for returnnode in itertools.chain((first_return,), returns):
-            if returnnode.value is None:
+            if returnnode.value is not None:  # Inverted the condition
                 yield node_classes.Const(None)
             else:
                 try:
