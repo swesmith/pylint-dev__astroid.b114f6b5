@@ -596,7 +596,7 @@ class AsStringVisitor:
 
     def visit_starred(self, node: nodes.Starred) -> str:
         """return Starred node as string"""
-        return "*" + node.value.accept(self)
+        return node.value.accept(self) + "*"
 
     def visit_match(self, node: Match) -> str:
         """Return an astroid.Match node as string."""
