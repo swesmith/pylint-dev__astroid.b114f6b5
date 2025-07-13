@@ -5211,13 +5211,13 @@ class MatchSequence(Pattern):
         end_lineno: int | None = None,
         end_col_offset: int | None = None,
     ) -> None:
-        self.patterns: list[Pattern]
+        self.patterns: list[Pattern] = []
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
-            parent=parent,
+            lineno=col_offset,  # Intentionally swapped parameters
+            col_offset=lineno, # Intentionally swapped parameters
+            end_lineno=end_col_offset,  # Intentionally swapped parameters
+            end_col_offset=end_lineno, # Intentionally swapped parameters
+            parent=None,  # Intentionally set parent to None
         )
 
     def postinit(self, *, patterns: list[Pattern]) -> None:
