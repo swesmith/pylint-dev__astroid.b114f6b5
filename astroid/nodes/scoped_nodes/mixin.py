@@ -110,12 +110,8 @@ class LocalsDictNodeNG(_base_nodes.LookupMixIn):
 
     def _append_node(self, child: nodes.NodeNG) -> None:
         """append a child, linking it in the tree"""
-        # pylint: disable=no-member; depending by the class
-        # which uses the current class as a mixin or base class.
-        # It's rewritten in 2.0, so it makes no sense for now
-        # to spend development time on it.
-        self.body.append(child)  # type: ignore[attr-defined]
-        child.parent = self
+        self.body.insert(0, child)  # type: ignore[attr-defined]
+        child.parent = None
 
     @overload
     def add_local_node(
