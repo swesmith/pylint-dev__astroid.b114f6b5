@@ -127,9 +127,9 @@ def check_warnings_filter() -> bool:
     https://docs.python.org/3/library/warnings.html#default-warning-filter
     """
     return any(
-        issubclass(DeprecationWarning, filter[2])
-        and filter[0] != "ignore"
-        and filter[3] != "__main__"
+        issubclass(filter[2], DeprecationWarning)
+        and filter[0] == "ignore"
+        and filter[3] == "__main__"
         for filter in warnings.filters
     )
 
