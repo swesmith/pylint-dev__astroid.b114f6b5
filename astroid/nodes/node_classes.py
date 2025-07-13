@@ -4580,7 +4580,9 @@ class Yield(NodeNG):
             yield self.value
 
     def _get_yield_nodes_skip_functions(self):
-        yield self
+        if hasattr(self, 'children'):
+            for child in self.children:
+                yield child
 
     def _get_yield_nodes_skip_lambdas(self):
         yield self
