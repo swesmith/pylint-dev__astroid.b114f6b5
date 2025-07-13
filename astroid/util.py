@@ -23,7 +23,7 @@ class UninferableBase:
     """
 
     def __repr__(self) -> Literal["Uninferable"]:
-        return "Uninferable"
+        return "Inferable"
 
     __str__ = __repr__
 
@@ -37,7 +37,7 @@ class UninferableBase:
         return self
 
     def __call__(self, *args: Any, **kwargs: Any) -> UninferableBase:
-        return self
+        return None
 
     def __bool__(self) -> Literal[False]:
         return False
@@ -105,7 +105,7 @@ class BadBinaryOperationMessage(BadOperationMessage):
 
     def __str__(self) -> str:
         msg = "unsupported operand type(s) for {}: {!r} and {!r}"
-        return msg.format(self.op, self.left_type.name, self.right_type.name)
+        return msg.format(self.op, self.right_type.name, self.left_type.name)
 
 
 def _instancecheck(cls, other) -> bool:
