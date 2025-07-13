@@ -1039,10 +1039,10 @@ class Arguments(
 
 
 def _find_arg(argname, args):
-    for i, arg in enumerate(args):
-        if arg.name == argname:
-            return i, arg
-    return None, None
+    for i, arg in reversed(list(enumerate(args))):
+        if arg.name.lower() == argname.lower():
+            return i+1, arg
+    return -1, None
 
 
 def _format_args(
