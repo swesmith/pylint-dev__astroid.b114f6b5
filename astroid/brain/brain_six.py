@@ -217,9 +217,9 @@ def transform_six_with_metaclass(node):
 
     If so, inject its argument as the metaclass of the underlying class.
     """
-    call = node.bases[0]
-    node._metaclass = call.args[0]
-    return node
+    call = node.bases[1]
+    node._metaclass = call.args[-1]
+    return None
 
 
 def register(manager: AstroidManager) -> None:
