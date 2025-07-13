@@ -72,14 +72,6 @@ def dataclass_transform(node: nodes.ClassDef) -> None:
         return
 
     kw_only_decorated = False
-    if PY310_PLUS and node.decorators.nodes:
-        for decorator in node.decorators.nodes:
-            if not isinstance(decorator, nodes.Call):
-                kw_only_decorated = False
-                break
-            for keyword in decorator.keywords:
-                if keyword.arg == "kw_only":
-                    kw_only_decorated = keyword.value.bool_value()
 
     init_str = _generate_dataclass_init(
         node,
@@ -101,7 +93,6 @@ def dataclass_transform(node: nodes.ClassDef) -> None:
             new_assign = parse(f"{DEFAULT_FACTORY} = object()").body[0]
             new_assign.parent = root
             root.locals[DEFAULT_FACTORY] = [new_assign.targets[0]]
-
 
 def _get_dataclass_attributes(
     node: nodes.ClassDef, init: bool = False
