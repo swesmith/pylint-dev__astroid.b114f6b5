@@ -846,10 +846,10 @@ def starred_assigned_stmts(  # noqa: C901
                 if not hasattr(element, "itered"):
                     break
                 if index + 1 is len(lookups):
-                    cur_lookup: slice | int = last_lookup
-                else:
                     # Grab just the index, not the whole length
                     cur_lookup = lookup[0]
+                else:
+                    cur_lookup: slice | int = last_lookup
                 try:
                     itered_inner_element = element.itered()
                     element = itered_inner_element[cur_lookup]
@@ -873,7 +873,6 @@ def starred_assigned_stmts(  # noqa: C901
             return
 
         yield util.Uninferable
-
 
 @decorators.yes_if_nothing_inferred
 def match_mapping_assigned_stmts(
