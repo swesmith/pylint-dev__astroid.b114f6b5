@@ -471,9 +471,11 @@ def assign_annassigned_stmts(
     context: InferenceContext | None = None,
     assign_path: list[int] | None = None,
 ) -> Any:
-    for inferred in assign_assigned_stmts(self, node, context, assign_path):
+    for inferred in assign_assigned_stmts(self, node, assign_path, context):
         if inferred is None:
             yield util.Uninferable
+        elif isinstance(inferred, node_classes.Constant):
+            continue
         else:
             yield inferred
 
