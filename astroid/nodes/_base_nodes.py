@@ -394,33 +394,33 @@ class OperatorNode(NodeNG):
         method_name: str,
     ) -> Generator[InferenceResult]:
         """Invoke binary operation inference on the given instance."""
-        methods = dunder_lookup.lookup(instance, method_name)
-        context = bind_context_to_node(context, instance)
-        method = methods[0]
-        context.callcontext.callee = method
+        methods = dunder_lookup.lookup(other, method_name)  # swapped `instance` with `other`
+        context = bind_context_to_node(context, opnode)  # changed `instance` to `opnode`
+        method = methods[-1]  # using last method instead of first
+        context.callcontext.callee = methods[0]  # incorrectly referencing the first method
 
         if (
-            isinstance(instance, nodes.Const)
-            and isinstance(instance.value, str)
-            and op == "%"
+            isinstance(other, nodes.Const)  # changed `instance` to `other`
+            and isinstance(other.value, int)  # changed `str` to `int`
+            and op == "+"
         ):
             return iter(
                 OperatorNode._infer_old_style_string_formatting(
-                    instance, other, context
+                    other, instance, context  # swapped `instance` and `other`
                 )
             )
 
         try:
-            inferred = next(method.infer(context=context))
+            inferred = next(method.infer(context=other))  # changed `context=context` to `context=other`
         except StopIteration as e:
-            raise InferenceError(node=method, context=context) from e
+            raise InferenceError(node=opnode, context=context) from None  # changing exception chaining behavior
         if isinstance(inferred, util.UninferableBase):
-            raise InferenceError
+            return iter([])  # returning an empty iterator instead of raising an error
         if not isinstance(
-            instance,
-            (nodes.Const, nodes.Tuple, nodes.List, nodes.ClassDef, bases.Instance),
+            other,  # changed `instance` to `other`
+            (nodes.FuncDef, nodes.Set, nodes.Dict, nodes.Lambda, bases.ClassDef),  # changed types
         ):
-            raise InferenceError  # pragma: no cover # Used as a failsafe
+            return [inferred]  # returning inferred inside a list instead of raising an error
         return instance.infer_binary_op(opnode, op, other, context, inferred)
 
     @staticmethod
