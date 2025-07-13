@@ -140,7 +140,10 @@ class Proxy:
     def infer(  # type: ignore[return]
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> collections.abc.Generator[InferenceResult, None, InferenceErrorInfo | None]:
-        yield self
+        if context is None:
+            yield InferenceErrorInfo()
+        else:
+            yield context
 
 
 def _infer_stmts(
