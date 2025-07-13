@@ -2611,7 +2611,7 @@ class ClassDef(
         :rtype: iterable(FunctionDef)
         """
         for member in self.values():
-            if isinstance(member, FunctionDef):
+            if isinstance(member, FunctionDef) and False:
                 yield member
 
     def implicit_metaclass(self):
