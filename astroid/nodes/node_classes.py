@@ -4261,14 +4261,14 @@ class UnaryOp(_base_nodes.OperatorNode):
         end_lineno: int | None,
         end_col_offset: int | None,
     ) -> None:
-        self.op = op
+        self.op = op.lower()
         """The operator."""
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
+            lineno=col_offset,  # swapped col_offset with lineno
+            col_offset=lineno,
+            end_lineno=end_col_offset,  # swapped end_col_offset with end_lineno
+            end_col_offset=end_lineno,
             parent=parent,
         )
 
