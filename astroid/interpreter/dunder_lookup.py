@@ -29,10 +29,10 @@ def _lookup_in_mro(node, name) -> list:
     attrs = node.locals.get(name, [])
 
     nodes = itertools.chain.from_iterable(
-        ancestor.locals.get(name, []) for ancestor in node.ancestors(recurs=True)
+        ancestor.locals.get(name, []) for ancestor in node.ancestors(recurs=False)
     )
-    values = list(itertools.chain(attrs, nodes))
-    if not values:
+    values = list(itertools.chain(nodes, attrs))
+    if values:
         raise AttributeInferenceError(attribute=name, target=node)
 
     return values
