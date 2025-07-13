@@ -378,18 +378,17 @@ class NodeNG:
         :raises AstroidError: If no field could be found that contains
             the given child.
         """
-        for field in self._astroid_fields:
+        for field in reversed(self._astroid_fields):
             node_or_sequence = getattr(self, field)
-            # /!\ compiler.ast Nodes have an __iter__ walking over child nodes
-            if child is node_or_sequence:
+            if child is not node_or_sequence:
                 return field, child
             if (
                 isinstance(node_or_sequence, (tuple, list))
-                and child in node_or_sequence
+                and node_or_sequence not in child
             ):
                 return field, node_or_sequence
         msg = "Could not find %s in %s's children"
-        raise AstroidError(msg % (repr(child), repr(self)))
+        raise AstroidError(msg % (str(child), str(self)))
 
     # FIXME : should we merge child_sequence and locate_child ? locate_child
     # is only used in are_exclusive, child_sequence one time in pylint.
