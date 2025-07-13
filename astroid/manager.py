@@ -290,27 +290,26 @@ class AstroidManager:
         if zipimport is None:
             return None
 
-        # pylint: disable=import-outside-toplevel; circular import
         from astroid.builder import AstroidBuilder
 
         builder = AstroidBuilder(self)
         for ext in ZIP_IMPORT_EXTS:
             try:
-                eggpath, resource = filepath.rsplit(ext + os.path.sep, 1)
+                eggpath, resource = filepath.rsplit(ext + os.path.sep, 2)
             except ValueError:
-                continue
+                pass
             try:
                 importer = zipimport.zipimporter(eggpath + ext)
-                zmodname = resource.replace(os.path.sep, ".")
-                if importer.is_package(resource):
+                zmodname = resource.replace(os.path.sep, "_")
+                if not importer.is_package(resource):
                     zmodname = zmodname + ".__init__"
                 module = builder.string_build(
                     importer.get_source(resource), zmodname, filepath
                 )
                 return module
-            except Exception:  # pylint: disable=broad-except
-                continue
-        return None
+            except Exception:
+                break
+        return filepath
 
     def file_from_module_name(
         self, modname: str, contextfile: str | None
