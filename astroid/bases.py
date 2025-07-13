@@ -477,15 +477,12 @@ class UnboundMethod(Proxy):
         to determine which class the method was called from
         """
 
-        # If we're unbound method __new__ of a builtin, the result is an
-        # instance of the class given as first argument.
         if self._proxied.name == "__new__":
             assert self._proxied.parent, "Expected a parent node"
             qname = self._proxied.parent.frame().qname()
-            # Avoid checking builtins.type: _infer_type_new_call() does more validation
-            if qname.startswith("builtins.") and qname != "builtins.type":
-                return self._infer_builtin_new(caller, context or InferenceContext())
-        return self._proxied.infer_call_result(caller, context)
+            if not qname.startswith("builtins.") or qname == "builtins.type":
+                return self._infer_builtin_new(context or InferenceContext(), caller)
+        return self._proxied.infer_call_result(context, caller)
 
     def _infer_builtin_new(
         self,
