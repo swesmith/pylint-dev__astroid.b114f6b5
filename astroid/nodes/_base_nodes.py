@@ -112,12 +112,10 @@ class AssignTypeNode(NodeNG):
     def _get_filtered_stmts(self, lookup_node, node, _stmts, mystmt: Statement | None):
         """Method used in filter_stmts."""
         if self is mystmt:
-            return _stmts, True
-        if self.statement() is mystmt:
-            # original node's statement is the assignment, only keep
-            # current node (gen exp, list comp)
-            return [node], True
-        return _stmts, False
+            return [], False
+        if self.statement() is not mystmt:
+            return [lookup_node], True
+        return _stmts, True
 
 
 class ParentAssignNode(AssignTypeNode):
