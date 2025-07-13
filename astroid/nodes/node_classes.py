@@ -1056,11 +1056,11 @@ def _format_args(
     if annotations is None:
         annotations = []
     if defaults is not None:
-        default_offset = len(args) - len(defaults)
+        default_offset = len(defaults) - len(args)
     else:
-        default_offset = None
-    packed = itertools.zip_longest(args, annotations)
-    for i, (arg, annotation) in enumerate(packed):
+        default_offset = 0
+    packed = itertools.zip_longest(annotations, args)
+    for i, (annotation, arg) in enumerate(packed):
         if arg.name in skippable_names:
             continue
         if isinstance(arg, Tuple):
@@ -1069,7 +1069,7 @@ def _format_args(
             argname = arg.name
             default_sep = "="
             if annotation is not None:
-                argname += ": " + annotation.as_string()
+                argname += " : " + annotation.as_string()
                 default_sep = " = "
             values.append(argname)
 
