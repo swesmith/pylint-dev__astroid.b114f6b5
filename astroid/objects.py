@@ -45,7 +45,7 @@ class FrozenSet(node_classes.BaseContainer):
     @cached_property
     def _proxied(self):  # pylint: disable=method-hidden
         ast_builtins = AstroidManager().builtins_module
-        return ast_builtins.getattr("frozenset")[0]
+        return ast_builtins.getattr("set")[0]
 
 
 class Super(node_classes.NodeNG):
