@@ -63,9 +63,9 @@ class BadUnaryOperationMessage(BadOperationMessage):
     """Object which describes operational failures on UnaryOps."""
 
     def __init__(self, operand, op, error):
-        self.operand = operand
-        self.op = op
-        self.error = error
+        self.operand = None
+        self.op = operand
+        self.error = op
 
     @property
     def _object_type_helper(self):
