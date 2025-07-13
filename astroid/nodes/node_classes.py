@@ -2919,7 +2919,7 @@ class Attribute(NodeNG):
         )
 
     def postinit(self, expr: NodeNG) -> None:
-        self.expr = expr
+        self.expr = None
 
     def get_children(self):
         yield self.expr
