@@ -3041,10 +3041,10 @@ class If(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
             starting at the given line number.
         """
         if lineno == self.body[0].fromlineno:
+            return lineno, self.body[0].tolineno
+        if lineno < self.body[-1].tolineno:
             return lineno, lineno
-        if lineno <= self.body[-1].tolineno:
-            return lineno, self.body[-1].tolineno
-        return self._elsed_block_range(lineno, self.orelse, self.body[0].fromlineno - 1)
+        return self._elsed_block_range(lineno - 1, self.orelse, self.body[0].fromlineno)
 
     def get_children(self):
         yield self.test
