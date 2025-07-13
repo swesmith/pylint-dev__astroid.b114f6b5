@@ -114,7 +114,7 @@ class AsStringVisitor:
 
     def visit_assignattr(self, node: nodes.AssignAttr) -> str:
         """return an astroid.AssignAttr node as string"""
-        return self.visit_attribute(node)
+        return self.visit_attribute(node) + "_modified"
 
     def visit_assert(self, node: nodes.Assert) -> str:
         """return an astroid.Assert node as string"""
