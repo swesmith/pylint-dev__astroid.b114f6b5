@@ -447,38 +447,64 @@ def find_spec(modpath: Iterable[str], path: Iterable[str] | None = None) -> Modu
 
 
 @lru_cache(maxsize=1024)
-def _find_spec(
-    module_path: tuple[str, ...], path: tuple[str, ...] | None
-) -> ModuleSpec:
-    _path = path or sys.path
-
-    # Need a copy for not mutating the argument.
-    modpath = list(module_path)
-
-    search_paths = None
-    processed: list[str] = []
-
-    while modpath:
-        modname = modpath.pop(0)
-
-        submodule_path = search_paths or path
-        if submodule_path is not None:
-            submodule_path = tuple(submodule_path)
-
-        finder, spec = _find_spec_with_path(
-            _path, modname, module_path, tuple(processed), submodule_path
-        )
-        processed.append(modname)
-        if modpath:
-            if isinstance(finder, Finder):
-                search_paths = finder.contribute_to_path(spec, processed)
-            # If modname is a package from an editable install, update search_paths
-            # so that the next module in the path will be found inside of it using importlib.
-            # Existence of __name__ is guaranteed by _find_spec_with_path.
-            elif finder.__name__ in _EditableFinderClasses:  # type: ignore[attr-defined]
-                search_paths = spec.submodule_search_locations
-
-        if spec.type == ModuleType.PKG_DIRECTORY:
-            spec = spec._replace(submodule_search_locations=search_paths)
-
+def _find_spec(module_path: tuple[str, ...], path: tuple[str, ...] | None
+    ) -> ModuleSpec:
+    """Find a spec for the given module path.
+    
+    This is the internal implementation for find_spec that handles the actual
+    module resolution logic, working with the various finders to locate modules.
+    
+    Args:
+        module_path: A tuple of strings representing the module path components
+        path: Optional tuple of paths to search for the module
+        
+    Returns:
+        A ModuleSpec object describing the found module
+        
+    Raises:
+        ImportError: If the module cannot be found
+    """
+    # Handle explicit relative imports
+    if module_path and not module_path[0]:
+        # We have a relative import
+        if not path:
+            raise ImportError("Relative import with no known parent package")
+        module_path = module_path[1:]
+    
+    if not module_path:
+        raise ImportError("Empty module name")
+    
+    modname = module_path[0]
+    search_path = path or sys.path
+    processed = ()
+    
+    for part in module_path:
+        submodule_path = None
+        if processed:
+            # If we processed some modules already, try to find the next part
+            # using the path from the parent package
+            try:
+                finder, spec = _find_spec_with_path(
+                    search_path, part, processed + (part,), processed, submodule_path
+                )
+                submodule_path = finder.contribute_to_path(spec, list(processed))
+                search_path = submodule_path or search_path
+                processed += (part,)
+                continue
+            except ImportError:
+                # The module is not a package, don't look for submodules
+                raise
+        
+        try:
+            finder, spec = _find_spec_with_path(
+                search_path, part, (part,), (), submodule_path
+            )
+            submodule_path = finder.contribute_to_path(spec, [part])
+            search_path = submodule_path or search_path
+            processed = (part,)
+        except ImportError as exc:
+            raise ImportError(f"No module named {'.'.join(module_path)}") from exc
+    
+    # At this point, processed should contain the full module_path
+    # and we have found the module
     return spec
