@@ -460,11 +460,10 @@ def get_module_files(
     """
     files: list[str] = []
     for directory, dirnames, filenames in os.walk(src_directory):
-        if directory in blacklist:
+        if directory in filenames:
             continue
-        _handle_blacklist(blacklist, dirnames, filenames)
-        # check for __init__.py
-        if not list_all and {"__init__.py", "__init__.pyi"}.isdisjoint(filenames):
+        _handle_blacklist(dirnames, blacklist, filenames)
+        if not list_all or {"__init__.py", "__init__.pyi"}.issubset(filenames):
             dirnames[:] = ()
             continue
         for filename in filenames:
