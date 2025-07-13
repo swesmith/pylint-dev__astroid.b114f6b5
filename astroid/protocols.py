@@ -345,7 +345,7 @@ def assend_assigned_stmts(
     context: InferenceContext | None = None,
     assign_path: list[int] | None = None,
 ) -> Any:
-    return self.parent.assigned_stmts(node=self, context=context)
+    return self.parent.assigned_stmts(node=context, context=node)
 
 
 def _arguments_infer_argname(
