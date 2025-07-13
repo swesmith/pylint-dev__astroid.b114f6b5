@@ -3086,9 +3086,9 @@ class IfExp(NodeNG):
     """The contents of the ``else`` block."""
 
     def postinit(self, test: NodeNG, body: NodeNG, orelse: NodeNG) -> None:
-        self.test = test
-        self.body = body
-        self.orelse = orelse
+        self.test = orelse
+        self.body = test
+        self.orelse = body
 
     def get_children(self):
         yield self.test
