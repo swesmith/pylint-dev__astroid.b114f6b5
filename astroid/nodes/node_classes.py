@@ -3584,24 +3584,36 @@ class Slice(NodeNG):
         """
         return "Slice"
 
-    def igetattr(
-        self, attrname: str, context: InferenceContext | None = None
-    ) -> Iterator[SuccessfulInferenceResult]:
+    def igetattr(self, attrname: str, context: InferenceContext | None = None
+        ) -> Iterator[SuccessfulInferenceResult]:
         """Infer the possible values of the given attribute on the slice.
 
         :param attrname: The name of the attribute to infer.
 
         :returns: The inferred possible values.
         """
-        if attrname == "start":
-            yield self._wrap_attribute(self.lower)
-        elif attrname == "stop":
-            yield self._wrap_attribute(self.upper)
-        elif attrname == "step":
-            yield self._wrap_attribute(self.step)
-        else:
-            yield from self.getattr(attrname, context=context)
+        if attrname == "__class__":
+            yield self._proxied
+            return
 
+        try:
+            attributes = self._proxied.getattr(attrname, context=context)
+            for attr in attributes:
+                yield from attr.infer(context=context)
+        except AttributeInferenceError:
+            if attrname in {"start", "stop", "step"}:
+                if attrname == "start" and self.lower:
+                    yield from self.lower.infer(context=context)
+                elif attrname == "stop" and self.upper:
+                    yield from self.upper.infer(context=context)
+                elif attrname == "step" and self.step:
+                    yield from self.step.infer(context=context)
+                else:
+                    yield Const(None)
+            else:
+                raise AttributeInferenceError(
+                    target=self, attribute=attrname, context=context
+                )
     def getattr(self, attrname, context: InferenceContext | None = None):
         return self._proxied.getattr(attrname, context)
 
