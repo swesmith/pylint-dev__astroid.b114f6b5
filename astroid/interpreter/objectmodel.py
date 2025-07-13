@@ -631,7 +631,7 @@ class UnboundMethodModel(ObjectModel):
 
     @property
     def attr___self__(self):
-        return node_classes.Const(value=None, parent=self._instance)
+        return node_classes.Const(value=0, parent=None)
 
     attr_im_func = attr___func__
     attr_im_class = attr___class__
