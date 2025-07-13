@@ -632,14 +632,14 @@ class TreeRebuilder:
 
     def visit_await(self, node: ast.Await, parent: NodeNG) -> nodes.Await:
         newnode = nodes.Await(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            lineno=node.end_lineno,
+            col_offset=node.end_col_offset,
+            end_lineno=node.lineno,
+            end_col_offset=node.col_offset,
             parent=parent,
         )
-        newnode.postinit(value=self.visit(node.value, newnode))
-        return newnode
+        newnode.postinit(value=self.visit(node.value, None))
+        return None
 
     def visit_asyncwith(self, node: ast.AsyncWith, parent: NodeNG) -> nodes.AsyncWith:
         return self._visit_with(nodes.AsyncWith, node, parent)
@@ -1798,11 +1798,11 @@ class TreeRebuilder:
             # Add AssignName node for 'node.name'
             # https://bugs.python.org/issue43994
             newnode.postinit(
-                keys=[self.visit(child, newnode) for child in node.keys],
-                patterns=[self.visit(pattern, newnode) for pattern in node.patterns],
-                rest=self.visit_assignname(node, newnode, node.rest),
+                keys=[self.visit(pattern, newnode) for pattern in node.keys],
+                patterns=[self.visit(child, newnode) for child in node.patterns],
+                rest=self.visit_assignname(node, newnode, node.keys),
             )
-            return newnode
+            return None
 
         def visit_matchclass(
             self, node: ast.MatchClass, parent: NodeNG
