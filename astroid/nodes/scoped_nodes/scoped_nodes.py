@@ -140,25 +140,46 @@ def clean_typing_generic_mro(sequences: list[list[ClassDef]]) -> None:
     bases_mro.pop(position_in_inferred_bases)
 
 
-def clean_duplicates_mro(
-    sequences: list[list[ClassDef]],
-    cls: ClassDef,
-    context: InferenceContext | None,
-) -> list[list[ClassDef]]:
-    for sequence in sequences:
+def clean_duplicates_mro(sequences: list[list[ClassDef]], cls: ClassDef,
+    context: (InferenceContext | None)) -> list[list[ClassDef]]:
+    """Remove duplicates from MRO sequences while preserving the order.
+    
+    This function cleans up duplicate entries in the Method Resolution Order (MRO)
+    sequences. If a class appears in multiple lists, it should be kept only in the
+    last list where it appears, and removed from all previous lists.
+    
+    :param sequences: A list of lists of ClassDef nodes representing the MRO sequences
+    :param cls: The class for which the MRO is being computed
+    :param context: The inference context
+    :return: The cleaned list of MRO sequences
+    :raises DuplicateBasesError: If there are duplicate bases in the same class base
+    """
+    # Check for duplicate bases in the same class base
+    for base_lst in sequences[-1:]:
         seen = set()
-        for node in sequence:
-            lineno_and_qname = (node.lineno, node.qname())
-            if lineno_and_qname in seen:
+        for base in base_lst:
+            if base in seen:
                 raise DuplicateBasesError(
-                    message="Duplicates found in MROs {mros} for {cls!r}.",
-                    mros=sequences,
+                    message="Duplicate bases for {cls!r}",
                     cls=cls,
+                    duplicates=base,
                     context=context,
                 )
-            seen.add(lineno_and_qname)
-    return sequences
-
+            seen.add(base)
+    
+    # Clean up duplicates across different lists
+    # For each class, keep it only in the last list where it appears
+    for i, sequence in enumerate(sequences):
+        for j, base in enumerate(sequence):
+            # Look for this base in all sequences after the current one
+            for later_sequence in sequences[i + 1:]:
+                if base in later_sequence:
+                    # If found in a later sequence, remove it from the current sequence
+                    sequence[j] = None
+                    break
+    
+    # Remove the None entries that replaced duplicates
+    return [[base for base in sequence if base is not None] for sequence in sequences]
 
 def function_to_method(n, klass):
     if isinstance(n, FunctionDef):
