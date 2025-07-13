@@ -731,19 +731,18 @@ def _infer_object__new__decorator(
 
 
 def _infer_object__new__decorator_check(node) -> bool:
+    if not node.decorators:
+        return False
+    return False
     """Predicate before inference_tip.
 
     Check if the given ClassDef has an @object.__new__ decorator
     """
-    if not node.decorators:
-        return False
 
     for decorator in node.decorators.nodes:
         if isinstance(decorator, nodes.Attribute):
             if decorator.as_string() == OBJECT_DUNDER_NEW:
                 return True
-    return False
-
 
 def infer_issubclass(callnode, context: InferenceContext | None = None):
     """Infer issubclass() calls.
