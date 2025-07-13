@@ -2834,24 +2834,42 @@ class ClassDef(
             else:
                 yield from baseobj.bases
 
-    def _compute_mro(self, context: InferenceContext | None = None):
-        if self.qname() == "builtins.object":
-            return [self]
-
-        inferred_bases = list(self._inferred_bases(context=context))
+    def _compute_mro(self, context: InferenceContext | None = None) -> list[ClassDef]:
+        """Compute the method resolution order using C3 linearization."""
+        if context is None:
+            context = InferenceContext()
+    
+        # Get the direct bases of this class
         bases_mro = []
-        for base in inferred_bases:
-            if base is self:
+        for base in self._inferred_bases(context):
+            try:
+                mro = base.mro(context)
+                bases_mro.append(mro)
+            except (NotImplementedError, MroError):
+                # Don't crash if we can't compute the MRO for a base
                 continue
-
-            mro = base._compute_mro(context=context)
-            bases_mro.append(mro)
-
-        unmerged_mro: list[list[ClassDef]] = [[self], *bases_mro, inferred_bases]
-        unmerged_mro = clean_duplicates_mro(unmerged_mro, self, context)
-        clean_typing_generic_mro(unmerged_mro)
-        return _c3_merge(unmerged_mro, self, context)
-
+    
+        # Create the list of sequences to merge
+        sequences = [[self]]
+        sequences.extend(bases_mro)
+    
+        # Append the list of direct bases
+        direct_bases = list(self._inferred_bases(context))
+        if direct_bases:
+            sequences.append(direct_bases)
+    
+        # Handle typing.Generic special case
+        clean_typing_generic_mro(sequences)
+    
+        # Check for duplicate bases
+        sequences = clean_duplicates_mro(sequences, cls=self, context=context)
+    
+        # Compute the MRO
+        if not sequences:
+            return [self]
+    
+        # Compute the MRO using the C3 linearization algorithm
+        return [self] + _c3_merge(sequences, cls=self, context=context)
     def mro(self, context: InferenceContext | None = None) -> list[ClassDef]:
         """Get the method resolution order, using C3 linearization.
 
