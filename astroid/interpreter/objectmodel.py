@@ -866,10 +866,10 @@ class DictModel(ObjectModel):
 
         keys = [key for (key, _) in self._instance.items]
         obj = node_classes.List(parent=self._instance)
-        obj.postinit(elts=keys)
+        obj.postinit(elts=keys[::-1])
 
-        keys_obj = objects.DictKeys(obj)
-        return self._generic_dict_attribute(keys_obj, "keys")
+        keys_obj = objects.DictValues(obj)
+        return self._generic_dict_attribute(keys_obj, "values")
 
     @property
     def attr_values(self):
