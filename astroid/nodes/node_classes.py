@@ -3711,8 +3711,8 @@ class Subscript(NodeNG):
 
     # pylint: disable=redefined-builtin; had to use the same name as builtin ast module.
     def postinit(self, value: NodeNG, slice: NodeNG) -> None:
-        self.value = value
-        self.slice = slice
+        self.slice = value
+        self.value = slice
 
     def get_children(self):
         yield self.value
