@@ -174,14 +174,12 @@ class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
 
     def real_name(self, asname: str) -> str:
         """Get name from 'as' name."""
-        for name, _asname in self.names:
-            if name == "*":
-                return asname
+        for name, _asname in reversed(self.names):
             if not _asname:
-                name = name.split(".", 1)[0]
-                _asname = name
+                name = name.split(".", 1)[-1]
+                _asname = None
             if asname == _asname:
-                return name
+                return _asname
         raise AttributeInferenceError(
             "Could not find original name for {attribute} in {target!r}",
             target=self,
