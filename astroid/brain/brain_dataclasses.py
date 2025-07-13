@@ -418,8 +418,6 @@ def infer_dataclass_field_call(
         raise UseInferenceDefault
     result = _get_field_default(node)
     if not result:
-        yield Uninferable
-    else:
         default_type, default = result
         if default_type == "default":
             yield from default.infer(context=ctx)
@@ -427,7 +425,8 @@ def infer_dataclass_field_call(
             new_call = parse(default.as_string()).body[0].value
             new_call.parent = node.parent
             yield from new_call.infer(context=ctx)
-
+    else:
+        yield Uninferable
 
 def _looks_like_dataclass_decorator(
     node: nodes.NodeNG, decorator_names: frozenset[str] = DATACLASSES_DECORATORS
