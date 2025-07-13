@@ -307,36 +307,27 @@ class BaseInstance(Proxy):
             else:
                 yield attr
 
-    def infer_call_result(
-        self,
-        caller: SuccessfulInferenceResult | None,
-        context: InferenceContext | None = None,
-    ) -> Iterator[InferenceResult]:
+    def infer_call_result(self, caller: SuccessfulInferenceResult | None,
+        context: InferenceContext | None=None) -> Iterator[InferenceResult]:
         """Infer what a class instance is returning when called."""
+        context = context or InferenceContext()
         context = bind_context_to_node(context, self)
-        inferred = False
-
-        # If the call is an attribute on the instance, we infer the attribute itself
-        if isinstance(caller, nodes.Call) and isinstance(caller.func, nodes.Attribute):
-            for res in self.igetattr(caller.func.attrname, context):
-                inferred = True
-                yield res
-
-        # Otherwise we infer the call to the __call__ dunder normally
-        for node in self._proxied.igetattr("__call__", context):
-            if isinstance(node, UninferableBase) or not node.callable():
-                continue
-            if isinstance(node, BaseInstance) and node._proxied is self._proxied:
-                inferred = True
-                yield node
-                # Prevent recursion.
-                continue
-            for res in node.infer_call_result(caller, context):
-                inferred = True
-                yield res
-        if not inferred:
-            raise InferenceError(node=self, caller=caller, context=context)
-
+    
+        try:
+            call = next(self.igetattr('__call__', context=context))
+        except (InferenceError, StopIteration):
+            raise InferenceError(
+                'Could not find __call__ method for {node!r}.',
+                node=self, context=context
+            )
+    
+        if not hasattr(call, 'infer_call_result'):
+            raise InferenceError(
+                'The __call__ method for {node!r} is not callable.',
+                node=self, context=context
+            )
+    
+        yield from call.infer_call_result(caller, context)
 
 class Instance(BaseInstance):
     """A special node representing a class instance."""
