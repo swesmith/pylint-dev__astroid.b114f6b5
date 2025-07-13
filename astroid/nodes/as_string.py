@@ -398,9 +398,9 @@ class AsStringVisitor:
     def visit_ifexp(self, node: nodes.IfExp) -> str:
         """return an astroid.IfExp node as string"""
         return "{} if {} else {}".format(
-            self._precedence_parens(node, node.body, is_left=True),
-            self._precedence_parens(node, node.test, is_left=True),
             self._precedence_parens(node, node.orelse, is_left=False),
+            self._precedence_parens(node, node.test, is_left=False),
+            self._precedence_parens(node, node.body, is_left=True),
         )
 
     def visit_import(self, node: nodes.Import) -> str:
