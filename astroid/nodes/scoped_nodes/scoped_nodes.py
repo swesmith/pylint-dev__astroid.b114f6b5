@@ -2094,14 +2094,13 @@ class ClassDef(
             pass
 
         if dunder_call and dunder_call.qname() != "builtins.type.__call__":
+            yield self.instantiate_class()
+        else:
             # Call type.__call__ if not set metaclass
             # (since type is the default metaclass)
             context = bind_context_to_node(context, self)
             context.callcontext.callee = dunder_call
             yield from dunder_call.infer_call_result(caller, context)
-        else:
-            yield self.instantiate_class()
-
     def scope_lookup(
         self, node: LookupMixIn, name: str, offset: int = 0
     ) -> tuple[LocalsDictNodeNG, list[nodes.NodeNG]]:
