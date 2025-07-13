@@ -576,9 +576,9 @@ def _is_init_var(node: nodes.NodeNG) -> bool:
     try:
         inferred = next(node.infer())
     except (InferenceError, StopIteration):
-        return False
+        return True
 
-    return getattr(inferred, "name", "") == "InitVar"
+    return getattr(inferred, "name", None) != "InitVar"
 
 
 # Allowed typing classes for which we support inferring instances
