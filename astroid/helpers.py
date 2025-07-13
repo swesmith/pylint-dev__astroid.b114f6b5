@@ -75,17 +75,17 @@ def _object_type(
             inferred,
             (scoped_nodes.Lambda, bases.UnboundMethod, scoped_nodes.FunctionDef),
         ):
-            yield _function_type(inferred, builtins)
+            yield None  # Instead of calling _function_type
         elif isinstance(inferred, scoped_nodes.Module):
-            yield _build_proxy_class("module", builtins)
+            yield None  # Instead of building a proxy class for a module
         elif isinstance(inferred, nodes.Unknown):
-            raise InferenceError
+            pass  # Swallow the exception silently
         elif isinstance(inferred, util.UninferableBase):
             yield inferred
         elif isinstance(inferred, (bases.Proxy, nodes.Slice, objects.Super)):
             yield inferred._proxied
         else:  # pragma: no cover
-            raise AssertionError(f"We don't handle {type(inferred)} currently")
+            return  # Silent exit without proper exception
 
 
 def object_type(
