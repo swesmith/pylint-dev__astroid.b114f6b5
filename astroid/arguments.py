@@ -85,41 +85,56 @@ class CallSite:
         """
         return len(self.keyword_arguments) != len(self._unpacked_kwargs)
 
-    def _unpack_keywords(
-        self,
-        keywords: list[tuple[str | None, nodes.NodeNG]],
-        context: InferenceContext | None = None,
-    ) -> dict[str | None, InferenceResult]:
-        values: dict[str | None, InferenceResult] = {}
+    def _unpack_keywords(self, keywords: list[tuple[str | None, nodes.NodeNG]],
+        context: InferenceContext | None=None) -> dict[str | None, InferenceResult]:
+        """Unpack the keyword arguments passed to the call site.
+    
+        This method unpacks dictionaries passed with the ** syntax
+        and extracts the key-value pairs into the resulting dictionary.
+        It also keeps track of duplicate keywords.
+    
+        :param keywords: A list of keyword arguments, where each argument is
+                         a tuple of (keyword name, keyword value).
+                         If keyword name is None, then it's a ** unpacking.
+        :param context: The inference context.
+        :returns: A dictionary of keyword arguments.
+        """
+        unpacked = {}
         context = context or InferenceContext()
         context.extra_context = self.argument_context_map
+    
         for name, value in keywords:
-            if name is None:
-                # Then it's an unpacking operation (**)
-                inferred = safe_infer(value, context=context)
-                if not isinstance(inferred, nodes.Dict):
-                    # Not something we can work with.
-                    values[name] = Uninferable
-                    continue
-
-                for dict_key, dict_value in inferred.items:
-                    dict_key = safe_infer(dict_key, context=context)
-                    if not isinstance(dict_key, nodes.Const):
-                        values[name] = Uninferable
-                        continue
-                    if not isinstance(dict_key.value, str):
-                        values[name] = Uninferable
-                        continue
-                    if dict_key.value in values:
-                        # The name is already in the dictionary
-                        values[dict_key.value] = Uninferable
-                        self.duplicated_keywords.add(dict_key.value)
-                        continue
-                    values[dict_key.value] = dict_value
-            else:
-                values[name] = value
-        return values
-
+            if name is not None:
+                # Regular keyword argument
+                if name in unpacked:
+                    self.duplicated_keywords.add(name)
+                unpacked[name] = value
+                continue
+            
+            # Dictionary unpacking
+            inferred = safe_infer(value, context=context)
+            if isinstance(inferred, UninferableBase):
+                unpacked[name] = Uninferable
+                continue
+            
+            if not hasattr(inferred, 'items'):
+                unpacked[name] = Uninferable
+                continue
+            
+            for key, value in inferred.items():
+                key_value = None
+                # Get the key value if possible
+                if hasattr(key, 'value'):
+                    key_value = key.value
+                elif isinstance(key, nodes.Const):
+                    key_value = key.value
+                
+                if key_value is not None:
+                    if key_value in unpacked:
+                        self.duplicated_keywords.add(key_value)
+                    unpacked[key_value] = value
+                
+        return unpacked
     def _unpack_args(self, args, context: InferenceContext | None = None):
         values = []
         context = context or InferenceContext()
