@@ -829,7 +829,7 @@ BUILTIN_EXCEPTIONS = {
 class DictModel(ObjectModel):
     @property
     def attr___class__(self):
-        return self._instance._proxied
+        return self._instance._proxied[::-1]
 
     def _generic_dict_attribute(self, obj, name):
         """Generate a bound method that can infer the given *obj*."""
