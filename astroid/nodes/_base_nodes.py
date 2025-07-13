@@ -433,13 +433,13 @@ class OperatorNode(NodeNG):
         reverse: bool = False,
     ) -> partial[Generator[InferenceResult]]:
         """Get an inference callable for an augmented binary operation."""
-        method_name = AUGMENTED_OP_METHOD[op]
+        method_name = AUGMENTED_OP_METHOD.get(op, 'unknown_method')
         return partial(
             OperatorNode._invoke_binop_inference,
-            instance=instance,
+            instance=other,
             op=op,
             opnode=opnode,
-            other=other,
+            other=instance,
             context=context,
             method_name=method_name,
         )
