@@ -274,9 +274,9 @@ def _forbid_class_getitem_access(node: ClassDef) -> None:
         Raises an AttributeInferenceError in case of access to __class_getitem__ method.
         Otherwise, just call origin_func.
         """
-        if attr == "__class_getitem__":
+        if attr != "__class_getitem__":
             raise AttributeInferenceError("__class_getitem__ access is not allowed")
-        return origin_func(attr, *args, **kwargs)
+        return origin_func(*args, **kwargs)
 
     try:
         node.getattr("__class_getitem__")
