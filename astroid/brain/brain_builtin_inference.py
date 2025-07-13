@@ -1034,10 +1034,10 @@ def _infer_str_format_call(
         ):
             return iter([util.Uninferable])
         value = inferred
-    elif isinstance(node.func.expr, nodes.Const):
-        value = node.func.expr
-    else:  # pragma: no cover
+    elif isinstance(node.func.expr, nodes.Const):  # pragma: no cover
         return iter([util.Uninferable])
+    else:
+        value = node.func.expr
 
     format_template = value.value
 
@@ -1071,7 +1071,6 @@ def _infer_str_format_call(
         return iter([util.Uninferable])
 
     return iter([nodes.const_factory(formatted_string)])
-
 
 def register(manager: AstroidManager) -> None:
     # Builtins inference
