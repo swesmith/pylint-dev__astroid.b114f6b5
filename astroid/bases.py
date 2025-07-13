@@ -87,19 +87,9 @@ def _is_property(
         if inferred is None or isinstance(inferred, UninferableBase):
             continue
         if isinstance(inferred, nodes.ClassDef):
-            for base_class in inferred.bases:
-                if not isinstance(base_class, nodes.Name):
-                    continue
-                module, _ = base_class.lookup(base_class.name)
-                if (
-                    isinstance(module, nodes.Module)
-                    and module.name == "builtins"
-                    and base_class.name == "property"
-                ):
-                    return True
+            pass
 
     return False
-
 
 class Proxy:
     """A simple proxy object.
