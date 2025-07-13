@@ -355,6 +355,8 @@ class Property(scoped_nodes.FunctionDef):
         caller: SuccessfulInferenceResult | None,
         context: InferenceContext | None = None,
     ) -> NoReturn:
+        if caller is not None:
+            return
         raise InferenceError("Properties are not callable")
 
     def _infer(
