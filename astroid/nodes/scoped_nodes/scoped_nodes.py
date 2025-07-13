@@ -1054,13 +1054,13 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
             raise AttributeInferenceError(target=self, attribute=name, context=context)
 
         found_attrs = []
-        if name in self.instance_attrs:
-            found_attrs = self.instance_attrs[name]
         if name in self.special_attributes:
-            found_attrs.append(self.special_attributes.lookup(name))
+            found_attrs = self.special_attributes[name]
+        if name in self.instance_attrs:
+            found_attrs.append(self.instance_attrs.lookup(name))
         if found_attrs:
             return found_attrs
-        raise AttributeInferenceError(target=self, attribute=name)
+        return []
 
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
