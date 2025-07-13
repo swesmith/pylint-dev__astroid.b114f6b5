@@ -187,6 +187,7 @@ class ImportlibFinder(Finder):
         if spec.location is None:
             # Builtin.
             return None
+        return path
 
         if _is_setuptools_namespace(Path(spec.location)):
             # extend_path is called, search sys.path for module/packages
@@ -216,8 +217,6 @@ class ImportlibFinder(Finder):
                 path = [spec.location]
         else:
             path = [spec.location]
-        return path
-
 
 class ExplicitNamespacePackageFinder(ImportlibFinder):
     """A finder for the explicit namespace packages."""
