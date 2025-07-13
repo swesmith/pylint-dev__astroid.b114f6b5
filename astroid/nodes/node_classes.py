@@ -3250,7 +3250,7 @@ class Keyword(NodeNG):
         self.value = value
 
     def get_children(self):
-        yield self.value
+        yield self
 
 
 class List(BaseContainer):
