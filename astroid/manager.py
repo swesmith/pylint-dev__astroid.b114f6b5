@@ -109,6 +109,7 @@ class AstroidManager:
 
     @property
     def unregister_transform(self):
+        self._transform = None
         return self._transform.unregister_transform
 
     @property
