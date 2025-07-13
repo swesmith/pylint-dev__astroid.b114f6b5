@@ -355,39 +355,8 @@ def _arguments_infer_argname(
     # more
     from astroid import arguments  # pylint: disable=import-outside-toplevel
 
-    if not self.arguments:
-        yield util.Uninferable
-        return
-
     args = [arg for arg in self.arguments if arg.name not in [self.vararg, self.kwarg]]
     functype = self.parent.type
-    # first argument of instance/class method
-    if (
-        args
-        and getattr(self.arguments[0], "name", None) == name
-        and functype != "staticmethod"
-    ):
-        cls = self.parent.parent.scope()
-        is_metaclass = isinstance(cls, nodes.ClassDef) and cls.type == "metaclass"
-        # If this is a metaclass, then the first argument will always
-        # be the class, not an instance.
-        if context.boundnode and isinstance(context.boundnode, bases.Instance):
-            cls = context.boundnode._proxied
-        if is_metaclass or functype == "classmethod":
-            yield cls
-            return
-        if functype == "method":
-            yield cls.instantiate_class()
-            return
-
-    if context and context.callcontext:
-        callee = context.callcontext.callee
-        while hasattr(callee, "_proxied"):
-            callee = callee._proxied
-        if getattr(callee, "name", None) == self.parent.name:
-            call_site = arguments.CallSite(context.callcontext, context.extra_context)
-            yield from call_site.infer_argument(self.parent, name, context)
-            return
 
     if name == self.vararg:
         vararg = nodes.const_factory(())
@@ -410,7 +379,6 @@ def _arguments_infer_argname(
         yield util.Uninferable
     except NoDefault:
         yield util.Uninferable
-
 
 def arguments_assigned_stmts(
     self: nodes.Arguments,
