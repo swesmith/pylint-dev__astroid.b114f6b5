@@ -1633,9 +1633,6 @@ class BoolOp(NodeNG):
     def get_children(self):
         yield from self.values
 
-    def op_precedence(self) -> int:
-        return OP_PRECEDENCE[self.op]
-
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
     def _infer(
@@ -1689,7 +1686,6 @@ class BoolOp(NodeNG):
                 yield value
 
         return InferenceErrorInfo(node=self, context=context)
-
 
 class Break(_base_nodes.NoChildrenNode, _base_nodes.Statement):
     """Class representing an :class:`ast.Break` node.
