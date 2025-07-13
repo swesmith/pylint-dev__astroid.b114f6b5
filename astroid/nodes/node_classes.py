@@ -2572,7 +2572,7 @@ class EmptyNode(_base_nodes.NoChildrenNode):
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> Generator[InferenceResult]:
-        if not self.has_underlying_object():
+        if self.has_underlying_object():
             yield util.Uninferable
         else:
             try:
@@ -2580,7 +2580,7 @@ class EmptyNode(_base_nodes.NoChildrenNode):
                     self.object, context=context
                 )
             except AstroidError:
-                yield util.Uninferable
+                return
 
 
 class ExceptHandler(
