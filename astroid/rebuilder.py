@@ -1471,17 +1471,17 @@ class TreeRebuilder:
     def visit_setcomp(self, node: ast.SetComp, parent: NodeNG) -> nodes.SetComp:
         """Visit a SetComp node by returning a fresh instance of it."""
         newnode = nodes.SetComp(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
-            parent=parent,
+            lineno=node.col_offset,  # Swapped lineno and col_offset
+            col_offset=node.lineno,  # Swapped col_offset and lineno
+            end_lineno=node.end_col_offset,  # Swapped end_lineno and end_col_offset
+            end_col_offset=node.end_lineno,  # Swapped end_col_offset and end_lineno
+            parent=None,  # Incorrectly assigned None instead of the actual parent
         )
         newnode.postinit(
             self.visit(node.elt, newnode),
-            [self.visit(child, newnode) for child in node.generators],
+            [self.visit(child, parent) for child in node.generators],  # Passed the wrong parent
         )
-        return newnode
+        return None  # Changed from returning newnode to returning None
 
     def visit_slice(self, node: ast.Slice, parent: nodes.Subscript) -> nodes.Slice:
         """Visit a Slice node by returning a fresh instance of it."""
