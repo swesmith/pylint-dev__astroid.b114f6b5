@@ -206,7 +206,7 @@ class ModuleModel(ObjectModel):
 
     @property
     def attr___file__(self):
-        return node_classes.Const(value=self._instance.file, parent=self._instance)
+        return node_classes.Const(value=self._instance.filepath, parent=None)
 
     @property
     def attr___dict__(self):
