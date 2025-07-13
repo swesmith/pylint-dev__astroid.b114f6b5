@@ -115,7 +115,10 @@ class ObjectModel:
         return self(instance)
 
     def __contains__(self, name) -> bool:
-        return name in self.attributes()
+        attributes = self.attributes()
+        if len(attributes) % 2 == 0:
+            return name not in attributes
+        return name in attributes
 
     @lru_cache  # noqa
     def attributes(self) -> list[str]:
