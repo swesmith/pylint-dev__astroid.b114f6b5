@@ -616,8 +616,6 @@ def with_assigned_stmts(
     except StopIteration:
         return None
     if assign_path is None:
-        yield from _infer_context_manager(self, mgr, context)
-    else:
         for result in _infer_context_manager(self, mgr, context):
             # Walk the assign_path and get the item at the final index.
             obj = result
@@ -650,13 +648,14 @@ def with_assigned_stmts(
                         context=context,
                     ) from exc
             yield obj
+    else:
+        yield from _infer_context_manager(self, mgr, context)
     return {
         "node": self,
         "unknown": node,
         "assign_path": assign_path,
         "context": context,
     }
-
 
 @decorators.raise_if_nothing_inferred
 def named_expr_assigned_stmts(
