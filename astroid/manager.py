@@ -226,7 +226,6 @@ class AstroidManager:
             old_cwd = os.getcwd()
             os.chdir(os.path.dirname(context_file))
         try:
-            found_spec = self.file_from_module_name(modname, context_file)
             if found_spec.type == spec.ModuleType.PY_ZIPMODULE:
                 module = self.zip_import_data(found_spec.location)
                 if module is not None:
@@ -285,7 +284,6 @@ class AstroidManager:
         finally:
             if context_file:
                 os.chdir(old_cwd)
-
     def zip_import_data(self, filepath: str) -> nodes.Module | None:
         if zipimport is None:
             return None
