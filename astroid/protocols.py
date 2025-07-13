@@ -579,12 +579,9 @@ def _infer_context_manager(self, mgr, context):
 
 
 @decorators.raise_if_nothing_inferred
-def with_assigned_stmts(
-    self: nodes.With,
-    node: node_classes.AssignedStmtsPossibleNode = None,
-    context: InferenceContext | None = None,
-    assign_path: list[int] | None = None,
-) -> Any:
+def with_assigned_stmts(self: nodes.With, node: node_classes.
+    AssignedStmtsPossibleNode=None, context: (InferenceContext | None)=None,
+    assign_path: (list[int] | None)=None) ->Any:
     """Infer names and other nodes from a *with* statement.
 
     This enables only inference for name binding in a *with* statement.
@@ -611,52 +608,66 @@ def with_assigned_stmts(
             A list of indices, where each index specifies what item to fetch from
             the inference results.
     """
-    try:
-        mgr = next(mgr for (mgr, vars) in self.items if vars == node)
-    except StopIteration:
-        return None
-    if assign_path is None:
-        yield from _infer_context_manager(self, mgr, context)
-    else:
-        for result in _infer_context_manager(self, mgr, context):
-            # Walk the assign_path and get the item at the final index.
-            obj = result
-            for index in assign_path:
-                if not hasattr(obj, "elts"):
-                    raise InferenceError(
-                        "Wrong type ({targets!r}) for {node!r} assignment",
-                        node=self,
-                        targets=node,
-                        assign_path=assign_path,
-                        context=context,
-                    )
+    if not self.items:
+        raise InferenceError(
+            "Cannot infer empty With node", node=self, context=context
+        )
+    
+    if not node:
+        yield util.Uninferable
+        return
+    
+    if context is None:
+        context = InferenceContext()
+    
+    for withitem in self.items:
+        if not withitem.optional_vars:
+            continue
+        
+        try:
+            if withitem.optional_vars == node:
+                for mgr_inferred in _infer_context_manager(self, withitem.context_expr, context):
+                    if not assign_path:
+                        yield mgr_inferred
+                    else:
+                        # Handle nested assignment targets
+                        try:
+                            yield from _resolve_assignment_parts(
+                                [mgr_inferred], assign_path, context
+                            )
+                        except InferenceError:
+                            continue
+                return
+            
+            # If the target is a tuple, we need to check if the node is part of it
+            if isinstance(withitem.optional_vars, nodes.Tuple):
                 try:
-                    obj = obj.elts[index]
-                except IndexError as exc:
-                    raise InferenceError(
-                        "Tried to infer a nonexistent target with index {index} "
-                        "in {node!r}.",
-                        node=self,
-                        targets=node,
-                        assign_path=assign_path,
-                        context=context,
-                    ) from exc
-                except TypeError as exc:
-                    raise InferenceError(
-                        "Tried to unpack a non-iterable value in {node!r}.",
-                        node=self,
-                        targets=node,
-                        assign_path=assign_path,
-                        context=context,
-                    ) from exc
-            yield obj
+                    index = withitem.optional_vars.elts.index(node)
+                    if not assign_path:
+                        assign_path = []
+                    assign_path.insert(0, index)
+                    for mgr_inferred in _infer_context_manager(self, withitem.context_expr, context):
+                        try:
+                            yield from _resolve_assignment_parts(
+                                [mgr_inferred], assign_path, context
+                            )
+                        except InferenceError:
+                            continue
+                    return
+                except ValueError:
+                    # The node is not in this tuple
+                    continue
+        except InferenceError:
+            continue
+    
+    # Couldn't find the node in any of the with items
+    yield util.Uninferable
     return {
         "node": self,
         "unknown": node,
         "assign_path": assign_path,
         "context": context,
     }
-
 
 @decorators.raise_if_nothing_inferred
 def named_expr_assigned_stmts(
