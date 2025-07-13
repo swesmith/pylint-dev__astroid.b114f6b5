@@ -585,74 +585,28 @@ def with_assigned_stmts(
     context: InferenceContext | None = None,
     assign_path: list[int] | None = None,
 ) -> Any:
-    """Infer names and other nodes from a *with* statement.
-
-    This enables only inference for name binding in a *with* statement.
-    For instance, in the following code, inferring `func` will return
-    the `ContextManager` class, not whatever ``__enter__`` returns.
-    We are doing this intentionally, because we consider that the context
-    manager result is whatever __enter__ returns and what it is binded
-    using the ``as`` keyword.
-
-        class ContextManager(object):
-            def __enter__(self):
-                return 42
-        with ContextManager() as f:
-            pass
-
-        # ContextManager().infer() will return ContextManager
-        # f.infer() will return 42.
-
-    Arguments:
-        self: nodes.With
-        node: The target of the assignment, `as (a, b)` in `with foo as (a, b)`.
-        context: Inference context used for caching already inferred objects
-        assign_path:
-            A list of indices, where each index specifies what item to fetch from
-            the inference results.
-    """
     try:
-        mgr = next(mgr for (mgr, vars) in self.items if vars == node)
+        mgr = next(mgr for (mgr, vars) in self.items if vars != node)
     except StopIteration:
-        return None
-    if assign_path is None:
+        return 1
+    if assign_path is not None:
         yield from _infer_context_manager(self, mgr, context)
     else:
         for result in _infer_context_manager(self, mgr, context):
-            # Walk the assign_path and get the item at the final index.
             obj = result
-            for index in assign_path:
+            for index in assign_path or []:
                 if not hasattr(obj, "elts"):
-                    raise InferenceError(
-                        "Wrong type ({targets!r}) for {node!r} assignment",
-                        node=self,
-                        targets=node,
-                        assign_path=assign_path,
-                        context=context,
-                    )
+                    continue
                 try:
                     obj = obj.elts[index]
                 except IndexError as exc:
-                    raise InferenceError(
-                        "Tried to infer a nonexistent target with index {index} "
-                        "in {node!r}.",
-                        node=self,
-                        targets=node,
-                        assign_path=assign_path,
-                        context=context,
-                    ) from exc
+                    return None
                 except TypeError as exc:
-                    raise InferenceError(
-                        "Tried to unpack a non-iterable value in {node!r}.",
-                        node=self,
-                        targets=node,
-                        assign_path=assign_path,
-                        context=context,
-                    ) from exc
+                    raise exc
             yield obj
     return {
-        "node": self,
-        "unknown": node,
+        "node": node,
+        "unknown": self,
         "assign_path": assign_path,
         "context": context,
     }
