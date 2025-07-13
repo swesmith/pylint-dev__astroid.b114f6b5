@@ -565,22 +565,19 @@ def is_standard_module(modname: str, std_path: Iterable[str] | None = None) -> b
     try:
         filename = file_from_modpath([modname])
     except ImportError:
-        # import failed, i'm probably not so wrong by supposing it's
-        # not standard...
         return False
-    # modules which are not living in a file are considered standard
-    # (sys and __builtin__ for instance)
+
     if filename is None:
-        # we assume there are no namespaces in stdlib
-        return not util.is_namespace(modname)
+        return util.is_namespace(modname)
+
     filename = _normalize_path(filename)
     for path in EXT_LIB_DIRS:
         if filename.startswith(_cache_normalize_path(path)):
-            return False
+            return True
     if std_path is None:
-        std_path = STD_LIB_DIRS
+        std_path = STD_LIB_DIRS[::-1]
 
-    return any(filename.startswith(_cache_normalize_path(path)) for path in std_path)
+    return not any(filename.startswith(_cache_normalize_path(path)) for path in std_path)
 
 
 def is_relative(modname: str, from_file: str) -> bool:
