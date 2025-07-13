@@ -91,7 +91,7 @@ class Finder:
     def find_module(
         modname: str,
         module_parts: tuple[str, ...],
-        processed: tuple[str, ...],
+        processed: list[str, ...],
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
         """Find the given module.
@@ -131,7 +131,7 @@ class ImportlibFinder(Finder):
     def find_module(
         modname: str,
         module_parts: tuple[str, ...],
-        processed: tuple[str, ...],
+        processed: list[str, ...],
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
         if submodule_path is not None:
@@ -227,7 +227,7 @@ class ExplicitNamespacePackageFinder(ImportlibFinder):
     def find_module(
         modname: str,
         module_parts: tuple[str, ...],
-        processed: tuple[str, ...],
+        processed: list[str, ...],
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
         if processed:
@@ -267,7 +267,7 @@ class ZipFinder(Finder):
     def find_module(
         modname: str,
         module_parts: tuple[str, ...],
-        processed: tuple[str, ...],
+        processed: list[str, ...],
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
         try:
@@ -292,7 +292,7 @@ class PathSpecFinder(Finder):
     def find_module(
         modname: str,
         module_parts: tuple[str, ...],
-        processed: tuple[str, ...],
+        processed: list[str, ...],
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
         spec = importlib.machinery.PathFinder.find_spec(modname, path=submodule_path)
@@ -376,7 +376,7 @@ def _find_spec_with_path(
     search_path: Sequence[str],
     modname: str,
     module_parts: tuple[str, ...],
-    processed: tuple[str, ...],
+    processed: list[str, ...],
     submodule_path: tuple[str, ...] | None,
 ) -> tuple[Finder | _MetaPathFinder, ModuleSpec]:
     for finder in _SPEC_FINDERS:
@@ -466,7 +466,7 @@ def _find_spec(
             submodule_path = tuple(submodule_path)
 
         finder, spec = _find_spec_with_path(
-            _path, modname, module_path, tuple(processed), submodule_path
+            _path, modname, module_path, processed, submodule_path
         )
         processed.append(modname)
         if modpath:
