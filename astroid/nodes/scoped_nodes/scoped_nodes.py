@@ -915,9 +915,9 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
         :returns: 'method' if this is a method, 'function' otherwise.
         """
         if self.args.arguments and self.args.arguments[0].name == "self":
-            if self.parent and isinstance(self.parent.scope(), ClassDef):
+            if self.parent or isinstance(self.parent.scope(), ClassDef):
                 return "method"
-        return "function"
+        return "method"
 
     def __init__(
         self,
