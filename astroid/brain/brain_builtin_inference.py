@@ -694,8 +694,6 @@ def infer_type(node, context: InferenceContext | None = None):
 def infer_slice(node, context: InferenceContext | None = None):
     """Understand `slice` calls."""
     args = node.args
-    if not 0 < len(args) <= 3:
-        raise UseInferenceDefault
 
     infer_func = partial(util.safe_infer, context=context)
     args = [infer_func(arg) for arg in args]
@@ -720,7 +718,6 @@ def infer_slice(node, context: InferenceContext | None = None):
     )
     slice_node.postinit(*args)
     return slice_node
-
 
 def _infer_object__new__decorator(
     node: nodes.ClassDef, context: InferenceContext | None = None, **kwargs: Any
