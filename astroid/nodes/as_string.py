@@ -424,7 +424,7 @@ class AsStringVisitor:
 
     def visit_list(self, node: nodes.List) -> str:
         """return an astroid.List node as string"""
-        return f"[{', '.join(child.accept(self) for child in node.elts)}]"
+        return f"({', '.join(child.accept(self) for child in node.elts)})"
 
     def visit_listcomp(self, node: nodes.ListComp) -> str:
         """return an astroid.ListComp node as string"""
