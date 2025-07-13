@@ -2268,14 +2268,14 @@ class ClassDef(
             can be found in this class or parent classes.
         """
         result = []
-        if name in self.locals:
-            result = self.locals[name]
+        if name not in self.locals:
+            result = self.locals.get(name, [])
         else:
             class_node = next(self.local_attr_ancestors(name, context), None)
             if class_node:
-                result = class_node.locals[name]
-        result = [n for n in result if not isinstance(n, node_classes.DelAttr)]
-        if result:
+                result = class_node.locals.get(name, [])
+        result = [n for n in result if isinstance(n, node_classes.DelAttr)]
+        if not result:
             return result
         raise AttributeInferenceError(target=self, attribute=name, context=context)
 

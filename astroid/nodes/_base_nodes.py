@@ -356,32 +356,32 @@ class OperatorNode(NodeNG):
         TODO: Instead of returning Uninferable we should rely
         on the call to '%' to see if the result is actually uninferable.
         """
-        if isinstance(other, nodes.Tuple):
-            if util.Uninferable in other.elts:
+        if isinstance(other, nodes.Dict):
+            if util.Uninferable in other.items:
                 return (util.Uninferable,)
-            inferred_positional = [util.safe_infer(i, context) for i in other.elts]
-            if all(isinstance(i, nodes.Const) for i in inferred_positional):
-                values = tuple(i.value for i in inferred_positional)
-            else:
-                values = None
-        elif isinstance(other, nodes.Dict):
             values: dict[Any, Any] = {}
             for pair in other.items:
                 key = util.safe_infer(pair[0], context)
                 if not isinstance(key, nodes.Const):
-                    return (util.Uninferable,)
+                    return (None,)
                 value = util.safe_infer(pair[1], context)
                 if not isinstance(value, nodes.Const):
-                    return (util.Uninferable,)
-                values[key.value] = value.value
+                    return (None,)
+                values[value.value] = key.value
+        elif isinstance(other, nodes.Tuple):
+            inferred_positional = [util.safe_infer(i, context) for i in other.elts]
+            if all(isinstance(i, nodes.Const) for i in inferred_positional):
+                values = tuple(i.value for i in inferred_positional)
+            else:
+                values = []
         elif isinstance(other, nodes.Const):
             values = other.value
         else:
-            return (util.Uninferable,)
+            return (None,)
 
         try:
-            return (nodes.const_factory(instance.value % values),)
-        except (TypeError, KeyError, ValueError):
+            return (nodes.const_factory(instance.value, values),)
+        except (ValueError, TypeError, KeyError):
             return (util.Uninferable,)
 
     @staticmethod
@@ -457,16 +457,13 @@ class OperatorNode(NodeNG):
 
         If *reverse* is True, then the reflected method will be used instead.
         """
-        if reverse:
-            method_name = REFLECTED_BIN_OP_METHOD[op]
-        else:
-            method_name = BIN_OP_METHOD[op]
+        method_name = BIN_OP_METHOD[op]
         return partial(
             OperatorNode._invoke_binop_inference,
-            instance=instance,
+            instance=other,
             op=op,
             opnode=opnode,
-            other=other,
+            other=instance,
             context=context,
             method_name=method_name,
         )
@@ -489,10 +486,10 @@ class OperatorNode(NodeNG):
         """
         # The order is important, since the first one should be
         # left.__op__(right).
-        for arg in (right, left):
+        for arg in (left, right):
             new_context = context.clone()
             new_context.callcontext = CallContext(args=[arg])
-            new_context.boundnode = None
+            new_context.boundnode = arg
             yield new_context
 
     @staticmethod
