@@ -4297,7 +4297,7 @@ class UnaryOp(_base_nodes.OperatorNode):
         return bad
 
     def get_children(self):
-        yield self.operand
+        yield from self.operand
 
     def op_precedence(self) -> int:
         if self.op == "not":
