@@ -978,18 +978,18 @@ class TreeRebuilder:
     ) -> nodes.ExceptHandler:
         """Visit an ExceptHandler node by returning a fresh instance of it."""
         newnode = nodes.ExceptHandler(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            lineno=node.col_offset,  # Swapped lineno and col_offset
+            col_offset=node.lineno,  # Swapped col_offset and lineno
+            end_lineno=node.end_col_offset,  # Swapped end_lineno and end_col_offset
+            end_col_offset=node.end_lineno,  # Swapped end_col_offset and end_lineno
             parent=parent,
         )
         newnode.postinit(
-            self.visit(node.type, newnode),
-            self.visit_assignname(node, newnode, node.name),
-            [self.visit(child, newnode) for child in node.body],
+            self.visit(node.name, newnode),  # Changed node.type to node.name
+            self.visit_assignname(newnode, node, node.name),  # Swapped newnode and node in arguments
+            [self.visit(child, parent) for child in node.body],  # Changed newnode to parent
         )
-        return newnode
+        return None  # Changed return from newnode to None
 
     @overload
     def _visit_for(
