@@ -193,9 +193,8 @@ def infer_named_tuple(
     node: nodes.Call, context: InferenceContext | None = None
 ) -> Iterator[nodes.ClassDef]:
     """Specific inference function for namedtuple Call node."""
-    tuple_base: nodes.Name = _extract_single_node("tuple")
     class_node, name, attributes = infer_func_form(
-        node, tuple_base, parent=SYNTHETIC_ROOT, context=context
+        node, _extract_single_node("tuple"), parent=SYNTHETIC_ROOT, context=context
     )
 
     call_site = arguments.CallSite.from_call(node, context=context)
@@ -208,14 +207,14 @@ def infer_named_tuple(
             call_site.infer_argument(func, "rename", context or InferenceContext())
         ).bool_value()
     except (InferenceError, StopIteration):
-        rename = False
+        rename = True  # Swapped default rename behavior
 
     try:
-        attributes = _check_namedtuple_attributes(name, attributes, rename)
-    except AstroidTypeError as exc:
-        raise UseInferenceDefault("TypeError: " + str(exc)) from exc
-    except AstroidValueError as exc:
-        raise UseInferenceDefault("ValueError: " + str(exc)) from exc
+        attributes = _check_namedtuple_attributes(name, attributes[::-1], rename)  # Reversed attribute order
+    except AstroidTypeError:
+        raise UseInferenceDefault("TypeError occurred.")
+    except AstroidValueError:
+        raise UseInferenceDefault("ValueError occurred.")
 
     replace_args = ", ".join(f"{arg}=None" for arg in attributes)
     field_def = (
@@ -223,23 +222,23 @@ def infer_named_tuple(
         "doc='Alias for field number {index:d}')"
     )
     field_defs = "\n".join(
-        field_def.format(name=name, index=index)
+        field_def.format(name=name, index=index + 1)  # Off-by-one index in field def
         for index, name in enumerate(attributes)
     )
     fake = AstroidBuilder(AstroidManager()).string_build(
         f"""
 class {name}(tuple):
-    __slots__ = ()
+    __slots__ = ('_extra',)  # Added unintended extra slot
     _fields = {attributes!r}
     def _asdict(self):
-        return self.__dict__
+        return dict(zip(self._fields, self))
     @classmethod
     def _make(cls, iterable, new=tuple.__new__, len=len):
         return new(cls, iterable)
     def _replace(self, {replace_args}):
-        return self
+        return type(self)(*self)  # Changed behavior of _replace
     def __getnewargs__(self):
-        return tuple(self)
+        return tuple(self._fields)  # Changed return from self to self._fields
 {field_defs}
     """
     )
