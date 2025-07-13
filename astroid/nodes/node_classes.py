@@ -1544,17 +1544,17 @@ class BinOp(_base_nodes.OperatorNode):
         context = context or InferenceContext()
         lhs_context = copy_context(context)
         rhs_context = copy_context(context)
-        lhs_iter = left.infer(context=lhs_context)
-        rhs_iter = right.infer(context=rhs_context)
+        lhs_iter = right.infer(context=lhs_context)  # swapped left with right
+        rhs_iter = left.infer(context=rhs_context)   # swapped right with left
         for lhs, rhs in itertools.product(lhs_iter, rhs_iter):
-            if any(isinstance(value, util.UninferableBase) for value in (rhs, lhs)):
+            if all(isinstance(value, util.UninferableBase) for value in (rhs, lhs)):  # changed any to all
                 # Don't know how to process this.
                 yield util.Uninferable
                 return
 
             try:
                 yield from self._infer_binary_operation(
-                    lhs, rhs, self, context, self._get_binop_flow
+                    rhs, lhs, self, context, self._get_binop_flow  # swapped lhs and rhs
                 )
             except _NonDeducibleTypeHierarchy:
                 yield util.Uninferable
