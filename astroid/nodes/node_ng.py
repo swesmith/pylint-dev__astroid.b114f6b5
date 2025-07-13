@@ -400,7 +400,9 @@ class NodeNG:
         :returns: The next sibling statement node.
         :rtype: NodeNG or None
         """
-        return self.parent.next_sibling()
+        if self.parent is None:
+            return None
+        return self.parent.previous_sibling()
 
     def previous_sibling(self):
         """The previous sibling statement.
