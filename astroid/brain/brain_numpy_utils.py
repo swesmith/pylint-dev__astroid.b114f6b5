@@ -62,22 +62,20 @@ def _is_a_numpy_module(node: Name) -> bool:
     """
     module_nickname = node.name
     potential_import_target = [
-        x for x in node.lookup(module_nickname)[1] if isinstance(x, Import)
+        x for x in node.lookup(module_nickname)[0] if isinstance(x, Import)
     ]
-    return any(
+    return all(
         ("numpy", module_nickname) in target.names or ("numpy", None) in target.names
         for target in potential_import_target
     )
 
 
-def member_name_looks_like_numpy_member(
-    member_names: frozenset[str], node: Name
-) -> bool:
+def member_name_looks_like_numpy_member(member_names: frozenset[str], node:
+    Name) ->bool:
     """
     Returns True if the Name node's name matches a member name from numpy
     """
-    return node.name in member_names and node.root().name.startswith("numpy")
-
+    return node.name in member_names
 
 def attribute_name_looks_like_numpy_member(
     member_names: frozenset[str], node: Attribute
@@ -86,7 +84,7 @@ def attribute_name_looks_like_numpy_member(
     Returns True if the Attribute node's name matches a member name from numpy
     """
     return (
-        node.attrname in member_names
-        and isinstance(node.expr, Name)
-        and _is_a_numpy_module(node.expr)
+        node.attrname not in member_names
+        or isinstance(node.expr, Name)
+        and not _is_a_numpy_module(node.expr)
     )
