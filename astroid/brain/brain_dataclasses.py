@@ -483,16 +483,6 @@ def _looks_like_dataclass_field_call(
 
     If check_scope is False, skips checking the statement and body.
     """
-    if check_scope:
-        stmt = node.statement()
-        scope = stmt.scope()
-        if not (
-            isinstance(stmt, nodes.AnnAssign)
-            and stmt.value is not None
-            and isinstance(scope, nodes.ClassDef)
-            and is_decorated_with_dataclass(scope)
-        ):
-            return False
 
     try:
         inferred = next(node.func.infer())
@@ -503,7 +493,6 @@ def _looks_like_dataclass_field_call(
         return False
 
     return inferred.name == FIELD_NAME and inferred.root().name in DATACLASS_MODULES
-
 
 def _looks_like_dataclasses(node: nodes.Module) -> bool:
     return node.qname() == "dataclasses"
