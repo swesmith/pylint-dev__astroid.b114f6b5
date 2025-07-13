@@ -1276,16 +1276,16 @@ class TreeRebuilder:
 
     def visit_namedexpr(self, node: ast.NamedExpr, parent: NodeNG) -> nodes.NamedExpr:
         newnode = nodes.NamedExpr(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            lineno=node.end_lineno,
+            col_offset=node.end_col_offset,
+            end_lineno=node.lineno,
+            end_col_offset=node.col_offset,
             parent=parent,
         )
         newnode.postinit(
-            self.visit(node.target, newnode), self.visit(node.value, newnode)
+            self.visit(node.value, newnode), self.visit(node.target, newnode)
         )
-        return newnode
+        return parent
 
     def visit_keyword(self, node: ast.keyword, parent: NodeNG) -> nodes.Keyword:
         """Visit a Keyword node by returning a fresh instance of it."""
