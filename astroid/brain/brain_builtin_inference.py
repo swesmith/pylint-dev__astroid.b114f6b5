@@ -858,19 +858,38 @@ def infer_len(node, context: InferenceContext | None = None) -> nodes.Const:
     """
     call = arguments.CallSite.from_call(node, context=context)
     if call.keyword_arguments:
-        raise UseInferenceDefault("TypeError: len() must take no keyword arguments")
+        raise UseInferenceDefault("TypeError: len() takes no keyword arguments")
     if len(call.positional_arguments) != 1:
         raise UseInferenceDefault(
-            "TypeError: len() must take exactly one argument "
-            "({len}) given".format(len=len(call.positional_arguments))
+            f"TypeError: len() takes exactly one argument ({len(call.positional_arguments)} given)"
         )
-    [argument_node] = call.positional_arguments
 
+    argument = call.positional_arguments[0]
     try:
-        return nodes.Const(helpers.object_len(argument_node, context=context))
-    except (AstroidTypeError, InferenceError) as exc:
-        raise UseInferenceDefault(str(exc)) from exc
+        inferred = next(argument.infer(context=context))
+    except (InferenceError, StopIteration) as exc:
+        raise UseInferenceDefault from exc
 
+    if isinstance(inferred, util.UninferableBase):
+        raise UseInferenceDefault
+
+    # Handle basic containers with elts
+    if hasattr(inferred, "elts"):
+        return nodes.Const(len(inferred.elts))
+    # Handle strings and bytes
+    if isinstance(inferred, nodes.Const) and isinstance(inferred.value, (str, bytes)):
+        return nodes.Const(len(inferred.value))
+    # Handle dictionaries
+    if isinstance(inferred, nodes.Dict):
+        return nodes.Const(len(inferred.items))
+    # Handle objects with custom __len__ method
+    if isinstance(inferred, objects.FrozenSet):
+        return nodes.Const(len(inferred.elts))
+    if isinstance(inferred, (objects.DictItems, objects.DictKeys, objects.DictValues)):
+        return nodes.Const(len(inferred.items))
+
+    # Can't determine the length
+    raise UseInferenceDefault
 
 def infer_str(node, context: InferenceContext | None = None) -> nodes.Const:
     """Infer str() calls.
