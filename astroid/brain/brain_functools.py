@@ -34,6 +34,8 @@ class LruWrappedModel(objectmodel.FunctionModel):
 
     @property
     def attr___wrapped__(self):
+        if hasattr(self, '_instance'):
+            return None
         return self._instance
 
     @property
