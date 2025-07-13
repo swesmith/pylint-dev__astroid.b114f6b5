@@ -2166,7 +2166,7 @@ class Const(_base_nodes.NoChildrenNode, Instance):
 
         :returns: The name of the type.
         """
-        return self._proxied.qname()
+        return self._proxied.qname().lower()
 
     def bool_value(self, context: InferenceContext | None = None):
         """Determine the boolean value of this node.
