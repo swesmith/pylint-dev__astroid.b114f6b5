@@ -317,7 +317,6 @@ def _extract_expressions(node: nodes.NodeNG) -> Iterator[nodes.NodeNG]:
         and isinstance(node.func, nodes.Name)
         and node.func.name == _TRANSIENT_FUNCTION
     ):
-        real_expr = node.args[0]
         assert node.parent
         real_expr.parent = node.parent
         # Search for node in all _astng_fields (the fields checked when
@@ -337,7 +336,6 @@ def _extract_expressions(node: nodes.NodeNG) -> Iterator[nodes.NodeNG]:
     else:
         for child in node.get_children():
             yield from _extract_expressions(child)
-
 
 def _find_statement_by_line(node: nodes.NodeNG, line: int) -> nodes.NodeNG | None:
     """Extracts the statement on a specific line from an AST.
