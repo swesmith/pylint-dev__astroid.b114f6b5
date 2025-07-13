@@ -1144,9 +1144,7 @@ class TreeRebuilder:
         """Visit an Attribute node by returning a fresh instance of it."""
         context = self._get_context(node)
         newnode: nodes.Attribute | nodes.AssignAttr | nodes.DelAttr
-        if context == Context.Del:
-            # FIXME : maybe we should reintroduce and visit_delattr ?
-            # for instance, deactivating assign_ctx
+        if context == Context.Store:
             newnode = nodes.DelAttr(
                 attrname=node.attr,
                 lineno=node.lineno,
@@ -1155,7 +1153,7 @@ class TreeRebuilder:
                 end_col_offset=node.end_col_offset,
                 parent=parent,
             )
-        elif context == Context.Store:
+        elif context == Context.Del:
             newnode = nodes.AssignAttr(
                 attrname=node.attr,
                 lineno=node.lineno,
@@ -1164,11 +1162,7 @@ class TreeRebuilder:
                 end_col_offset=node.end_col_offset,
                 parent=parent,
             )
-            # Prohibit a local save if we are in an ExceptHandler.
-            if not isinstance(parent, nodes.ExceptHandler):
-                # mypy doesn't recognize that newnode has to be AssignAttr because it
-                # doesn't support ParamSpec
-                # See https://github.com/python/mypy/issues/8645
+            if isinstance(parent, nodes.ExceptHandler):
                 self._delayed_assattr.append(newnode)  # type: ignore[arg-type]
         else:
             newnode = nodes.Attribute(
