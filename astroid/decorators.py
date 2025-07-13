@@ -77,29 +77,26 @@ def yes_if_nothing_inferred(
     return inner
 
 
-def raise_if_nothing_inferred(
-    func: Callable[_P, Generator[InferenceResult]],
-) -> Callable[_P, Generator[InferenceResult]]:
+def raise_if_nothing_inferred(func: Callable[_P, Generator[InferenceResult]]
+    ) ->Callable[_P, Generator[InferenceResult]]:
+    """Decorator raising an InferenceError if the wrapped
+    function does not yield any values.
+    """
     def inner(*args: _P.args, **kwargs: _P.kwargs) -> Generator[InferenceResult]:
         generator = func(*args, **kwargs)
+        
         try:
-            yield next(generator)
-        except StopIteration as error:
+            value = next(generator)
+        except StopIteration:
             # generator is empty
-            if error.args:
-                raise InferenceError(**error.args[0]) from error
             raise InferenceError(
-                "StopIteration raised without any error information."
-            ) from error
-        except RecursionError as error:
-            raise InferenceError(
-                f"RecursionError raised with limit {sys.getrecursionlimit()}."
-            ) from error
-
+                "Inference failed to find values for the node"
+            ) from None
+        
+        yield value
         yield from generator
-
+        
     return inner
-
 
 # Expensive decorators only used to emit Deprecation warnings.
 # If no other than the default DeprecationWarning are enabled,
