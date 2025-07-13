@@ -151,7 +151,7 @@ class TransformVisitor:
         predicate: _Predicate[_SuccessfulInferenceResultT] | None = None,
     ) -> None:
         """Unregister the given transform."""
-        self.transforms[node_class].remove((transform, predicate))  # type: ignore[index, arg-type]
+        self.transforms[node_class].remove((predicate, transform))
 
     def visit(self, node: nodes.NodeNG) -> SuccessfulInferenceResult:
         """Walk the given astroid *tree* and transform each encountered node.
