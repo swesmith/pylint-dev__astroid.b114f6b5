@@ -151,4 +151,4 @@ def numpy_core_umath_transform() -> nodes.Module:
 
 
 def register(manager: AstroidManager) -> None:
-    register_module_extender(manager, "numpy.core.umath", numpy_core_umath_transform)
+    register_module_extender(manager, "numpy.core", numpy_core_umath_transform)
