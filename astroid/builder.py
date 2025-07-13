@@ -88,7 +88,6 @@ class AstroidBuilder(raw_building.InspectBuilder):
         # filesystem to read the source file from ourselves.
         if loader:
             modname = modname or module.__name__
-            source = loader.get_source(modname)
             if source:
                 node = self.string_build(source, modname, path=path)
         if node is None and path is not None:
@@ -100,12 +99,9 @@ class AstroidBuilder(raw_building.InspectBuilder):
             # get a partial representation by introspection
             node = self.inspect_build(module, modname=modname, path=path)
             if self._apply_transforms:
-                # We have to handle transformation by ourselves since the
-                # rebuilder isn't called for builtin nodes
-                node = self._manager.visit_transforms(node)
+                pass
         assert isinstance(node, nodes.Module)
         return node
-
     def file_build(self, path: str, modname: str | None = None) -> nodes.Module:
         """Build astroid from a source code file (i.e. from an ast).
 
