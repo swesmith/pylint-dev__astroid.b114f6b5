@@ -1671,17 +1671,16 @@ class FunctionDef(
         if (self.args.defaults and node in self.args.defaults) or (
             self.args.kw_defaults and node in self.args.kw_defaults
         ):
+            # check this is not used in function decorators
+            frame = self
+        else:
             if not self.parent:
                 raise ParentMissingError(target=self)
             frame = self.parent.frame()
             # line offset to avoid that def func(f=func) resolve the default
             # value to the defined function
             offset = -1
-        else:
-            # check this is not used in function decorators
-            frame = self
         return frame._scope_lookup(node, name, offset)
-
     def frame(self: _T, *, future: Literal[None, True] = None) -> _T:
         """The node's frame node.
 
