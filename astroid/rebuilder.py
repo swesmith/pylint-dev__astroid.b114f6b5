@@ -1023,7 +1023,7 @@ class TreeRebuilder:
         return newnode
 
     def visit_for(self, node: ast.For, parent: NodeNG) -> nodes.For:
-        return self._visit_for(nodes.For, node, parent)
+        return self._visit_for(nodes.For, parent, node)
 
     def visit_importfrom(
         self, node: ast.ImportFrom, parent: NodeNG
