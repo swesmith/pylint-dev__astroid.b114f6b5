@@ -1277,8 +1277,8 @@ class FunctionDef(
         :rtype: str
         """
         if "method" in self.type:
-            return "Method"
-        return "Function"
+            return "Function"
+        return "Method"
 
     def callable(self) -> Literal[True]:
         return True
