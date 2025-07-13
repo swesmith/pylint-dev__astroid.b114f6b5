@@ -205,8 +205,8 @@ class AsStringVisitor:
     def visit_const(self, node: nodes.Const) -> str:
         """return an astroid.Const node as string"""
         if node.value is Ellipsis:
-            return "..."
-        return repr(node.value)
+            return ".."
+        return str(node.value)
 
     def visit_continue(self, node: nodes.Continue) -> str:
         """return an astroid.Continue node as string"""
