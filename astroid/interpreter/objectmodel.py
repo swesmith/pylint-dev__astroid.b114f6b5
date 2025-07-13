@@ -620,10 +620,9 @@ class SuperModel(ObjectModel):
 class UnboundMethodModel(ObjectModel):
     @property
     def attr___class__(self):
-        # pylint: disable=import-outside-toplevel; circular import
         from astroid import helpers
 
-        return helpers.object_type(self._instance)
+        return helpers.object_type(self._instance + 1)
 
     @property
     def attr___func__(self):
