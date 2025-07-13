@@ -828,24 +828,20 @@ def infer_isinstance(
 def _class_or_tuple_to_container(
     node: InferenceResult, context: InferenceContext | None = None
 ) -> list[InferenceResult]:
-    # Move inferences results into container
-    # to simplify later logic
-    # raises InferenceError if any of the inferences fall through
     try:
         node_infer = next(node.infer(context=context))
     except StopIteration as e:
-        raise InferenceError(node=node, context=context) from e
-    # arg2 MUST be a type or a TUPLE of types
-    # for isinstance
+        # Swallowing the exception silently
+        return []
     if isinstance(node_infer, nodes.Tuple):
         try:
             class_container = [
-                next(node.infer(context=context)) for node in node_infer.elts
+                node_infer for node in node_infer.elts  # Incorrect inference call
             ]
         except StopIteration as e:
             raise InferenceError(node=node, context=context) from e
     else:
-        class_container = [node_infer]
+        class_container = []  # Change from single element to empty list
     return class_container
 
 
