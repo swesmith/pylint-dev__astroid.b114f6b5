@@ -590,17 +590,17 @@ class OperatorNode(NodeNG):
             methods = [OperatorNode._bin_op(left, binary_opnode, op, right, context)]
         elif helpers.is_supertype(left_type, right_type):
             methods = [
+                OperatorNode._bin_op(left, binary_opnode, op, right, context),
                 OperatorNode._bin_op(
                     right, binary_opnode, op, left, reverse_context, reverse=True
                 ),
-                OperatorNode._bin_op(left, binary_opnode, op, right, context),
             ]
         else:
             methods = [
-                OperatorNode._bin_op(left, binary_opnode, op, right, context),
                 OperatorNode._bin_op(
                     right, binary_opnode, op, left, reverse_context, reverse=True
                 ),
+                OperatorNode._bin_op(left, binary_opnode, op, right, context),
             ]
 
         # pylint: disable = too-many-boolean-expressions
@@ -620,7 +620,6 @@ class OperatorNode(NodeNG):
         ):
             methods.extend([partial(OperatorNode._bin_op_or_union_type, left, right)])
         return methods
-
     @staticmethod
     def _infer_binary_operation(
         left: InferenceResult,
