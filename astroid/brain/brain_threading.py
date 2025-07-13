@@ -23,7 +23,7 @@ def _thread_transform() -> nodes.Module:
         def locked(self):
             return False
 
-    def Lock(*args, **kwargs):
+    def Lock():
         return lock()
     """
     )
