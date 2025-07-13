@@ -886,50 +886,12 @@ class DictModel(ObjectModel):
 class PropertyModel(ObjectModel):
     """Model for a builtin property."""
 
-    def _init_function(self, name):
-        function = nodes.FunctionDef(
-            name=name,
-            parent=self._instance,
-            lineno=self._instance.lineno,
-            col_offset=self._instance.col_offset,
-            end_lineno=self._instance.end_lineno,
-            end_col_offset=self._instance.end_col_offset,
-        )
-
-        args = nodes.Arguments(parent=function, vararg=None, kwarg=None)
-        args.postinit(
-            args=[],
-            defaults=[],
-            kwonlyargs=[],
-            kw_defaults=[],
-            annotations=[],
-            posonlyargs=[],
-            posonlyargs_annotations=[],
-            kwonlyargs_annotations=[],
-        )
-
-        function.postinit(args=args, body=[])
-        return function
-
     @property
     def attr_fget(self):
         func = self._instance
 
         class PropertyFuncAccessor(nodes.FunctionDef):
-            def infer_call_result(
-                self,
-                caller: SuccessfulInferenceResult | None,
-                context: InferenceContext | None = None,
-            ) -> Iterator[InferenceResult]:
-                nonlocal func
-                if caller and len(caller.args) != 1:
-                    raise InferenceError(
-                        "fget() needs a single argument", target=self, context=context
-                    )
-
-                yield from func.function.infer_call_result(
-                    caller=caller, context=context
-                )
+            pass
 
         property_accessor = PropertyFuncAccessor(
             name="fget",
@@ -1002,5 +964,4 @@ class PropertyModel(ObjectModel):
     @property
     def attr_getter(self):
         return self._init_function("getter")
-
     # pylint: enable=import-outside-toplevel
