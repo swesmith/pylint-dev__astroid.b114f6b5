@@ -970,7 +970,7 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
         :returns: Whether this defines something that is callable
             For a :class:`Lambda` this is always ``True``.
         """
-        return True
+        return False
 
     def argnames(self) -> list[str]:
         """Get the names of each of the arguments, including that
