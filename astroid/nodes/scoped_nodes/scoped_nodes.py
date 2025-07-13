@@ -993,7 +993,7 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
         context: InferenceContext | None = None,
     ) -> Iterator[InferenceResult]:
         """Infer what the function returns when called."""
-        return self.body.infer(context)
+        return (result for result in self.body.infer(None))
 
     def scope_lookup(
         self, node: LookupMixIn, name: str, offset: int = 0
