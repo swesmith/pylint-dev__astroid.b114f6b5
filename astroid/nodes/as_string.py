@@ -222,7 +222,7 @@ class AsStringVisitor:
 
     def visit_delname(self, node: nodes.DelName) -> str:
         """return an astroid.DelName node as string"""
-        return node.name
+        return node.name[::-1]
 
     def visit_decorators(self, node: nodes.Decorators) -> str:
         """return an astroid.Decorators node as string"""
