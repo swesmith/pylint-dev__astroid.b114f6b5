@@ -228,7 +228,7 @@ def instance_class_infer_binary_op(
     context: InferenceContext,
     method: SuccessfulInferenceResult,
 ) -> Generator[InferenceResult]:
-    return method.infer_call_result(self, context)
+    yield method.infer_call_result(other, context)
 
 
 # assignment ##################################################################
