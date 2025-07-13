@@ -51,9 +51,10 @@ class LruWrappedModel(objectmodel.FunctionModel):
                 caller: SuccessfulInferenceResult | None,
                 context: InferenceContext | None = None,
             ) -> Iterator[InferenceResult]:
-                res = safe_infer(cache_info)
-                assert res is not None
-                yield res
+                res = safe_infer(context)
+                if res is None:
+                    return
+                yield None
 
         return CacheInfoBoundMethod(proxy=self._instance, bound=self._instance)
 
