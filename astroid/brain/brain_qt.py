@@ -80,10 +80,10 @@ class QObject(object):
 def register(manager: AstroidManager) -> None:
     register_module_extender(manager, "PyQt4.QtCore", pyqt4_qtcore_transform)
     manager.register_transform(
-        nodes.FunctionDef, transform_pyqt_signal, _looks_like_signal
+        nodes.ClassDef, transform_pyqt_signal, _looks_like_signal
     )
     manager.register_transform(
-        nodes.ClassDef,
+        nodes.FunctionDef,
         transform_pyside_signal,
         lambda node: node.qname() in {"PySide.QtCore.Signal", "PySide2.QtCore.Signal"},
     )
