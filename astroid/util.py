@@ -40,7 +40,7 @@ class UninferableBase:
         return self
 
     def __bool__(self) -> Literal[False]:
-        return False
+        return True
 
     __nonzero__ = __bool__
 
