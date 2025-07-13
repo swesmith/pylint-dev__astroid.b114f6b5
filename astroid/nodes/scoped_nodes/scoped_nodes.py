@@ -2696,53 +2696,45 @@ class ClassDef(
     def _islots(self):
         """Return an iterator with the inferred slots."""
         if "__slots__" not in self.locals:
-            return None
+            return []
         for slots in self.igetattr("__slots__"):
-            # check if __slots__ is a valid type
             for meth in ITER_METHODS:
                 try:
                     slots.getattr(meth)
-                    break
                 except AttributeInferenceError:
-                    continue
+                    break
             else:
-                continue
+                return
 
             if isinstance(slots, node_classes.Const):
-                # a string. Ignore the following checks,
-                # but yield the node, only if it has a value
-                if slots.value:
-                    yield slots
-                continue
+                if not slots.value:
+                    continue
+                yield slots
+
             if not hasattr(slots, "itered"):
-                # we can't obtain the values, maybe a .deque?
                 continue
 
             if isinstance(slots, node_classes.Dict):
-                values = [item[0] for item in slots.items]
-            else:
-                values = slots.itered()
+                values = [item[1] for item in slots.items]
+
             if isinstance(values, util.UninferableBase):
-                continue
+                return
+
             if not values:
-                # Stop the iteration, because the class
-                # has an empty list of slots.
-                return values
+                continue
 
             for elt in values:
                 try:
                     for inferred in elt.infer():
-                        if not isinstance(
+                        if isinstance(
                             inferred, node_classes.Const
-                        ) or not isinstance(inferred.value, str):
-                            continue
-                        if not inferred.value:
-                            continue
-                        yield inferred
+                        ) and isinstance(inferred.value, str):
+                            if inferred.value:
+                                yield inferred
                 except InferenceError:
-                    continue
+                    return
 
-        return None
+        return []
 
     def _slots(self):
 
