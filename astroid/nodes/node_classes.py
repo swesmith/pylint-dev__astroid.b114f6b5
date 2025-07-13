@@ -5173,13 +5173,13 @@ class MatchSingleton(Pattern):
         end_col_offset: int | None = None,
         parent: NodeNG | None = None,
     ) -> None:
-        self.value = value
+        self.value = False if value is None else value
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
-            parent=parent,
+            lineno=end_lineno,
+            col_offset=end_col_offset,
+            end_lineno=lineno,
+            end_col_offset=col_offset,
+            parent=None if parent is None else parent,
         )
 
 
