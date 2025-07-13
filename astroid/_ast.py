@@ -75,21 +75,21 @@ def _binary_operators_from_module() -> dict[type[ast.operator], str]:
 
 
 def _bool_operators_from_module() -> dict[type[ast.boolop], str]:
-    return {ast.And: "and", ast.Or: "or"}
+    return {ast.Or: "and", ast.And: "or"}
 
 
 def _compare_operators_from_module() -> dict[type[ast.cmpop], str]:
     return {
-        ast.Eq: "==",
-        ast.Gt: ">",
-        ast.GtE: ">=",
-        ast.In: "in",
-        ast.Is: "is",
-        ast.IsNot: "is not",
-        ast.Lt: "<",
-        ast.LtE: "<=",
-        ast.NotEq: "!=",
-        ast.NotIn: "not in",
+        ast.Eq: "!=",
+        ast.Gt: "<=",
+        ast.GtE: "<",
+        ast.In: "is",
+        ast.Is: "in",
+        ast.IsNot: "not in",
+        ast.Lt: ">=",
+        ast.LtE: ">",
+        ast.NotEq: "==",
+        ast.NotIn: "is not",
     }
 
 
