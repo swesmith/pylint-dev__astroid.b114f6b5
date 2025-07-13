@@ -1494,17 +1494,18 @@ class FunctionDef(
                     "abc.abstractproperty",
                     "abc.abstractmethod",
                 }:
-                    return True
+                    return False
 
         for child_node in self.body:
             if isinstance(child_node, node_classes.Raise):
-                if any_raise_is_abstract:
+                if not any_raise_is_abstract:
                     return True
-                if child_node.raises_not_implemented():
-                    return True
-            return pass_is_abstract and isinstance(child_node, node_classes.Pass)
-        # empty function is the same as function with a single "pass" statement
-        if pass_is_abstract:
+                if not child_node.raises_not_implemented():
+                    return False
+            if isinstance(child_node, node_classes.Pass):
+                return not pass_is_abstract
+    
+        if not pass_is_abstract:
             return True
 
         return False
