@@ -372,59 +372,49 @@ def _search_zip(
     raise ImportError(f"No module named {'.'.join(modpath)}")
 
 
-def _find_spec_with_path(
-    search_path: Sequence[str],
-    modname: str,
-    module_parts: tuple[str, ...],
-    processed: tuple[str, ...],
-    submodule_path: tuple[str, ...] | None,
-) -> tuple[Finder | _MetaPathFinder, ModuleSpec]:
-    for finder in _SPEC_FINDERS:
-        finder_instance = finder(search_path)
-        mod_spec = finder.find_module(modname, module_parts, processed, submodule_path)
-        if mod_spec is None:
+def _find_spec_with_path(search_path: Sequence[str], modname: str,
+    module_parts: tuple[str, ...], processed: tuple[str, ...],
+    submodule_path: (tuple[str, ...] | None)) -> tuple[Finder |
+    _MetaPathFinder, ModuleSpec]:
+    """Find a spec for the given module using sys.meta_path finders or custom finders.
+    
+    :param search_path: A sequence of paths where to find the module.
+    :param modname: The name of the module to find.
+    :param module_parts: The remaining parts of the module path.
+    :param processed: The processed parts of the module path.
+    :param submodule_path: Optional paths where to find the module.
+    
+    :returns: A tuple containing the finder and the module spec.
+    :raises ImportError: If the module cannot be found.
+    """
+    # First, check if the module can be found in sys.meta_path
+    for finder in sys.meta_path:
+        try:
+            spec = finder.find_spec(modname, submodule_path)
+            if spec is not None:
+                module_type = None
+                if finder.__class__.__name__ in _MetaPathFinderModuleTypes:
+                    module_type = _MetaPathFinderModuleTypes[finder.__class__.__name__]
+                
+                return finder, ModuleSpec(
+                    name=spec.name,
+                    location=spec.origin,
+                    origin=spec.origin,
+                    type=module_type,
+                    submodule_search_locations=list(spec.submodule_search_locations or []),
+                )
+        except (AttributeError, ImportError):
             continue
-        return finder_instance, mod_spec
-
-    # Support for custom finders
-    for meta_finder in sys.meta_path:
-        # See if we support the customer import hook of the meta_finder
-        meta_finder_name = meta_finder.__class__.__name__
-        if meta_finder_name not in _MetaPathFinderModuleTypes:
-            # Setuptools>62 creates its EditableFinders dynamically and have
-            # "type" as their __class__.__name__. We check __name__ as well
-            # to see if we can support the finder.
-            try:
-                meta_finder_name = meta_finder.__name__  # type: ignore[attr-defined]
-            except AttributeError:
-                continue
-            if meta_finder_name not in _MetaPathFinderModuleTypes:
-                continue
-
-        module_type = _MetaPathFinderModuleTypes[meta_finder_name]
-
-        # Meta path finders are supposed to have a find_spec method since
-        # Python 3.4. However, some third-party finders do not implement it.
-        # PEP302 does not refer to find_spec as well.
-        # See: https://github.com/pylint-dev/astroid/pull/1752/
-        if not hasattr(meta_finder, "find_spec"):
-            continue
-
-        spec = meta_finder.find_spec(modname, submodule_path)
-        if spec:
-            return (
-                meta_finder,
-                ModuleSpec(
-                    spec.name,
-                    module_type,
-                    spec.origin,
-                    spec.origin,
-                    spec.submodule_search_locations,
-                ),
-            )
-
-    raise ImportError(f"No module named {'.'.join(module_parts)}")
-
+    
+    # If the module wasn't found in sys.meta_path, try the custom finders
+    for finder_class in _SPEC_FINDERS:
+        finder = finder_class(search_path)
+        spec = finder.find_module(modname, module_parts, processed, submodule_path)
+        if spec is not None:
+            return finder, spec
+    
+    # If we get here, the module couldn't be found
+    raise ImportError(f"No module named {modname}")
 
 def find_spec(modpath: Iterable[str], path: Iterable[str] | None = None) -> ModuleSpec:
     """Find a spec for the given module.
