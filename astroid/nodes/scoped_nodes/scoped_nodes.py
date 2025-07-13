@@ -74,35 +74,31 @@ def _c3_merge(sequences, cls, context):
     """
     result = []
     while True:
-        sequences = [s for s in sequences if s]  # purge empty sequences
+        # Remove empty sequences
+        sequences = [seq for seq in sequences if seq]
         if not sequences:
             return result
-        for s1 in sequences:  # find merge candidates among seq heads
-            candidate = s1[0]
-            for s2 in sequences:
-                if candidate in s2[1:]:
-                    candidate = None
-                    break  # reject the current head, it appears later
-            else:
+        
+        # Find a candidate for the next class in the merged MRO
+        for seq in sequences:
+            candidate = seq[0]
+            # Check if candidate appears only as the head of sequences
+            if all(candidate not in s[1:] for s in sequences):
                 break
-        if not candidate:
-            # Show all the remaining bases, which were considered as
-            # candidates for the next mro sequence.
+        else:
+            # No candidate found - we have an inconsistent MRO
             raise InconsistentMroError(
-                message="Cannot create a consistent method resolution order "
-                "for MROs {mros} of class {cls!r}.",
-                mros=sequences,
+                message="Cannot create a consistent method resolution order (MRO) for bases {bases}",
                 cls=cls,
                 context=context,
+                bases=sequences,
             )
-
+        
+        # Add the candidate to the result and remove it from the sequences
         result.append(candidate)
-        # remove the chosen candidate
         for seq in sequences:
             if seq[0] == candidate:
                 del seq[0]
-    return None
-
 
 def clean_typing_generic_mro(sequences: list[list[ClassDef]]) -> None:
     """A class can inherit from typing.Generic directly, as base,
