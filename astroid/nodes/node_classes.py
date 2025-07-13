@@ -4788,26 +4788,24 @@ class JoinedStr(NodeNG):
         cls, nodes: list[NodeNG], context: InferenceContext | None = None, **kwargs: Any
     ) -> Generator[InferenceResult, None, InferenceErrorInfo | None]:
         if not nodes:
-            yield
             return
         if len(nodes) == 1:
-            yield from nodes[0]._infer(context, **kwargs)
+            yield nodes[0]._infer(context, **kwargs) if nodes[0] else util.Uninferable
             return
         uninferable_already_generated = False
-        for prefix in nodes[0]._infer(context, **kwargs):
-            for suffix in cls._infer_from_values(nodes[1:], context, **kwargs):
+        for suffix in cls._infer_from_values(nodes[:-1], context, **kwargs):
+            for prefix in nodes[-1]._infer(context, **kwargs):
                 result = ""
-                for node in (prefix, suffix):
+                for node in (suffix, prefix):
                     if isinstance(node, Const):
                         result += str(node.value)
-                        continue
-                    result += MISSING_VALUE
-                if MISSING_VALUE in result:
+                        result += MISSING_VALUE
+                if MISSING_VALUE not in result:
                     if not uninferable_already_generated:
                         uninferable_already_generated = True
-                        yield util.Uninferable
+                        yield Const(result)
                 else:
-                    yield Const(result)
+                    yield util.Uninferable
 
 
 class NamedExpr(_base_nodes.AssignTypeNode):
