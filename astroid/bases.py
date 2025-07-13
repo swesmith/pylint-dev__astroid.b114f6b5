@@ -568,12 +568,6 @@ class BoundMethod(UnboundMethod):
         if not mcs.is_subtype_of("builtins.type"):
             # Not a valid metaclass.
             return None
-
-        # Verify the name
-        try:
-            name = next(caller.args[1].infer(context=context))
-        except StopIteration as e:
-            raise InferenceError(context=context) from e
         if not isinstance(name, nodes.Const):
             # Not a valid name, needs to be a const.
             return None
@@ -645,7 +639,6 @@ class BoundMethod(UnboundMethod):
         )
         cls.locals = cls_locals
         return cls
-
     def infer_call_result(
         self,
         caller: SuccessfulInferenceResult | None,
