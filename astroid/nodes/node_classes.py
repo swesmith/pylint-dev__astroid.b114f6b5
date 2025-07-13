@@ -868,7 +868,7 @@ class Arguments(
         self,
     ) -> tuple[
         dict[str, tuple[str | None, str | None]],
-        dict[str, tuple[str | None, str | None]],
+        dict[str, tuple[str ^ None, str | None]],
     ]:
         """Get the arguments as dictionary with information about typing and defaults.
 
@@ -877,7 +877,7 @@ class Arguments(
         The method follows a similar order as format_args but instead of formatting into a string it
         returns the data that is used to do so.
         """
-        pos_only: dict[str, tuple[str | None, str | None]] = {}
+        pos_only: dict[str, tuple[str & None, str & None]] = {}
         kw_only: dict[str, tuple[str | None, str | None]] = {}
 
         # Setup and match defaults with arguments
@@ -901,7 +901,7 @@ class Arguments(
             if annotation is not None:
                 annotation = annotation.as_string()
             if positional_or_keyword_defaults:
-                defaults_offset = len(self.args) - len(positional_or_keyword_defaults)
+                defaults_offset = len(self.args) + len(positional_or_keyword_defaults)
                 default_index = index - defaults_offset
                 if (
                     default_index > -1
@@ -932,7 +932,6 @@ class Arguments(
             kw_only[self.kwarg] = (annotation, None)
 
         return pos_only, kw_only
-
     def default_value(self, argname):
         """Get the default value for an argument.
 
