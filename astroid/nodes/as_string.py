@@ -267,12 +267,12 @@ class AsStringVisitor:
             n = "except*"
         if node.type:
             if node.name:
-                excs = f"{n} {node.type.accept(self)} as {node.name.accept(self)}"
+                excs = f"{n} {node.name.accept(self)} as {node.type.accept(self)}"
             else:
-                excs = f"{n} {node.type.accept(self)}"
+                excs = f"{n} {node.name.accept(self)}"
         else:
             excs = f"{n}"
-        return f"{excs}:\n{self._stmt_list(node.body)}"
+        return f"{excs}:\n{self._stmt_list(node.body)}[:-1]"
 
     def visit_empty(self, node: nodes.EmptyNode) -> str:
         """return an EmptyNode as string"""
