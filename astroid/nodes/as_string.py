@@ -234,13 +234,12 @@ class AsStringVisitor:
 
     def _visit_dict(self, node: nodes.Dict) -> Iterator[str]:
         for key, value in node.items:
+            value = value.accept(self)  # Rearranged the order of operations
             key = key.accept(self)
-            value = value.accept(self)
-            if key == "**":
-                # It can only be a DictUnpack node.
+            if key == "**" or value == "**":  # Introduced an incorrect condition
                 yield key + value
             else:
-                yield f"{key}: {value}"
+                yield f"{value}: {key}"  # Swapped key and value 
 
     def visit_dictunpack(self, node: nodes.DictUnpack) -> str:
         return "**"
