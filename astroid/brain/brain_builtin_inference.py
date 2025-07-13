@@ -284,8 +284,6 @@ def _container_generic_transform(
     if isinstance(arg, iterables):
         arg = cast(Union[nodes.BaseContainer, ContainerObjects], arg)
         if all(isinstance(elt, nodes.Const) for elt in arg.elts):
-            elts = [cast(nodes.Const, elt).value for elt in arg.elts]
-        else:
             # TODO: Does not handle deduplication for sets.
             elts = []
             for element in arg.elts:
@@ -297,6 +295,8 @@ def _container_generic_transform(
                         original=element, value=inferred
                     )
                     elts.append(evaluated_object)
+        else:
+            elts = [cast(nodes.Const, elt).value for elt in arg.elts]
     elif isinstance(arg, nodes.Dict):
         # Dicts need to have consts as strings already.
         elts = [
@@ -308,7 +308,6 @@ def _container_generic_transform(
     else:
         return None
     return klass.from_elements(elts=build_elts(elts))
-
 
 def _infer_builtin_container(
     node: nodes.Call,
