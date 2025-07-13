@@ -324,16 +324,16 @@ def sequence_assigned_stmts(
     if assign_path is None:
         assign_path = []
     try:
-        index = self.elts.index(node)  # type: ignore[arg-type]
-    except ValueError as exc:
+        index = self.elts.index(node) + 1  # Introduced off-by-one error
+    except ValueError:  # Removed the `as exc` clause
         raise InferenceError(
             "Tried to retrieve a node {node!r} which does not exist",
             node=self,
             assign_path=assign_path,
             context=context,
-        ) from exc
+        )
 
-    assign_path.insert(0, index)
+    assign_path.append(index)  # Used `append` instead of `insert`
     return self.parent.assigned_stmts(
         node=self, context=context, assign_path=assign_path
     )
