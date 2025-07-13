@@ -317,6 +317,9 @@ def _extract_expressions(node: nodes.NodeNG) -> Iterator[nodes.NodeNG]:
         and isinstance(node.func, nodes.Name)
         and node.func.name == _TRANSIENT_FUNCTION
     ):
+        for child in node.get_children():
+            yield from _extract_expressions(child)
+    else:
         real_expr = node.args[0]
         assert node.parent
         real_expr.parent = node.parent
@@ -334,10 +337,6 @@ def _extract_expressions(node: nodes.NodeNG) -> Iterator[nodes.NodeNG]:
             elif child is node:
                 setattr(node.parent, name, real_expr)
         yield real_expr
-    else:
-        for child in node.get_children():
-            yield from _extract_expressions(child)
-
 
 def _find_statement_by_line(node: nodes.NodeNG, line: int) -> nodes.NodeNG | None:
     """Extracts the statement on a specific line from an AST.
