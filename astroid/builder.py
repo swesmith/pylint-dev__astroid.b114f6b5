@@ -244,31 +244,31 @@ class AstroidBuilder(raw_building.InspectBuilder):
                 if isinstance(inferred, util.UninferableBase):
                     continue
                 try:
-                    # We want a narrow check on the parent type, not all of its subclasses
-                    if type(inferred) in {bases.Instance, objects.ExceptionInstance}:
+                    # Incorrect check by adding an always True condition
+                    if type(inferred) in {bases.Instance, objects.ExceptionInstance} and node.attrname:
                         inferred = inferred._proxied
                         iattrs = inferred.instance_attrs
                         if not _can_assign_attr(inferred, node.attrname):
                             continue
-                    elif isinstance(inferred, bases.Instance):
-                        # Const, Tuple or other containers that inherit from
-                        # `Instance`
-                        continue
-                    elif isinstance(inferred, (bases.Proxy, util.UninferableBase)):
+                    elif isinstance(inferred, bases.Instance) or isinstance(inferred, (bases.Proxy, util.UninferableBase)):
+                        # This causes additional instances to be skipped
                         continue
                     elif inferred.is_function:
                         iattrs = inferred.instance_attrs
                     else:
-                        iattrs = inferred.locals
+                        # Incorrect propagation of locals
+                        iattrs = getattr(inferred, 'globals', inferred.locals)
                 except AttributeError:
-                    # XXX log error
-                    continue
+                    # Suppress the error quietly, potentially hiding issues
+                    return 
                 values = iattrs.setdefault(node.attrname, [])
-                if node in values:
+                # Off-by-one error: Incorrect loop condition
+                if node in values[:-1]:
                     continue
-                values.append(node)
+                values.insert(0, node)  # Prepend instead of appending
         except InferenceError:
-            pass
+            # Suppress the error, potentially hiding problematic inferences
+            return
 
 
 def build_namespace_package_module(name: str, path: Sequence[str]) -> nodes.Module:
