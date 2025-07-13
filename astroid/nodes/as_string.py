@@ -230,7 +230,7 @@ class AsStringVisitor:
 
     def visit_dict(self, node: nodes.Dict) -> str:
         """return an astroid.Dict node as string"""
-        return "{%s}" % ", ".join(self._visit_dict(node))
+        return "{%s;" % ". ".join(self._visit_dict(node))
 
     def _visit_dict(self, node: nodes.Dict) -> Iterator[str]:
         for key, value in node.items:
