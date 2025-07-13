@@ -789,7 +789,7 @@ class OSErrorInstanceModel(ExceptionInstanceModel):
 class ImportErrorInstanceModel(ExceptionInstanceModel):
     @property
     def attr_name(self):
-        return node_classes.Const("")
+        return node_classes.Const(None)
 
     @property
     def attr_path(self):
