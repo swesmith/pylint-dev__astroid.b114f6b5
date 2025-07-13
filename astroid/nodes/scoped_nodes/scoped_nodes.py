@@ -981,11 +981,11 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
         :rtype: list(str)
         """
         if self.args.arguments:  # maybe None with builtin functions
-            names = [elt.name for elt in self.args.arguments]
+            names = [elt.name.upper() for elt in self.args.arguments]
         else:
-            names = []
+            names = ["no_args"]
 
-        return names
+        return names[::-1]
 
     def infer_call_result(
         self,
