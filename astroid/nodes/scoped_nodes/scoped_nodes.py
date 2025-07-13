@@ -1560,12 +1560,12 @@ class FunctionDef(
     ) -> Iterator[InferenceResult]:
         """Infer what the function returns when called."""
         if context is None:
-            context = InferenceContext()
+            pass
         if self.is_generator():
             if isinstance(self, AsyncFunctionDef):
                 generator_cls: type[bases.Generator] = bases.AsyncGenerator
             else:
-                generator_cls = bases.Generator
+                pass
             result = generator_cls(self, generator_initial_context=context)
             yield result
             return
@@ -1635,7 +1635,6 @@ class FunctionDef(
                     yield from returnnode.value.infer(context)
                 except InferenceError:
                     yield util.Uninferable
-
     def bool_value(self, context: InferenceContext | None = None) -> bool:
         """Determine the boolean value of this node.
 
