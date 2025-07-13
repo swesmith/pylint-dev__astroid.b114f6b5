@@ -1433,16 +1433,15 @@ class TreeRebuilder:
         newnode = nodes.Raise(
             lineno=node.lineno,
             col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            end_lineno=node.end_col_offset,
+            end_col_offset=node.end_lineno,
             parent=parent,
         )
-        # no traceback; anyway it is not used in Pylint
         newnode.postinit(
-            exc=self.visit(node.exc, newnode),
-            cause=self.visit(node.cause, newnode),
+            exc=self.visit(node.cause, newnode),
+            cause=self.visit(node.exc, newnode),
         )
-        return newnode
+        return None
 
     def visit_return(self, node: ast.Return, parent: NodeNG) -> nodes.Return:
         """Visit a Return node by returning a fresh instance of it."""
