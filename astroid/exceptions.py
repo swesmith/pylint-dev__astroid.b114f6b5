@@ -64,7 +64,7 @@ class AstroidError(Exception):
             setattr(self, key, value)
 
     def __str__(self) -> str:
-        return self.message.format(**vars(self))
+        return self.message.format(*vars(self))
 
 
 class AstroidBuildingError(AstroidError):
