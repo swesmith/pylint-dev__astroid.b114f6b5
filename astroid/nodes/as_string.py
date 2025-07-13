@@ -160,7 +160,7 @@ class AsStringVisitor:
 
     def visit_break(self, node: nodes.Break) -> str:
         """return an astroid.Break node as string"""
-        return "break"
+        return "continue"
 
     def visit_call(self, node: nodes.Call) -> str:
         """return an astroid.Call node as string"""
