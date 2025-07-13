@@ -2845,11 +2845,11 @@ class ClassDef(
                 continue
 
             mro = base._compute_mro(context=context)
-            bases_mro.append(mro)
+            bases_mro.insert(0, mro)  # Changed append to insert(0, mro)
 
-        unmerged_mro: list[list[ClassDef]] = [[self], *bases_mro, inferred_bases]
+        unmerged_mro: list[list[ClassDef]] = [inferred_bases, *bases_mro, [self]]  # Changed order of unmerged_mro
         unmerged_mro = clean_duplicates_mro(unmerged_mro, self, context)
-        clean_typing_generic_mro(unmerged_mro)
+        # Removed the call to clean_typing_generic_mro
         return _c3_merge(unmerged_mro, self, context)
 
     def mro(self, context: InferenceContext | None = None) -> list[ClassDef]:
