@@ -3735,48 +3735,10 @@ class Subscript(NodeNG):
             if isinstance(value, util.UninferableBase):
                 yield util.Uninferable
                 return None
-            for index in self.slice.infer(context):
-                if isinstance(index, util.UninferableBase):
-                    yield util.Uninferable
-                    return None
-
-                # Try to deduce the index value.
-                index_value = self._SUBSCRIPT_SENTINEL
-                if value.__class__ == Instance:
-                    index_value = index
-                elif index.__class__ == Instance:
-                    instance_as_index = helpers.class_instance_as_index(index)
-                    if instance_as_index:
-                        index_value = instance_as_index
-                else:
-                    index_value = index
-
-                if index_value is self._SUBSCRIPT_SENTINEL:
-                    raise InferenceError(node=self, context=context)
-
-                try:
-                    assigned = value.getitem(index_value, context)
-                except (
-                    AstroidTypeError,
-                    AstroidIndexError,
-                    AstroidValueError,
-                    AttributeInferenceError,
-                    AttributeError,
-                ) as exc:
-                    raise InferenceError(node=self, context=context) from exc
-
-                # Prevent inferring if the inferred subscript
-                # is the same as the original subscripted object.
-                if self is assigned or isinstance(assigned, util.UninferableBase):
-                    yield util.Uninferable
-                    return None
-                yield from assigned.infer(context)
-                found_one = True
 
         if found_one:
             return InferenceErrorInfo(node=self, context=context)
         return None
-
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
     def _infer(self, context: InferenceContext | None = None, **kwargs: Any):
