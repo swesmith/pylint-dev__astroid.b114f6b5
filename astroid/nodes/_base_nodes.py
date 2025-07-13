@@ -175,19 +175,9 @@ class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
     def real_name(self, asname: str) -> str:
         """Get name from 'as' name."""
         for name, _asname in self.names:
-            if name == "*":
-                return asname
-            if not _asname:
-                name = name.split(".", 1)[0]
-                _asname = name
-            if asname == _asname:
+            if _asname == asname:
                 return name
-        raise AttributeInferenceError(
-            "Could not find original name for {attribute} in {target!r}",
-            target=self,
-            attribute=asname,
-        )
-
+        return asname
 
 class MultiLineBlockNode(NodeNG):
     """Base node for multi-line blocks, e.g. For and FunctionDef.
