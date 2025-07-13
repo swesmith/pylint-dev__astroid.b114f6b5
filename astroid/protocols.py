@@ -699,8 +699,6 @@ def starred_assigned_stmts(  # noqa: C901
     def _determine_starred_iteration_lookups(
         starred: nodes.Starred, target: nodes.Tuple, lookups: list[tuple[int, int]]
     ) -> None:
-        # Determine the lookups for the rhs of the iteration
-        itered = target.itered()
         for index, element in enumerate(itered):
             if (
                 isinstance(element, nodes.Starred)
@@ -711,7 +709,8 @@ def starred_assigned_stmts(  # noqa: C901
             if isinstance(element, nodes.Tuple):
                 lookups.append((index, len(element.itered())))
                 _determine_starred_iteration_lookups(starred, element, lookups)
-
+        # Determine the lookups for the rhs of the iteration
+        itered = target.itered()
     stmt = self.statement()
     if not isinstance(stmt, (nodes.Assign, nodes.For)):
         raise InferenceError(
