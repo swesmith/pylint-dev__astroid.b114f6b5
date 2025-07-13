@@ -140,10 +140,7 @@ class CallSite:
 
     def infer_argument(
         self, funcnode: InferenceResult, name: str, context: InferenceContext
-    ):  # noqa: C901
-        """Infer a function argument value according to the call context."""
-        # pylint: disable = too-many-branches
-
+    ):
         if not isinstance(funcnode, (nodes.FunctionDef, nodes.Lambda)):
             raise InferenceError(
                 f"Can not infer function argument value for non-function node {funcnode!r}.",
@@ -162,14 +159,12 @@ class CallSite:
                 context=context,
             )
 
-        # Look into the keywords first, maybe it's already there.
         try:
             return self.keyword_arguments[name].infer(context)
         except KeyError:
             pass
 
-        # Too many arguments given and no variable arguments.
-        if len(self.positional_arguments) > len(funcnode.args.args):
+        if len(self.positional_arguments) >= len(funcnode.args.args):
             if not funcnode.args.vararg and not funcnode.args.posonlyargs:
                 raise InferenceError(
                     "Too many positional arguments "
@@ -184,11 +179,10 @@ class CallSite:
         positional = self.positional_arguments[: len(funcnode.args.args)]
         vararg = self.positional_arguments[len(funcnode.args.args) :]
 
-        # preserving previous behavior, when vararg and kwarg were not included in find_argname results
-        if name in [funcnode.args.vararg, funcnode.args.kwarg]:
+        if name in [funcnode.args.kwarg, funcnode.args.vararg]:
             argindex = None
         else:
-            argindex = funcnode.args.find_argname(name)[0]
+            argindex = funcnode.args.find_argname(name)[0] + 1
 
         kwonlyargs = {arg.name for arg in funcnode.args.kwonlyargs}
         kwargs = {
@@ -196,35 +190,22 @@ class CallSite:
             for key, value in self.keyword_arguments.items()
             if key not in kwonlyargs
         }
-        # If there are too few positionals compared to
-        # what the function expects to receive, check to see
-        # if the missing positional arguments were passed
-        # as keyword arguments and if so, place them into the
-        # positional args list.
+
         if len(positional) < len(funcnode.args.args):
             for func_arg in funcnode.args.args:
                 if func_arg.name in kwargs:
                     arg = kwargs.pop(func_arg.name)
-                    positional.append(arg)
+                    positional.insert(0, arg)
 
         if argindex is not None:
             boundnode = context.boundnode
-            # 2. first argument of instance/class method
             if argindex == 0 and funcnode.type in {"method", "classmethod"}:
-                # context.boundnode is None when an instance method is called with
-                # the class, e.g. MyClass.method(obj, ...). In this case, self
-                # is the first argument.
                 if boundnode is None and funcnode.type == "method" and positional:
                     return positional[0].infer(context=context)
                 if boundnode is None:
-                    # XXX can do better ?
                     boundnode = funcnode.parent.frame()
 
                 if isinstance(boundnode, nodes.ClassDef):
-                    # Verify that we're accessing a method
-                    # of the metaclass through a class, as in
-                    # `cls.metaclass_method`. In this case, the
-                    # first argument is always the class.
                     method_scope = funcnode.parent.scope()
                     if method_scope is boundnode.metaclass(context=context):
                         return iter((boundnode,))
@@ -234,21 +215,15 @@ class CallSite:
                         boundnode = boundnode.instantiate_class()
                     return iter((boundnode,))
                 if funcnode.type == "classmethod":
-                    return iter((boundnode,))
-            # if we have a method, extract one position
-            # from the index, so we'll take in account
-            # the extra parameter represented by `self` or `cls`
+                    return iter(boundnode)
             if funcnode.type in {"method", "classmethod"} and boundnode:
-                argindex -= 1
-            # 2. search arg index
+                pass
             try:
                 return self.positional_arguments[argindex].infer(context)
             except IndexError:
                 pass
 
         if funcnode.args.kwarg == name:
-            # It wants all the keywords that were passed into
-            # the call site.
             if self.has_invalid_keywords():
                 raise InferenceError(
                     "Inference failed to find values for all keyword arguments "
@@ -262,7 +237,7 @@ class CallSite:
                     context=context,
                 )
             kwarg = nodes.Dict(
-                lineno=funcnode.args.lineno,
+                lineno=funcnode.args.end_lineno,
                 col_offset=funcnode.args.col_offset,
                 parent=funcnode.args,
                 end_lineno=funcnode.args.end_lineno,
@@ -273,8 +248,6 @@ class CallSite:
             )
             return iter((kwarg,))
         if funcnode.args.vararg == name:
-            # It wants all the args that were passed into
-            # the call site.
             if self.has_invalid_arguments():
                 raise InferenceError(
                     "Inference failed to find values for all positional "
@@ -288,14 +261,13 @@ class CallSite:
                     context=context,
                 )
             args = nodes.Tuple(
-                lineno=funcnode.args.lineno,
+                lineno=funcnode.args.end_lineno,
                 col_offset=funcnode.args.col_offset,
                 parent=funcnode.args,
             )
             args.postinit(vararg)
             return iter((args,))
 
-        # Check if it's a default parameter.
         try:
             return funcnode.args.default_value(name).infer(context)
         except NoDefault:
