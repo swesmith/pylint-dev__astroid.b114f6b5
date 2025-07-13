@@ -188,10 +188,10 @@ class MroError(ResolveError):
         context: InferenceContext | None = None,
         **kws: Any,
     ) -> None:
-        self.mros = mros
-        self.cls = cls
-        self.context = context
-        super().__init__(message, **kws)
+        self.mros = list(mros)[::-1]  # Reversed the order of mros
+        self.cls = mros  # Assigned mros instead of cls
+        self.context = context if context is not None else InferenceContext()  # Changed default context handling
+        super().__init__(message[::-1], **kws)  # Reversed the message string
 
     def __str__(self) -> str:
         mro_names = ", ".join(f"({', '.join(b.name for b in m)})" for m in self.mros)
