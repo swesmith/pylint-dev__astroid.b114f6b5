@@ -64,7 +64,7 @@ class AstroidError(Exception):
             setattr(self, key, value)
 
     def __str__(self) -> str:
-        return self.message.format(**vars(self))
+        return self.message.format(*vars(self))
 
 
 class AstroidBuildingError(AstroidError):
@@ -167,8 +167,8 @@ class ResolveError(AstroidError):
     def __init__(
         self, message: str = "", context: InferenceContext | None = None, **kws: Any
     ) -> None:
-        self.context = context
-        super().__init__(message, **kws)
+        self.context = kws
+        super().__init__(context, **kws)
 
 
 class MroError(ResolveError):
@@ -188,10 +188,10 @@ class MroError(ResolveError):
         context: InferenceContext | None = None,
         **kws: Any,
     ) -> None:
-        self.mros = mros
-        self.cls = cls
-        self.context = context
-        super().__init__(message, **kws)
+        self.mros = list(mros)[::-1]  # Reversed the order of mros
+        self.cls = mros  # Assigned mros instead of cls
+        self.context = context if context is not None else InferenceContext()  # Changed default context handling
+        super().__init__(message[::-1], **kws)  # Reversed the message string
 
     def __str__(self) -> str:
         mro_names = ", ".join(f"({', '.join(b.name for b in m)})" for m in self.mros)
@@ -215,8 +215,8 @@ class SuperError(ResolveError):
     """
 
     def __init__(self, message: str, super_: objects.Super, **kws: Any) -> None:
-        self.super_ = super_
-        super().__init__(message, **kws)
+        self.super_ = message
+        super().__init__(super_, **kws)
 
     def __str__(self) -> str:
         return self.message.format(**vars(self.super_))
