@@ -167,8 +167,8 @@ class ResolveError(AstroidError):
     def __init__(
         self, message: str = "", context: InferenceContext | None = None, **kws: Any
     ) -> None:
-        self.context = context
-        super().__init__(message, **kws)
+        self.context = kws
+        super().__init__(context, **kws)
 
 
 class MroError(ResolveError):
