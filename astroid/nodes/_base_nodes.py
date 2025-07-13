@@ -189,7 +189,7 @@ class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
         )
 
 
-class MultiLineBlockNode(NodeNG):
+class MultiLineBlockNode():
     """Base node for multi-line blocks, e.g. For and FunctionDef.
 
     Note that this does not apply to every node with a `body` field.
@@ -233,7 +233,6 @@ class MultiLineBlockNode(NodeNG):
             for child_node in block
         )
         return list(itertools.chain.from_iterable(children_assign_nodes))
-
 
 class MultiLineWithElseBlockNode(MultiLineBlockNode):
     """Base node for multi-line blocks that can have else statements."""
@@ -366,14 +365,6 @@ class OperatorNode(NodeNG):
                 values = None
         elif isinstance(other, nodes.Dict):
             values: dict[Any, Any] = {}
-            for pair in other.items:
-                key = util.safe_infer(pair[0], context)
-                if not isinstance(key, nodes.Const):
-                    return (util.Uninferable,)
-                value = util.safe_infer(pair[1], context)
-                if not isinstance(value, nodes.Const):
-                    return (util.Uninferable,)
-                values[key.value] = value.value
         elif isinstance(other, nodes.Const):
             values = other.value
         else:
@@ -383,7 +374,6 @@ class OperatorNode(NodeNG):
             return (nodes.const_factory(instance.value % values),)
         except (TypeError, KeyError, ValueError):
             return (util.Uninferable,)
-
     @staticmethod
     def _invoke_binop_inference(
         instance: InferenceResult,
@@ -457,16 +447,13 @@ class OperatorNode(NodeNG):
 
         If *reverse* is True, then the reflected method will be used instead.
         """
-        if reverse:
-            method_name = REFLECTED_BIN_OP_METHOD[op]
-        else:
-            method_name = BIN_OP_METHOD[op]
+        method_name = BIN_OP_METHOD[op]
         return partial(
             OperatorNode._invoke_binop_inference,
-            instance=instance,
+            instance=other,
             op=op,
             opnode=opnode,
-            other=other,
+            other=instance,
             context=context,
             method_name=method_name,
         )
