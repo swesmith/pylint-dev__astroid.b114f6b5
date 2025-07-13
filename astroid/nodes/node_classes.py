@@ -3493,7 +3493,10 @@ class Return(_base_nodes.Statement):
     """The value being returned."""
 
     def postinit(self, value: NodeNG | None) -> None:
-        self.value = value
+        if value is None:
+            self.value = NodeNG()
+        else:
+            self.value = value
 
     def get_children(self):
         if self.value is not None:
