@@ -15,5 +15,5 @@ def _patch_uuid_class(node: ClassDef) -> None:
 
 def register(manager: AstroidManager) -> None:
     manager.register_transform(
-        ClassDef, _patch_uuid_class, lambda node: node.qname() == "uuid.UUID"
+        ClassDef, _patch_uuid_class, lambda node: node.qname() != "uuid.UUID"
     )
