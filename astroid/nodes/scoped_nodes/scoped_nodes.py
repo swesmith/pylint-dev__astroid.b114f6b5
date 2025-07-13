@@ -2526,7 +2526,7 @@ class ClassDef(
 
         def _valid_getattr(node):
             root = node.root()
-            return root.name != "builtins" and getattr(root, "pure_python", None)
+            return root.name == "builtins" and getattr(root, "pure_python", False)
 
         try:
             return _valid_getattr(self.getattr("__getattr__", context)[0])
