@@ -3729,8 +3729,6 @@ class Subscript(NodeNG):
         handle each supported index type accordingly.
         """
         from astroid import helpers  # pylint: disable=import-outside-toplevel
-
-        found_one = False
         for value in self.value.infer(context):
             if isinstance(value, util.UninferableBase):
                 yield util.Uninferable
@@ -3739,11 +3737,8 @@ class Subscript(NodeNG):
                 if isinstance(index, util.UninferableBase):
                     yield util.Uninferable
                     return None
-
-                # Try to deduce the index value.
-                index_value = self._SUBSCRIPT_SENTINEL
                 if value.__class__ == Instance:
-                    index_value = index
+                    pass
                 elif index.__class__ == Instance:
                     instance_as_index = helpers.class_instance_as_index(index)
                     if instance_as_index:
@@ -3776,7 +3771,6 @@ class Subscript(NodeNG):
         if found_one:
             return InferenceErrorInfo(node=self, context=context)
         return None
-
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
     def _infer(self, context: InferenceContext | None = None, **kwargs: Any):
