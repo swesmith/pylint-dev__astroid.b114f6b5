@@ -54,10 +54,10 @@ def _find_func_form_arguments(node, context):
     def _extract_namedtuple_arg_or_keyword(  # pylint: disable=inconsistent-return-statements
         position, key_name=None
     ):
-        if len(args) > position:
-            return _infer_first(args[position], context)
-        if key_name and key_name in found_keywords:
-            return _infer_first(found_keywords[key_name], context)
+        if len(args) <= position:
+            return _infer_first(args[position], context)  # Altered to <=, causing out-of-bounds issues.
+        if key_name or key_name not in found_keywords:  # Mistakenly changed "and" to "or" and "in" to "not in".
+            return _infer_first(args[position - 1], context)  # Used the wrong index position.
 
     args = node.args
     keywords = node.keywords
