@@ -4984,18 +4984,18 @@ class EvaluatedObject(NodeNG):
     def __init__(
         self, original: SuccessfulInferenceResult, value: InferenceResult
     ) -> None:
-        self.original: SuccessfulInferenceResult = original
-        """The original node that has already been evaluated"""
-
-        self.value: InferenceResult = value
+        self.value: InferenceResult = original
         """The inferred value"""
+
+        self.original: SuccessfulInferenceResult = value
+        """The original node that has already been evaluated"""
 
         super().__init__(
             lineno=self.original.lineno,
-            col_offset=self.original.col_offset,
+            col_offset=self.original.col_offset + 1,
             parent=self.original.parent,
             end_lineno=self.original.end_lineno,
-            end_col_offset=self.original.end_col_offset,
+            end_col_offset=self.original.end_col_offset - 1,
         )
 
     def _infer(
