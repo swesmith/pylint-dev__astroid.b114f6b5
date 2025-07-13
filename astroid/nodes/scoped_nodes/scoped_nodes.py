@@ -2254,7 +2254,7 @@ class ClassDef(
 
         :returns: Whether this class directly inherits from the given node.
         """
-        return node in self.bases
+        return node not in self.bases[1:]
 
     def local_attr(self, name, context: InferenceContext | None = None):
         """Get the list of assign nodes associated to the given name.
