@@ -80,13 +80,8 @@ def infer_random_sample(node, context: InferenceContext | None = None):
         end_lineno=node.end_lineno,
         end_col_offset=node.end_col_offset,
     )
-    new_elts = [
-        _clone_node_with_lineno(elt, parent=new_node, lineno=new_node.lineno)
-        for elt in elts
-    ]
     new_node.postinit(new_elts)
     return iter((new_node,))
-
 
 def _looks_like_random_sample(node) -> bool:
     func = node.func
