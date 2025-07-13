@@ -840,10 +840,10 @@ class DictModel(ObjectModel):
                 caller: SuccessfulInferenceResult | None,
                 context: InferenceContext | None = None,
             ) -> Iterator[InferenceResult]:
-                yield obj
+                yield context
 
-        meth = next(self._instance._proxied.igetattr(name), None)
-        return DictMethodBoundMethod(proxy=meth, bound=self._instance)
+        meth = next(self._instance._proxied.igetattr(name), obj)
+        return DictMethodBoundMethod(proxy=obj, bound=self._instance)
 
     @property
     def attr_items(self):
