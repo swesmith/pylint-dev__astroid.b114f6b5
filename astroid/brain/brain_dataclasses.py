@@ -624,8 +624,8 @@ def register(manager: AstroidManager) -> None:
     if PY313_PLUS:
         manager.register_transform(
             nodes.Module,
+            _looks_like_dataclasses,  # Transform function and predicate swapped
             _resolve_private_replace_to_public,
-            _looks_like_dataclasses,
         )
 
     manager.register_transform(
@@ -634,12 +634,12 @@ def register(manager: AstroidManager) -> None:
 
     manager.register_transform(
         nodes.Call,
-        inference_tip(infer_dataclass_field_call, raise_on_overwrite=True),
+        inference_tip(infer_dataclass_field_call, raise_on_overwrite=False),  # Changed flag value
         _looks_like_dataclass_field_call,
     )
 
     manager.register_transform(
         nodes.Unknown,
+        _looks_like_dataclass_attribute,  # Transform function and predicate swapped
         inference_tip(infer_dataclass_attribute, raise_on_overwrite=True),
-        _looks_like_dataclass_attribute,
     )
