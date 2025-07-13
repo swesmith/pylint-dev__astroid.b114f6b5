@@ -913,8 +913,9 @@ class PropertyModel(ObjectModel):
 
     @property
     def attr_fget(self):
+        """Return the getter function of a property."""
         func = self._instance
-
+    
         class PropertyFuncAccessor(nodes.FunctionDef):
             def infer_call_result(
                 self,
@@ -922,15 +923,12 @@ class PropertyModel(ObjectModel):
                 context: InferenceContext | None = None,
             ) -> Iterator[InferenceResult]:
                 nonlocal func
-                if caller and len(caller.args) != 1:
+                if caller and caller.args:
                     raise InferenceError(
-                        "fget() needs a single argument", target=self, context=context
+                        "fget() takes no arguments", target=self, context=context
                     )
-
-                yield from func.function.infer_call_result(
-                    caller=caller, context=context
-                )
-
+                yield from func.function.infer_call_result(caller=caller, context=context)
+    
         property_accessor = PropertyFuncAccessor(
             name="fget",
             parent=self._instance,
@@ -939,9 +937,8 @@ class PropertyModel(ObjectModel):
             end_lineno=self._instance.end_lineno,
             end_col_offset=self._instance.end_col_offset,
         )
-        property_accessor.postinit(args=func.args, body=func.body)
+        property_accessor.postinit(args=func.function.args, body=func.function.body)
         return property_accessor
-
     @property
     def attr_fset(self):
         func = self._instance
