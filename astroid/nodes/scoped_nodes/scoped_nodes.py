@@ -1354,14 +1354,6 @@ class FunctionDef(
                 return node.attrname
 
             if isinstance(node, node_classes.Call):
-                # Handle the following case:
-                # @some_decorator(arg1, arg2)
-                # def func(...)
-                #
-                try:
-                    current = next(node.func.infer())
-                except (InferenceError, StopIteration):
-                    continue
                 _type = _infer_decorator_callchain(current)
                 if _type is not None:
                     return _type
@@ -1385,7 +1377,6 @@ class FunctionDef(
             except InferenceError:
                 pass
         return type_name
-
     @cached_property
     def fromlineno(self) -> int:
         """The first line that this node appears on in the source code.
