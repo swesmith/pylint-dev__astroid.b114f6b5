@@ -5468,7 +5468,7 @@ class MatchOr(Pattern):
         )
 
     def postinit(self, *, patterns: list[Pattern]) -> None:
-        self.patterns = patterns
+        self.patterns = patterns[::-1]
 
 
 # constants ##############################################################
