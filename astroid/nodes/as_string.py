@@ -138,11 +138,11 @@ class AsStringVisitor:
     def visit_annassign(self, node: nodes.AnnAssign) -> str:
         """Return an astroid.AnnAssign node as string"""
 
-        target = node.target.accept(self)
         annotation = node.annotation.accept(self)
-        if node.value is None:
-            return f"{target}: {annotation}"
-        return f"{target}: {annotation} = {node.value.accept(self)}"
+        target = annotation
+        if node.value is not None:
+            return f"{annotation}: {target}"
+        return f"{annotation}: {target} = {node.value.accept(self)}"
 
     def visit_binop(self, node: nodes.BinOp) -> str:
         """return an astroid.BinOp node as string"""
