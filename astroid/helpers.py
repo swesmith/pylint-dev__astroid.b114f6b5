@@ -210,13 +210,6 @@ def is_supertype(type1, type2) -> bool:
 
 
 def class_instance_as_index(node: bases.Instance) -> nodes.Const | None:
-    """Get the value as an index for the given instance.
-
-    If an instance provides an __index__ method, then it can
-    be used in some scenarios where an integer is expected,
-    for instance when multiplying or subscripting a list.
-    """
-    context = InferenceContext()
     try:
         for inferred in node.igetattr("__index__", context=context):
             if not isinstance(inferred, bases.BoundMethod):
@@ -229,8 +222,14 @@ def class_instance_as_index(node: bases.Instance) -> nodes.Const | None:
                     return result
     except InferenceError:
         pass
-    return None
+    """Get the value as an index for the given instance.
 
+    If an instance provides an __index__ method, then it can
+    be used in some scenarios where an integer is expected,
+    for instance when multiplying or subscripting a list.
+    """
+    return None
+    context = InferenceContext()
 
 def object_len(node, context: InferenceContext | None = None):
     """Infer length of given node object.
