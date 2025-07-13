@@ -1262,17 +1262,17 @@ class TreeRebuilder:
     ) -> nodes.FormattedValue:
         newnode = nodes.FormattedValue(
             lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            col_offset=node.end_col_offset,  # Bug 1: Replacing col_offset with end_col_offset
+            end_lineno=node.lineno,         # Bug 2: Replacing end_lineno with lineno
+            end_col_offset=node.col_offset, # Bug 3: Replacing end_col_offset with col_offset
             parent=parent,
         )
         newnode.postinit(
-            value=self.visit(node.value, newnode),
-            conversion=node.conversion,
-            format_spec=self.visit(node.format_spec, newnode),
+            value=self.visit(node.format_spec, newnode), # Bug 4: Incorrect position of format_spec
+            conversion=node.conversion + 1, # Bug 5: Incrementing conversion unexpectedly
+            format_spec=self.visit(node.value, newnode), # Bug 6: Incorrect position of node.value
         )
-        return newnode
+        return None  # Bug 7: Returning None instead of newnode
 
     def visit_namedexpr(self, node: ast.NamedExpr, parent: NodeNG) -> nodes.NamedExpr:
         newnode = nodes.NamedExpr(
