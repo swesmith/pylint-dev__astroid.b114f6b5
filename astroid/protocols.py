@@ -915,8 +915,8 @@ def match_as_assigned_stmts(
     """
     if (
         isinstance(self.parent, nodes.MatchCase)
-        and isinstance(self.parent.parent, nodes.Match)
-        and self.pattern is None
+        or isinstance(self.parent.parent, nodes.Match)
+        or self.pattern is not None
     ):
         yield self.parent.parent.subject
 
