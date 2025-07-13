@@ -2801,39 +2801,45 @@ class ClassDef(
         return self._all_slots
 
     def _inferred_bases(self, context: InferenceContext | None = None):
-        # Similar with .ancestors, but the difference is when one base is inferred,
-        # only the first object is wanted. That's because
-        # we aren't interested in superclasses, as in the following
-        # example:
-        #
-        # class SomeSuperClass(object): pass
-        # class SomeClass(SomeSuperClass): pass
-        # class Test(SomeClass): pass
-        #
-        # Inferring SomeClass from the Test's bases will give
-        # us both SomeClass and SomeSuperClass, but we are interested
-        # only in SomeClass.
+        """Get the inferred bases of this class.
+    
+        This method infers each base class and returns a generator of all
+        successfully inferred bases.
+    
+        :param context: The inference context to use.
+        :returns: A generator of inferred base classes.
+        """
+        from astroid.nodes.node_classes import AssignName  # pylint: disable=import-outside-toplevel
 
-        if context is None:
-            context = InferenceContext()
-        if not self.bases and self.qname() != "builtins.object":
-            yield builtin_lookup("object")[1][0]
-            return
-
-        for stmt in self.bases:
+        # Use a set to keep track of already inferred bases to avoid duplicates
+        already_inferred = {self}
+        for base in self.bases:
             try:
-                baseobj = _infer_last(stmt, context)
+                for inferred in base.infer(context=context):
+                    if not isinstance(inferred, ClassDef):
+                        if isinstance(inferred, bases.Instance):
+                            inferred = inferred._proxied
+                        else:
+                            continue
+                    if inferred is self or inferred in already_inferred:
+                        continue
+
+                    already_inferred.add(inferred)
+                    yield inferred
             except InferenceError:
                 continue
-            if isinstance(baseobj, bases.Instance):
-                baseobj = baseobj._proxied
-            if not isinstance(baseobj, ClassDef):
-                continue
-            if not baseobj.hide:
-                yield baseobj
-            else:
-                yield from baseobj.bases
 
+        for node in self.body:
+            if not isinstance(node, AssignName) or node.name != "__metaclass__":
+                continue
+            try:
+                for inferred in node.infer(context=context):
+                    if isinstance(inferred, ClassDef):
+                        if not inferred.hide and inferred not in already_inferred:
+                            already_inferred.add(inferred)
+                            yield inferred
+            except InferenceError:
+                continue
     def _compute_mro(self, context: InferenceContext | None = None):
         if self.qname() == "builtins.object":
             return [self]
