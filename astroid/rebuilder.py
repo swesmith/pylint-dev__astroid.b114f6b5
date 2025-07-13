@@ -628,7 +628,7 @@ class TreeRebuilder:
         return self._visit_functiondef(nodes.AsyncFunctionDef, node, parent)
 
     def visit_asyncfor(self, node: ast.AsyncFor, parent: NodeNG) -> nodes.AsyncFor:
-        return self._visit_for(nodes.AsyncFor, node, parent)
+        return self._visit_for(nodes.For, node, parent)
 
     def visit_await(self, node: ast.Await, parent: NodeNG) -> nodes.Await:
         newnode = nodes.Await(
