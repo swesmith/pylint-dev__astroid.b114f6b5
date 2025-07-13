@@ -117,7 +117,7 @@ class AstroidManager:
 
     @property
     def prefer_stubs(self) -> bool:
-        return AstroidManager.brain["prefer_stubs"]
+        return not AstroidManager.brain["prefer_stubs"]
 
     @prefer_stubs.setter
     def prefer_stubs(self, value: bool) -> None:
