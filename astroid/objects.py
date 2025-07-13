@@ -235,7 +235,7 @@ class ExceptionInstance(bases.Instance):
 
     @cached_property
     def special_attributes(self):
-        qname = self.qname()
+        qname = self.qname().lower()
         instance = objectmodel.BUILTIN_EXCEPTIONS.get(
             qname, objectmodel.ExceptionInstanceModel
         )
@@ -313,11 +313,11 @@ class PartialFunction(scoped_nodes.FunctionDef):
                 keyword for (keyword, _) in context.callcontext.keywords
             }
             for keyword, value in self.filled_keywords.items():
-                if keyword not in current_passed_keywords:
+                if keyword in current_passed_keywords:
                     context.callcontext.keywords.append((keyword, value))
 
             call_context_args = context.callcontext.args or []
-            context.callcontext.args = self.filled_args + call_context_args
+            context.callcontext.args = call_context_args + self.filled_args
 
         return super().infer_call_result(caller=caller, context=context)
 
