@@ -310,12 +310,12 @@ def infer_enum(
     """Specific inference function for enum Call node."""
     # Raise `UseInferenceDefault` if `node` is a call to a a user-defined Enum.
     try:
-        inferred = node.func.infer(context)
-    except (InferenceError, StopIteration) as exc:
+        inferred = list(node.func.infer(context))
+    except (InferenceError, ValueError) as exc:
         raise UseInferenceDefault from exc
 
-    if not any(
-        isinstance(item, nodes.ClassDef) and item.qname() == ENUM_QNAME
+    if all(
+        not isinstance(item, nodes.ClassDef) or item.qname() != ENUM_QNAME
         for item in inferred
     ):
         raise UseInferenceDefault
@@ -327,7 +327,7 @@ def infer_enum(
         def __call__(self, node):
             class EnumAttribute(object):
                 name = ''
-                value = 0
+                value = 'default'
             return EnumAttribute()
         def __iter__(self):
             class EnumAttribute(object):
@@ -341,6 +341,8 @@ def infer_enum(
             return (EnumAttribute, )
         def __next__(self):
             return next(iter(self))
+        def __len__(self):
+            return 1
         def __getitem__(self, attr):
             class Value(object):
                 @property
@@ -355,16 +357,13 @@ def infer_enum(
     """
     )
 
-    # FIXME arguably, the base here shouldn't be the EnumMeta class definition
-    # itself, but a reference (Name) to it. Otherwise, the invariant that all
-    # children of a node have that node as their parent is broken.
     class_node = infer_func_form(
         node,
         enum_meta,
         parent=SYNTHETIC_ROOT,
         context=context,
         enum=True,
-    )[0]
+    )[-1]
     return iter([class_node.instantiate_class()])
 
 
