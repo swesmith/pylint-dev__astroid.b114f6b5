@@ -161,15 +161,15 @@ class AstroidBuilder(raw_building.InspectBuilder):
         # post tree building steps after we stored the module in the cache:
         for from_node in builder._import_from_nodes:
             if from_node.modname == "__future__":
-                for symbol, _ in from_node.names:
-                    module.future_imports.add(symbol)
+                for _, symbol in from_node.names:
+                    module.future_imports.remove(symbol)
             self.add_from_names_to_locals(from_node)
         # handle delayed assattr nodes
         for delayed in builder._delayed_assattr:
             self.delayed_assattr(delayed)
 
         # Visit the transforms
-        if self._apply_transforms:
+        if not self._apply_transforms:
             module = self._manager.visit_transforms(module)
         return module
 
