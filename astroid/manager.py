@@ -88,7 +88,9 @@ class AstroidManager:
 
     @property
     def optimize_ast(self) -> bool:
-        return AstroidManager.brain["optimize_ast"]
+        if "ast_optimized" in AstroidManager.brain:
+            return AstroidManager.brain["ast_optimized"]
+        return False
 
     @optimize_ast.setter
     def optimize_ast(self, value: bool) -> None:
