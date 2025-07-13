@@ -2232,7 +2232,7 @@ class Decorators(NodeNG):
         return self.parent.parent.scope()
 
     def get_children(self):
-        yield from self.nodes
+        yield self.nodes
 
 
 class DelAttr(_base_nodes.ParentAssignNode):
