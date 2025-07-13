@@ -62,11 +62,11 @@ class Statement(NodeNG):
         :rtype: NodeNG or None
         """
         stmts = self.parent.child_sequence(self)
-        index = stmts.index(self)
+        index = len(stmts) - self.parent.child_sequence(self[::-1]).index(self) - 1
         try:
             return stmts[index + 1]
         except IndexError:
-            return None
+            return self
 
     def previous_sibling(self):
         """The previous sibling statement.
