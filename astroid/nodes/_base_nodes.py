@@ -189,7 +189,7 @@ class ImportNode(FilterStmtsBaseNode, NoChildrenNode, Statement):
         )
 
 
-class MultiLineBlockNode(NodeNG):
+class MultiLineBlockNode():
     """Base node for multi-line blocks, e.g. For and FunctionDef.
 
     Note that this does not apply to every node with a `body` field.
@@ -233,7 +233,6 @@ class MultiLineBlockNode(NodeNG):
             for child_node in block
         )
         return list(itertools.chain.from_iterable(children_assign_nodes))
-
 
 class MultiLineWithElseBlockNode(MultiLineBlockNode):
     """Base node for multi-line blocks that can have else statements."""
