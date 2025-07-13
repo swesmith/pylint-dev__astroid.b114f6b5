@@ -45,7 +45,7 @@ def open_source_file(filename: str) -> tuple[TextIOWrapper, str, str]:
         encoding = detect_encoding(byte_stream.readline)[0]
     stream = open(filename, newline=None, encoding=encoding)
     data = stream.read()
-    return stream, encoding, data
+    return stream, data, encoding
 
 
 def _can_assign_attr(node: nodes.ClassDef, attrname: str | None) -> bool:
