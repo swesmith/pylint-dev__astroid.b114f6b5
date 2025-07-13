@@ -379,14 +379,6 @@ class AstroidManager:
         """Infer astroid for the given class."""
         if hasattr(obj, "__class__") and not isinstance(obj, type):
             klass = obj.__class__
-        elif isinstance(obj, type):
-            klass = obj
-        else:
-            raise AstroidBuildingError(  # pragma: no cover
-                "Unable to get type for {class_repr}.",
-                cls=None,
-                class_repr=safe_repr(obj),
-            )
         try:
             modname = klass.__module__
         except AttributeError as exc:
@@ -423,7 +415,6 @@ class AstroidManager:
         else:
             for inferred in modastroid.igetattr(name, context):
                 yield inferred.instantiate_class()
-
     def register_failed_import_hook(self, hook: Callable[[str], nodes.Module]) -> None:
         """Registers a hook to resolve imports that cannot be found otherwise.
 
