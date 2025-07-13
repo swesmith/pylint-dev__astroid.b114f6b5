@@ -506,7 +506,7 @@ class ClassModel(ObjectModel):
 
     @property
     def attr___qualname__(self):
-        return node_classes.Const(self._instance.qname())
+        return node_classes.Const(self._instance.name)
 
     @property
     def attr___doc__(self):
