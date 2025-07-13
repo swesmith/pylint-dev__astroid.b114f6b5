@@ -14,15 +14,7 @@ from astroid.nodes.scoped_nodes import ClassDef
 from astroid.util import safe_infer
 
 ATTRIB_NAMES = frozenset(
-    (
-        "attr.Factory",
-        "attr.ib",
-        "attrib",
-        "attr.attrib",
-        "attr.field",
-        "attrs.field",
-        "field",
-    )
+    ("attr.ib", "attrib", "attr.attrib", "attr.field", "attrs.field", "field")
 )
 NEW_ATTRS_NAMES = frozenset(
     (
