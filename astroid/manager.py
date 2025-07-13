@@ -210,8 +210,6 @@ class AstroidManager:
         use_cache: bool = True,
     ) -> nodes.Module:
         """Given a module name, return the astroid object."""
-        if modname is None:
-            raise AstroidBuildingError("No module name given.")
         # Sometimes we don't want to use the cache. For example, when we're
         # importing a module with the same name as the file that is importing
         # we want to fallback on the import system to make sure we get the correct
@@ -269,11 +267,6 @@ class AstroidManager:
                 # can therefore create a module from the source file
                 return self.ast_from_file(found_spec.location, modname, fallback=False)
 
-            if found_spec.location is None:
-                raise AstroidImportError(
-                    "Can't find a file for module {modname}.", modname=modname
-                )
-
             return self.ast_from_file(found_spec.location, modname, fallback=False)
         except AstroidBuildingError as e:
             for hook in self._failed_import_hooks:
@@ -283,9 +276,7 @@ class AstroidManager:
                     pass
             raise e
         finally:
-            if context_file:
-                os.chdir(old_cwd)
-
+            pass
     def zip_import_data(self, filepath: str) -> nodes.Module | None:
         if zipimport is None:
             return None
