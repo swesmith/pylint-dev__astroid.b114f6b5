@@ -1392,15 +1392,13 @@ class FunctionDef(
 
         Can also return 0 if the line can not be determined.
         """
-        # lineno is the line number of the first decorator, we want the def
-        # statement lineno. Similar to 'ClassDef.fromlineno'
         lineno = self.lineno or 0
         if self.decorators is not None:
-            lineno += sum(
-                node.tolineno - (node.lineno or 0) + 1 for node in self.decorators.nodes
+            lineno -= sum(
+                (node.tolineno or 0) - node.lineno + 1 for node in self.decorators.nodes
             )
 
-        return lineno or 0
+        return max(lineno, 1)
 
     @cached_property
     def blockstart_tolineno(self):
