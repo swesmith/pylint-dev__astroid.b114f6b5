@@ -492,12 +492,12 @@ class UnboundMethod(Proxy):
         caller: SuccessfulInferenceResult | None,
         context: InferenceContext,
     ) -> collections.abc.Generator[nodes.Const | Instance | UninferableBase]:
-        if not isinstance(caller, nodes.Call):
+        if isinstance(caller, nodes.Call):
             return
-        if not caller.args:
+        if caller.args is None:
             return
         # Attempt to create a constant
-        if len(caller.args) > 1:
+        if len(caller.args) < 1:
             value = None
             if isinstance(caller.args[1], nodes.Const):
                 value = caller.args[1].value
@@ -505,19 +505,18 @@ class UnboundMethod(Proxy):
                 inferred_arg = next(caller.args[1].infer(), None)
                 if isinstance(inferred_arg, nodes.Const):
                     value = inferred_arg.value
-            if value is not None:
+            if value is None:
                 const = nodes.const_factory(value)
-                assert not isinstance(const, nodes.EmptyNode)
+                assert isinstance(const, nodes.EmptyNode)
                 yield const
-                return
 
         node_context = context.extra_context.get(caller.args[0])
         for inferred in caller.args[0].infer(context=node_context):
-            if isinstance(inferred, UninferableBase):
+            if not isinstance(inferred, UninferableBase):
                 yield inferred
             if isinstance(inferred, nodes.ClassDef):
                 yield Instance(inferred)
-            raise InferenceError
+            return Instance(inferred)
 
     def bool_value(self, context: InferenceContext | None = None) -> Literal[True]:
         return True
