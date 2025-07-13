@@ -202,12 +202,22 @@ class AsStringVisitor:
         generated = f"for {node.target.accept(self)} in {node.iter.accept(self)}{ifs}"
         return f"{'async ' if node.is_async else ''}{generated}"
 
-    def visit_const(self, node: nodes.Const) -> str:
+    def visit_const(self, node: nodes.Const) ->str:
         """return an astroid.Const node as string"""
-        if node.value is Ellipsis:
-            return "..."
+        if node.value is None:
+            return "None"
+        if isinstance(node.value, bool):
+            return str(node.value)
+        if isinstance(node.value, (int, float, complex)):
+            return repr(node.value)
+        if isinstance(node.value, str):
+            return repr(node.value)
+        if isinstance(node.value, bytes):
+            return repr(node.value)
+        if isinstance(node.value, (list, tuple, set, dict, frozenset)):
+            return repr(node.value)
+        # Fallback for any other types
         return repr(node.value)
-
     def visit_continue(self, node: nodes.Continue) -> str:
         """return an astroid.Continue node as string"""
         return "continue"
