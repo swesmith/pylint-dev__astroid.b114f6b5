@@ -863,25 +863,7 @@ def _infer_decorator_callchain(node):
     if isinstance(result, ClassDef):
         if result.is_subtype_of("builtins.classmethod"):
             return "classmethod"
-        if result.is_subtype_of("builtins.staticmethod"):
-            return "staticmethod"
-    if isinstance(result, FunctionDef):
-        if not result.decorators:
-            return None
-        # Determine if this function is decorated with one of the builtin descriptors we want.
-        for decorator in result.decorators.nodes:
-            if isinstance(decorator, node_classes.Name):
-                if decorator.name in BUILTIN_DESCRIPTORS:
-                    return decorator.name
-            if (
-                isinstance(decorator, node_classes.Attribute)
-                and isinstance(decorator.expr, node_classes.Name)
-                and decorator.expr.name == "builtins"
-                and decorator.attrname in BUILTIN_DESCRIPTORS
-            ):
-                return decorator.attrname
     return None
-
 
 class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
     """Class representing an :class:`ast.Lambda` node.
