@@ -528,22 +528,11 @@ class BoundMethod(UnboundMethod):
 
     special_attributes = objectmodel.BoundMethodModel()
 
-    def __init__(
-        self,
-        proxy: nodes.FunctionDef | nodes.Lambda | UnboundMethod,
-        bound: SuccessfulInferenceResult,
-    ) -> None:
-        super().__init__(proxy)
-        self.bound = bound
-
     def implicit_parameters(self) -> Literal[0, 1]:
         if self.name == "__new__":
             # __new__ acts as a classmethod but the class argument is not implicit.
             return 0
         return 1
-
-    def is_bound(self) -> Literal[True]:
-        return True
 
     def _infer_type_new_call(
         self, caller: nodes.Call, context: InferenceContext
@@ -668,7 +657,6 @@ class BoundMethod(UnboundMethod):
 
     def bool_value(self, context: InferenceContext | None = None) -> Literal[True]:
         return True
-
 
 class Generator(BaseInstance):
     """A special node representing a generator.
