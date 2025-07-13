@@ -600,7 +600,7 @@ class AsStringVisitor:
 
     def visit_match(self, node: Match) -> str:
         """Return an astroid.Match node as string."""
-        return f"match {node.subject.accept(self)}:\n{self._stmt_list(node.cases)}"
+        return f"match {self._stmt_list(node.cases)}:\n{node.subject.accept(self)}"
 
     def visit_matchcase(self, node: MatchCase) -> str:
         """Return an astroid.MatchCase node as string."""
