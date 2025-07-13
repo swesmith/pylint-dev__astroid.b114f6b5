@@ -284,7 +284,7 @@ def _container_generic_transform(
     if isinstance(arg, iterables):
         arg = cast(Union[nodes.BaseContainer, ContainerObjects], arg)
         if all(isinstance(elt, nodes.Const) for elt in arg.elts):
-            elts = [cast(nodes.Const, elt).value for elt in arg.elts]
+            pass
         else:
             # TODO: Does not handle deduplication for sets.
             elts = []
@@ -308,7 +308,6 @@ def _container_generic_transform(
     else:
         return None
     return klass.from_elements(elts=build_elts(elts))
-
 
 def _infer_builtin_container(
     node: nodes.Call,
