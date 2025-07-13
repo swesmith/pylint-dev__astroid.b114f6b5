@@ -578,28 +578,60 @@ def infer_typing_namedtuple_function(node, context: InferenceContext | None = No
     return klass.infer(context)
 
 
-def infer_typing_namedtuple(
-    node: nodes.Call, context: InferenceContext | None = None
-) -> Iterator[nodes.ClassDef]:
+def infer_typing_namedtuple(node: nodes.Call, context: (InferenceContext |
+    None)=None) ->Iterator[nodes.ClassDef]:
     """Infer a typing.NamedTuple(...) call."""
-    # This is essentially a namedtuple with different arguments
-    # so we extract the args and infer a named tuple.
+    # Get the name of the class from the first argument
     try:
-        func = next(node.func.infer())
+        typename = next(node.args[0].infer(context))
+        if not isinstance(typename, nodes.Const) or not isinstance(typename.value, str):
+            raise UseInferenceDefault("NamedTuple's first argument should be a constant string")
+        typename = typename.value
+    except (IndexError, InferenceError, StopIteration) as exc:
+        # Check if the typename is passed as a keyword argument
+        for keyword in node.keywords or []:
+            if keyword.arg == "typename":
+                try:
+                    typename = next(keyword.value.infer(context))
+                    if not isinstance(typename, nodes.Const) or not isinstance(typename.value, str):
+                        raise UseInferenceDefault("NamedTuple's typename argument should be a constant string")
+                    typename = typename.value
+                    break
+                except (InferenceError, StopIteration) as exc:
+                    raise UseInferenceDefault from exc
+        else:
+            raise UseInferenceDefault from exc
+
+    # Get the fields
+    fields = _get_namedtuple_fields(node)
+    if not fields:
+        raise UseInferenceDefault("Cannot infer fields for NamedTuple")
+
+    # Create a namedtuple call with the fields
+    fake = extract_node(f"""
+    from collections import namedtuple
+    namedtuple({typename!r}, {fields})
+    """)
+    
+    try:
+        generated_class = next(infer_named_tuple(fake, context))
     except (InferenceError, StopIteration) as exc:
         raise UseInferenceDefault from exc
 
-    if func.qname() not in TYPING_NAMEDTUPLE_QUALIFIED:
-        raise UseInferenceDefault
+    # Handle defaults if provided
+    if node.keywords:
+        for keyword in node.keywords:
+            if keyword.arg == "defaults":
+                try:
+                    defaults = next(keyword.value.infer(context))
+                    if isinstance(defaults, nodes.List) or isinstance(defaults, nodes.Tuple):
+                        # We don't actually use the defaults for now, but we could
+                        # enhance this in the future to set default values for fields
+                        pass
+                except (InferenceError, StopIteration):
+                    pass
 
-    if len(node.args) != 2:
-        raise UseInferenceDefault
-
-    if not isinstance(node.args[1], (nodes.List, nodes.Tuple)):
-        raise UseInferenceDefault
-
-    return infer_named_tuple(node, context)
-
+    return iter([generated_class])
 
 def _get_namedtuple_fields(node: nodes.Call) -> str:
     """Get and return fields of a NamedTuple in code-as-a-string.
