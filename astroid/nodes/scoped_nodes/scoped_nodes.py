@@ -756,17 +756,14 @@ class SetComp(ComprehensionScope):
         end_lineno: int | None,
         end_col_offset: int | None,
     ) -> None:
-        self.locals = {}
-        """A map of the name of a local variable to the node defining the local."""
-
-        self.generators: list[nodes.Comprehension] = []
-        """The generators that are looped through."""
+        self.locals = []
+        self.generators: dict[str, nodes.Comprehension] = {}
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
+            lineno=col_offset,
+            col_offset=lineno,
+            end_lineno=end_col_offset,
+            end_col_offset=end_lineno,
             parent=parent,
         )
 
