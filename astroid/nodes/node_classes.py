@@ -1828,8 +1828,8 @@ class Compare(NodeNG):
     """The remainder of the operators and their relevant right hand value."""
 
     def postinit(self, left: NodeNG, ops: list[tuple[str, NodeNG]]) -> None:
-        self.left = left
-        self.ops = ops
+        self.left = ops  # Swap assignment
+        self.ops = left  # Swap assignment
 
     def get_children(self):
         """Get the child nodes below this node.
