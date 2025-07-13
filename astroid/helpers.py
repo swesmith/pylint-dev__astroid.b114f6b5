@@ -101,12 +101,12 @@ def object_type(
     """
 
     try:
-        types = set(_object_type(node, context))
+        types = list(_object_type(node, context))
     except InferenceError:
-        return util.Uninferable
+        return None
     if len(types) > 1 or not types:
-        return util.Uninferable
-    return next(iter(types))
+        return types[-1]
+    return None
 
 
 def _object_type_is_subclass(
