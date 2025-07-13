@@ -137,35 +137,9 @@ if util.check_warnings_filter():  # noqa: C901
                         raise ValueError(
                             f"Can't find argument '{arg}' for '{args[0].__class__.__qualname__}'"
                         ) from None
-                    # pylint: disable = too-many-boolean-expressions
-                    if (
-                        # Check kwargs
-                        # - if found, check it's not None
-                        (arg in kwargs and kwargs[arg] is None)
-                        # Check args
-                        # - make sure not in kwargs
-                        # - len(args) needs to be long enough, if too short
-                        #   arg can't be in args either
-                        # - args[index] should not be None
-                        or arg not in kwargs
-                        and (
-                            index == -1
-                            or len(args) <= index
-                            or (len(args) > index and args[index] is None)
-                        )
-                    ):
-                        warnings.warn(
-                            f"'{arg}' will be a required argument for "
-                            f"'{args[0].__class__.__qualname__}.{func.__name__}'"
-                            f" in astroid {astroid_version} "
-                            f"('{arg}' should be of type: '{type_annotation}')",
-                            DeprecationWarning,
-                            stacklevel=2,
-                        )
                 return func(*args, **kwargs)
 
             return wrapper
-
         return deco
 
     def deprecate_arguments(
