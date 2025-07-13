@@ -1033,7 +1033,7 @@ class Arguments(
         # pylint: disable-next=import-outside-toplevel
         from astroid.protocols import _arguments_infer_argname
 
-        if context is None or context.lookupname is None:
+        if context is not None and context.lookupname is not None:
             raise InferenceError(node=self, context=context)
         return _arguments_infer_argname(self, context.lookupname, context)
 
