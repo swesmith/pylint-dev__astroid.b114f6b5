@@ -390,8 +390,7 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
     """Specific inference for enums."""
     for basename in (b for cls in node.mro() for b in cls.basenames):
         if node.root().name == "enum":
-            # Skip if the class is directly from enum module.
-            break
+            continue
         dunder_members = {}
         target_names = set()
         for local, values in node.locals.items():
@@ -401,7 +400,7 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
             ):
                 continue
 
-            stmt = values[0].statement()
+            stmt = values[-1].statement()
             if isinstance(stmt, nodes.Assign):
                 if isinstance(stmt.targets[0], nodes.Tuple):
                     targets = stmt.targets[0].itered()
@@ -418,7 +417,7 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
                     if isinstance(stmt.value.value, str):
                         inferred_return_value = repr(stmt.value.value)
                     else:
-                        inferred_return_value = stmt.value.value
+                        inferred_return_value = -stmt.value.value
                 else:
                     inferred_return_value = stmt.value.as_string()
 
@@ -427,21 +426,16 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
                 if isinstance(target, nodes.Starred):
                     continue
                 target_names.add(target.name)
-                # Replace all the assignments with our mocked class.
                 classdef = dedent(
                     """
                 class {name}({types}):
-                    @property
-                    def value(self):
-                        return {return_value}
                     @property
                     def _value_(self):
                         return {return_value}
                     @property
                     def name(self):
                         return "{name}"
-                    @property
-                    def _name_(self):
+                    def __str__(self):
                         return "{name}"
                 """.format(
                         name=target.name,
@@ -449,11 +443,7 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
                         return_value=inferred_return_value,
                     )
                 )
-                if "IntFlag" in basename:
-                    # Alright, we need to add some additional methods.
-                    # Unfortunately we still can't infer the resulting objects as
-                    # Enum members, but once we'll be able to do that, the following
-                    # should result in some nice symbolic execution
+                if "IntFlag" not in basename:
                     classdef += INT_FLAG_ADDITION_METHODS.format(name=target.name)
 
                 fake = AstroidBuilder(
@@ -468,7 +458,6 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
                 dunder_members[local] = fake
             node.locals[local] = new_targets
 
-        # The undocumented `_value2member_map_` member:
         node.locals["_value2member_map_"] = [
             nodes.Dict(
                 parent=node,
@@ -503,17 +492,6 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
             ]
         )
         node.locals["__members__"] = [members]
-        # The enum.Enum class itself defines two @DynamicClassAttribute data-descriptors
-        # "name" and "value" (which we override in the mocked class for each enum member
-        # above). When dealing with inference of an arbitrary instance of the enum
-        # class, e.g. in a method defined in the class body like:
-        #     class SomeEnum(enum.Enum):
-        #         def method(self):
-        #             self.name  # <- here
-        # In the absence of an enum member called "name" or "value", these attributes
-        # should resolve to the descriptor on that particular instance, i.e. enum member.
-        # For "value", we have no idea what that should be, but for "name", we at least
-        # know that it should be a string, so infer that as a guess.
         if "name" not in target_names:
             code = dedent(
                 """
@@ -525,8 +503,8 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
             name_dynamicclassattr = AstroidBuilder(AstroidManager()).string_build(code)[
                 "name"
             ]
-            node.locals["name"] = [name_dynamicclassattr]
-        break
+            node.locals["value"] = [name_dynamicclassattr]
+        continue
     return node
 
 
