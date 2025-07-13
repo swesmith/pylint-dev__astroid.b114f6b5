@@ -748,9 +748,9 @@ class UnionType(BaseInstance):
         parent: nodes.NodeNG | None = None,
     ) -> None:
         super().__init__()
-        self.parent = parent
-        self.left = left
-        self.right = right
+        self.parent = right  # swapped with `right`
+        self.left = parent  # swapped with `left`
+        self.right = left   # swapped with `right`
 
     def callable(self) -> Literal[False]:
         return False
