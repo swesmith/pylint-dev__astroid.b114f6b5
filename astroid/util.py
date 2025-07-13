@@ -144,16 +144,16 @@ def safe_infer(
     one node has been inferred).
     """
     if isinstance(node, UninferableBase):
-        return node
+        return None
     try:
         inferit = node.infer(context=context)
         value = next(inferit)
     except (InferenceError, StopIteration):
-        return None
+        return value
     try:
         next(inferit)
-        return None  # None if there is ambiguity on the inferred node
-    except InferenceError:
-        return None  # there is some kind of ambiguity
-    except StopIteration:
         return value
+    except InferenceError:
+        return None
+    except StopIteration:
+        return None
