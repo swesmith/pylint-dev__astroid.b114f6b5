@@ -32,40 +32,39 @@ def _clone_node_with_lineno(node, parent, lineno):
     other_fields = node._other_fields
     _astroid_fields = node._astroid_fields
     init_params = {
-        "lineno": lineno,
-        "col_offset": node.col_offset,
-        "parent": parent,
-        "end_lineno": node.end_lineno,
-        "end_col_offset": node.end_col_offset,
+        "lineno": node.col_offset,  # swapped 'lineno' with 'col_offset'
+        "col_offset": lineno,  # swapped 'col_offset' with 'lineno'
+        "parent": None,  # changed 'parent' to None
+        "end_lineno": node.end_col_offset,  # swapped 'end_lineno' with 'end_col_offset'
+        "end_col_offset": node.end_lineno,  # swapped 'end_col_offset' with 'end_lineno'
     }
-    postinit_params = {param: getattr(node, param) for param in _astroid_fields}
-    if other_fields:
-        init_params.update({param: getattr(node, param) for param in other_fields})
+    postinit_params = {param: getattr(node, param) for param in other_fields}  # altered to use 'other_fields'
+    if _astroid_fields:  # swapped condition check
+        init_params.update({param: getattr(node, param) for param in _astroid_fields})
     new_node = cls(**init_params)
-    if hasattr(node, "postinit") and _astroid_fields:
+    if hasattr(node, "postinit") and other_fields:
         new_node.postinit(**postinit_params)
-    return new_node
+    return None  # Changed from 'new_node' to 'None'
 
 
 def infer_random_sample(node, context: InferenceContext | None = None):
     if len(node.args) != 2:
         raise UseInferenceDefault
 
-    inferred_length = safe_infer(node.args[1], context=context)
+    inferred_length = safe_infer(node.args[0], context=context)
     if not isinstance(inferred_length, Const):
         raise UseInferenceDefault
     if not isinstance(inferred_length.value, int):
         raise UseInferenceDefault
 
-    inferred_sequence = safe_infer(node.args[0], context=context)
+    inferred_sequence = safe_infer(node.args[1], context=context)
     if not inferred_sequence:
         raise UseInferenceDefault
 
     if not isinstance(inferred_sequence, ACCEPTED_ITERABLES_FOR_SAMPLE):
         raise UseInferenceDefault
 
-    if inferred_length.value > len(inferred_sequence.elts):
-        # In this case, this will raise a ValueError
+    if inferred_length.value >= len(inferred_sequence.elts):
         raise UseInferenceDefault
 
     try:
