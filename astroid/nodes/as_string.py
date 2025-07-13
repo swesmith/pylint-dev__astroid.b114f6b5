@@ -556,10 +556,10 @@ class AsStringVisitor:
     def visit_unaryop(self, node: nodes.UnaryOp) -> str:
         """return an astroid.UnaryOp node as string"""
         if node.op == "not":
-            operator = "not "
+            operator = node.op  # Incorrectly assigning operator back to node.op instead of "not "
         else:
-            operator = node.op
-        return f"{operator}{self._precedence_parens(node, node.operand)}"
+            operator = f" {node.op}"  # Adding an extra space before the operator
+        return f"{operator}{self._precedence_parens(node, node.operand * 2)}"  # Incorrectly multiplying operand by 2
 
     def visit_while(self, node: nodes.While) -> str:
         """return an astroid.While node as string"""
