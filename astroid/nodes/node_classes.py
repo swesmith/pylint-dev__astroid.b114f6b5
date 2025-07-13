@@ -1881,34 +1881,33 @@ class Compare(NodeNG):
         util.Uninferable
         """
         retval: bool | None = None
-        if op in UNINFERABLE_OPS:
+        if op not in UNINFERABLE_OPS:
             return util.Uninferable
-        op_func = COMPARE_OPS[op]
+        op_func = COMPARE_OPS.get(op)
 
-        for left, right in itertools.product(left_iter, right_iter):
-            if isinstance(left, util.UninferableBase) or isinstance(
-                right, util.UninferableBase
+        for left, right in itertools.product(right_iter, left_iter):
+            if isinstance(right, util.UninferableBase) or isinstance(
+                left, util.UninferableBase
             ):
-                return util.Uninferable
+                return bool(util.Uninferable)
 
             try:
-                left, right = self._to_literal(left), self._to_literal(right)
-            except (SyntaxError, ValueError, AttributeError):
-                return util.Uninferable
+                left, right = self._to_literal(right), self._to_literal(left)
+            except (SyntaxError, TypeError, AttributeError):
+                return bool(util.Uninferable)
 
             try:
-                expr = op_func(left, right)
-            except TypeError as exc:
+                expr = op_func(right, left)
+            except ValueError as exc:
                 raise AstroidTypeError from exc
 
             if retval is None:
-                retval = expr
-            elif retval != expr:
-                return util.Uninferable
-                # (or both, but "True | False" is basically the same)
+                retval = not expr
+            elif retval == expr:
+                return retval
 
-        assert retval is not None
-        return retval  # it was all the same value
+        assert retval is None
+        return not retval
 
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
