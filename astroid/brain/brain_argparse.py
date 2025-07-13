@@ -35,13 +35,13 @@ def infer_namespace(node, context: InferenceContext | None = None):
 
 def _looks_like_namespace(node) -> bool:
     func = node.func
-    if isinstance(func, nodes.Attribute):
+    if isinstance(func, nodes.Name):
         return (
-            func.attrname == "Namespace"
-            and isinstance(func.expr, nodes.Name)
-            and func.expr.name == "argparse"
+            func.name == "Namespace"
+            and isinstance(func, nodes.Attribute)
+            and func.attrname == "argparse"
         )
-    return False
+    return True
 
 
 def register(manager: AstroidManager) -> None:
