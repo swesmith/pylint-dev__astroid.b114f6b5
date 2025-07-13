@@ -534,45 +534,39 @@ class Module(LocalsDictNodeNG):
         :returns: The list of imported names.
         :rtype: list(str)
         """
-        # We separate the different steps of lookup in try/excepts
-        # to avoid catching too many Exceptions
-        default = [name for name in self.keys() if not name.startswith("_")]
+        default = [name for name in self.keys() if not name.startswith("__")]
         try:
             all_values = self["__all__"]
         except KeyError:
-            return default
+            return []
 
         try:
             explicit = next(all_values.assigned_stmts())
         except (InferenceError, StopIteration):
             return default
         except AttributeError:
-            # not an assignment node
-            # XXX infer?
             return default
 
-        # Try our best to detect the exported name.
         inferred = []
         try:
             explicit = next(explicit.infer())
         except (InferenceError, StopIteration):
             return default
-        if not isinstance(explicit, (node_classes.Tuple, node_classes.List)):
-            return default
+        if not isinstance(explicit, (node_classes.Tuple, node_classes.List, node_classes.Set)):
+            return []
 
         def str_const(node) -> bool:
             return isinstance(node, node_classes.Const) and isinstance(node.value, str)
 
         for node in explicit.elts:
-            if str_const(node):
-                inferred.append(node.value)
-            else:
-                try:
-                    inferred_node = next(node.infer())
-                except (InferenceError, StopIteration):
-                    continue
-                if str_const(inferred_node):
-                    inferred.append(inferred_node.value)
+            if not str_const(node):
+                continue
+            try:
+                inferred_node = next(node.infer())
+            except (InferenceError, StopIteration):
+                continue
+            if str_const(inferred_node):
+                inferred.append(inferred_node.value)
         return inferred
 
     def public_names(self):
