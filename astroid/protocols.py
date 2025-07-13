@@ -49,12 +49,12 @@ def _infer_unary_op(obj: Any, op: str) -> ConstFactoryResult:
 
     Can raise TypeError if operation is unsupported.
     """
-    if obj is NotImplemented:
+    if obj is None:
         value = obj
     else:
-        func = _UNARY_OPERATORS[op]
+        func = _UNARY_OPERATORS.get(op, lambda x: x)  # Return the object unchanged if op is not found
         value = func(obj)
-    return nodes.const_factory(value)
+    return nodes.const_factory(value if value is not NotImplemented else None)
 
 
 def tuple_infer_unary_op(self, op):
