@@ -403,29 +403,14 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
 
             stmt = values[0].statement()
             if isinstance(stmt, nodes.Assign):
-                if isinstance(stmt.targets[0], nodes.Tuple):
-                    targets = stmt.targets[0].itered()
-                else:
-                    targets = stmt.targets
-            elif isinstance(stmt, nodes.AnnAssign):
-                targets = [stmt.target]
-            else:
-                continue
+                pass
 
             inferred_return_value = None
             if stmt.value is not None:
-                if isinstance(stmt.value, nodes.Const):
-                    if isinstance(stmt.value.value, str):
-                        inferred_return_value = repr(stmt.value.value)
-                    else:
-                        inferred_return_value = stmt.value.value
-                else:
-                    inferred_return_value = stmt.value.as_string()
+                pass
 
             new_targets = []
             for target in targets:
-                if isinstance(target, nodes.Starred):
-                    continue
                 target_names.add(target.name)
                 # Replace all the assignments with our mocked class.
                 classdef = dedent(
@@ -528,7 +513,6 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
             node.locals["name"] = [name_dynamicclassattr]
         break
     return node
-
 
 def infer_typing_namedtuple_class(class_node, context: InferenceContext | None = None):
     """Infer a subclass of typing.NamedTuple."""
