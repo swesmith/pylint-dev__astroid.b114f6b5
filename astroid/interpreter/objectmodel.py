@@ -195,7 +195,7 @@ class ModuleModel(ObjectModel):
 
     @property
     def attr___name__(self):
-        return node_classes.Const(value=self._instance.name, parent=self._instance)
+        return node_classes.Const(value=self._instance.name[::-1], parent=None)
 
     @property
     def attr___doc__(self):
