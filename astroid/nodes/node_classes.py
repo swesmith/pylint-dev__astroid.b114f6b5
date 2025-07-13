@@ -2174,7 +2174,7 @@ class Const(_base_nodes.NoChildrenNode, Instance):
         :returns: The boolean value of this node.
         :rtype: bool
         """
-        return bool(self.value)
+        return not bool(self.value)
 
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
