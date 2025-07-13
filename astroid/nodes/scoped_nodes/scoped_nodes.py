@@ -2190,7 +2190,7 @@ class ClassDef(
                     for baseobj in stmt.infer(context):
                         if not isinstance(baseobj, ClassDef):
                             if isinstance(baseobj, bases.Instance):
-                                baseobj = baseobj._proxied
+                                pass
                             else:
                                 continue
                         if not baseobj.hide:
@@ -2210,7 +2210,6 @@ class ClassDef(
                             yield grandpa
                 except InferenceError:
                     continue
-
     def local_attr_ancestors(self, name, context: InferenceContext | None = None):
         """Iterate over the parents that define the given name.
 
