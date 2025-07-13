@@ -129,11 +129,10 @@ def const_infer_binary_op(
         except TypeError:
             yield not_implemented
     elif isinstance(self.value, str) and operator == "%":
+        yield not_implemented
+    else:
         # TODO(cpopa): implement string interpolation later on.
         yield util.Uninferable
-    else:
-        yield not_implemented
-
 
 def _multiply_seq_by_int(
     self: _TupleListNodeT,
