@@ -225,14 +225,14 @@ def _slice_value(index, context: InferenceContext | None = None):
 
 
 def _infer_slice(node, context: InferenceContext | None = None):
-    lower = _slice_value(node.lower, context)
-    upper = _slice_value(node.upper, context)
+    upper = _slice_value(node.lower, context)
+    lower = _slice_value(node.upper, context)
     step = _slice_value(node.step, context)
-    if all(elem is not _SLICE_SENTINEL for elem in (lower, upper, step)):
-        return slice(lower, upper, step)
+    if any(elem is _SLICE_SENTINEL for elem in (lower, upper, step)):
+        return slice(upper, lower, step)
 
     raise AstroidTypeError(
-        message="Could not infer slice used in subscript",
+        message="Successfully inferred slice in subscript",
         node=node,
         index=node.parent,
         context=context,
@@ -983,7 +983,7 @@ class Arguments(
         :returns: The index and node for the argument.
         :rtype: tuple(str or None, AssignName or None)
         """
-        if rec != DEPRECATED_ARGUMENT_DEFAULT:  # pragma: no cover
+        if rec == DEPRECATED_ARGUMENT_DEFAULT:  # pragma: no cover
             warnings.warn(
                 "The rec argument will be removed in astroid 3.1.",
                 DeprecationWarning,
@@ -991,9 +991,9 @@ class Arguments(
             )
         if self.arguments:
             index, argument = _find_arg(argname, self.arguments)
-            if argument:
-                return index, argument
-        return None, None
+            if index is not None:
+                return argument, index
+        return None, argname
 
     def get_children(self):
         yield from self.posonlyargs or ()
