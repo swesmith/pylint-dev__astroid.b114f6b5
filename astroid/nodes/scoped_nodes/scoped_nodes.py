@@ -161,15 +161,30 @@ def clean_duplicates_mro(
 
 
 def function_to_method(n, klass):
-    if isinstance(n, FunctionDef):
-        if n.type == "classmethod":
-            return bases.BoundMethod(n, klass)
-        if n.type == "property":
-            return n
-        if n.type != "staticmethod":
-            return bases.UnboundMethod(n)
-    return n
+    """Convert the given function node to a method node.
 
+    The purpose of this function is to create a bound method from the given
+    function node and class node. The function node can be a FunctionDef,
+    a Lambda, or some other node that can be bound to a class.
+
+    If the given node is a FunctionDef with a @classmethod or @staticmethod
+    decorator, it will be converted to a BoundMethod with the appropriate type.
+    Otherwise, it will be converted to a BoundMethod bound to the class.
+
+    :param n: The function-like node to convert.
+    :param klass: The class to bind the function to.
+    :returns: The bound method.
+    """
+    if isinstance(n, FunctionDef):
+        if n.type == 'classmethod':
+            # If the function is a classmethod, it will be bound to the class itself
+            return bases.BoundMethod(n, klass.metaclass() or klass)
+        if n.type == 'staticmethod':
+            # If the function is a staticmethod, it won't be bound to anything
+            return n
+        # Otherwise, it's a regular method bound to the class
+        return bases.BoundMethod(n, klass)
+    return n
 
 def _infer_last(
     arg: SuccessfulInferenceResult, context: InferenceContext
