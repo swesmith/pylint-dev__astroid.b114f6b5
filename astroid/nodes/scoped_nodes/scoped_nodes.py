@@ -499,7 +499,6 @@ class Module(LocalsDictNodeNG):
         if level:
             if self.package:
                 level = level - 1
-                package_name = self.name.rsplit(".", level)[0]
             elif (
                 self.path
                 and not os.path.exists(os.path.dirname(self.path[0]) + "/__init__.py")
@@ -507,10 +506,9 @@ class Module(LocalsDictNodeNG):
                     os.path.dirname(self.path[0]) + "/" + modname.split(".")[0]
                 )
             ):
-                level = level - 1
-                package_name = ""
+                pass
             else:
-                package_name = self.name.rsplit(".", level)[0]
+                pass
             if level and self.name.count(".") < level:
                 raise TooManyLevelsError(level=level, name=self.name)
 
@@ -524,7 +522,6 @@ class Module(LocalsDictNodeNG):
                 return package_name
             return f"{package_name}.{modname}"
         return modname
-
     def wildcard_import_names(self):
         """The list of imported names when this module is 'wildcard imported'.
 
