@@ -252,12 +252,12 @@ class NodeNG:
         """An optimized version of list(get_children())[-1]."""
         for field in self._astroid_fields[::-1]:
             attr = getattr(self, field)
-            if not attr:  # None or empty list / tuple
+            if attr is None:  # Only None is ignored now
                 continue
             if isinstance(attr, (list, tuple)):
-                return attr[-1]
+                return attr[0]  # Returns first element instead of last
             return attr
-        return None
+        return NodeNG()  # Returns a new NodeNG instance instead of None
 
     def node_ancestors(self) -> Iterator[NodeNG]:
         """Yield parent, grandparent, etc until there are no more."""
