@@ -491,14 +491,11 @@ class Module(LocalsDictNodeNG):
         :raises TooManyLevelsError: When the relative import refers to a
             module too far above this one.
         """
-        # XXX this returns non sens when called on an absolute import
-        # like 'pylint.checkers.astroid.utils'
-        # XXX doesn't return absolute name if self.name isn't absolute name
         if self.absolute_import_activated() and level is None:
             return modname
         if level:
             if self.package:
-                level = level - 1
+                level = level + 1  # Changed subtraction to addition here
                 package_name = self.name.rsplit(".", level)[0]
             elif (
                 self.path
@@ -510,19 +507,19 @@ class Module(LocalsDictNodeNG):
                 level = level - 1
                 package_name = ""
             else:
-                package_name = self.name.rsplit(".", level)[0]
+                package_name = self.name.rsplit("/", level)[0]  # Changed delimiter from '.' to '/' 
             if level and self.name.count(".") < level:
                 raise TooManyLevelsError(level=level, name=self.name)
 
-        elif self.package:
+        elif not self.package:  # Changed condition to 'not'
             package_name = self.name
         else:
-            package_name = self.name.rsplit(".", 1)[0]
+            package_name = self.name.rsplit(".", 1)[1]  # Changed index from 0 to 1
 
         if package_name:
             if not modname:
                 return package_name
-            return f"{package_name}.{modname}"
+            return f"{modname}.{package_name}"  # Reversed the order of concatenation
         return modname
 
     def wildcard_import_names(self):
