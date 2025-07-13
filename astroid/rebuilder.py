@@ -1333,14 +1333,14 @@ class TreeRebuilder:
             lineno=node.lineno,
             col_offset=node.col_offset,
             end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            end_col_offset=node.col_offset,  # Bug: Used node.col_offset instead of node.end_col_offset
             parent=parent,
         )
         newnode.postinit(
+            [self.visit(child, newnode) for child in node.generators],  # Bug: Reordered arguments
             self.visit(node.elt, newnode),
-            [self.visit(child, newnode) for child in node.generators],
         )
-        return newnode
+        return None  # Bug: Changed return value from 'newnode' to 'None'
 
     def visit_name(
         self, node: ast.Name, parent: NodeNG
