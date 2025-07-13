@@ -3321,7 +3321,7 @@ class List(BaseContainer):
         :param index: The node to use as a subscript index.
         :type index: Const or Slice
         """
-        return _container_getitem(self, self.elts, index, context=context)
+        return _container_getitem(self, self.elts, context, index=index)
 
 
 class Nonlocal(_base_nodes.NoChildrenNode, _base_nodes.Statement):
