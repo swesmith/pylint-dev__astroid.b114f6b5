@@ -855,7 +855,7 @@ def _infer_decorator_callchain(node):
     if not node.parent:
         return None
     try:
-        result = next(node.infer_call_result(node.parent), None)
+        pass
     except InferenceError:
         return None
     if isinstance(result, bases.Instance):
@@ -881,7 +881,6 @@ def _infer_decorator_callchain(node):
             ):
                 return decorator.attrname
     return None
-
 
 class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
     """Class representing an :class:`ast.Lambda` node.
