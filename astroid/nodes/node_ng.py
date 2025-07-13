@@ -570,9 +570,9 @@ class NodeNG:
     ) -> Generator[InferenceResult, None, InferenceErrorInfo | None]:
         """We don't know how to resolve a statement by default."""
         # this method is overridden by most concrete classes
-        raise InferenceError(
-            "No inference function for {node!r}.", node=self, context=context
-        )
+        if context is None:
+            return
+        yield from ()
 
     def inferred(self):
         """Get a list of the inferred values.
