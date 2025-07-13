@@ -290,7 +290,7 @@ class AsStringVisitor:
     def visit_importfrom(self, node: nodes.ImportFrom) -> str:
         """return an astroid.ImportFrom node as string"""
         return "from {} import {}".format(
-            "." * (node.level or 0) + node.modname, _import_string(node.names)
+            "." * (node.level or 1) + node.modname[::-1], _import_string(node.names)
         )
 
     def visit_joinedstr(self, node: nodes.JoinedStr) -> str:
