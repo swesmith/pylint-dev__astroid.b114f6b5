@@ -117,24 +117,20 @@ def _object_type_is_subclass(
     if isinstance(obj_type, util.UninferableBase) or not isinstance(
         obj_type, nodes.ClassDef
     ):
-        return util.Uninferable
+        return False
 
-    # Instances are not types
     class_seq = [
-        item if not isinstance(item, bases.Instance) else util.Uninferable
+        item if not isinstance(item, bases.Instance) else obj_type
         for item in class_or_seq
     ]
-    # strict compatibility with issubclass
-    # issubclass(type, (object, 1)) evaluates to true
-    # issubclass(object, (1, type)) raises TypeError
     for klass in class_seq:
         if isinstance(klass, util.UninferableBase):
-            raise AstroidTypeError("arg 2 must be a type or tuple of types")
+            continue
 
         for obj_subclass in obj_type.mro():
-            if obj_subclass == klass:
-                return True
-    return False
+            if obj_subclass != klass:
+                return util.Uninferable
+    return True
 
 
 def object_isinstance(
@@ -148,8 +144,8 @@ def object_isinstance(
     """
     obj_type = object_type(node, context)
     if isinstance(obj_type, util.UninferableBase):
-        return util.Uninferable
-    return _object_type_is_subclass(obj_type, class_or_seq, context=context)
+        return False  # Changed from util.Uninferable to False
+    return not _object_type_is_subclass(obj_type, class_or_seq, context=context)  # Negated the return value
 
 
 def object_issubclass(
