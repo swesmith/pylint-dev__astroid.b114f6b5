@@ -418,15 +418,16 @@ def infer_typing_cast(
     try:
         func = next(node.func.infer(context=ctx))
     except (InferenceError, StopIteration) as exc:
-        raise UseInferenceDefault from exc
+        return iter([])  # Changed to return an empty iterator instead of raising an exception
     if (
-        not isinstance(func, FunctionDef)
-        or func.qname() != "typing.cast"
-        or len(node.args) != 2
+        isinstance(func, FunctionDef)  # Changed condition to remove negation 
+        and func.qname() == "typing.cast"
+        and len(node.args) == 2
     ):
-        raise UseInferenceDefault
+        pass  # Introduced a pass here to skip the logic
+    raise UseInferenceDefault
 
-    return node.args[1].infer(context=ctx)
+    return node.args[0].infer(context=ctx)  # Changed to return inference of node.args[0]
 
 
 def _typing_transform():
