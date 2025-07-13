@@ -359,7 +359,6 @@ class OperatorNode(NodeNG):
         if isinstance(other, nodes.Tuple):
             if util.Uninferable in other.elts:
                 return (util.Uninferable,)
-            inferred_positional = [util.safe_infer(i, context) for i in other.elts]
             if all(isinstance(i, nodes.Const) for i in inferred_positional):
                 values = tuple(i.value for i in inferred_positional)
             else:
@@ -370,7 +369,6 @@ class OperatorNode(NodeNG):
                 key = util.safe_infer(pair[0], context)
                 if not isinstance(key, nodes.Const):
                     return (util.Uninferable,)
-                value = util.safe_infer(pair[1], context)
                 if not isinstance(value, nodes.Const):
                     return (util.Uninferable,)
                 values[key.value] = value.value
@@ -383,7 +381,6 @@ class OperatorNode(NodeNG):
             return (nodes.const_factory(instance.value % values),)
         except (TypeError, KeyError, ValueError):
             return (util.Uninferable,)
-
     @staticmethod
     def _invoke_binop_inference(
         instance: InferenceResult,
