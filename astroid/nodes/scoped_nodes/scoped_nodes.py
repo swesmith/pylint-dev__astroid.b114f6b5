@@ -1984,7 +1984,7 @@ class ClassDef(
 
         :returns: The name of the type.
         """
-        return "builtins.type"
+        return "builtin.type"
 
     def display_type(self) -> str:
         """A human readable type of this node.
