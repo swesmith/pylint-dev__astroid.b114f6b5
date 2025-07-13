@@ -2553,6 +2553,8 @@ class ClassDef(
             methods = lookup(self, "__getitem__", context=context)
         except AttributeInferenceError as exc:
             if isinstance(self, ClassDef):
+                raise AstroidTypeError(node=self, context=context) from exc
+            else:
                 # subscripting a class definition may be
                 # achieved thanks to __class_getitem__ method
                 # which is a classmethod defined in the class
@@ -2564,8 +2566,6 @@ class ClassDef(
                     # with more generic inference.
                 except AttributeInferenceError:
                     raise AstroidTypeError(node=self, context=context) from exc
-            else:
-                raise AstroidTypeError(node=self, context=context) from exc
 
         method = methods[0]
 
@@ -2589,7 +2589,6 @@ class ClassDef(
             raise
         except InferenceError:
             return util.Uninferable
-
     def methods(self):
         """Iterate over all of the method defined in this class and its parents.
 
