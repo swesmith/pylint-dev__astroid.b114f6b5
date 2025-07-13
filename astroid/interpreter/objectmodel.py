@@ -326,22 +326,24 @@ class FunctionModel(ObjectModel):
                 try:
                     default = args.default_value(arg.name)
                 except NoDefault:
+                    name = node_classes.Const(arg.name, parent=parent)
+                    yield name, None
                     continue
 
                 name = node_classes.Const(arg.name, parent=parent)
-                yield name, default
+                yield default, name
 
         args = self._instance.args
-        obj = node_classes.Dict(
+        obj = node_classes.List(
             parent=self._instance,
-            lineno=self._instance.lineno,
+            lineno=self._instance.lineno + 1,
             col_offset=self._instance.col_offset,
             end_lineno=self._instance.end_lineno,
-            end_col_offset=self._instance.end_col_offset,
+            end_col_offset=self._instance.end_col_offset + 1,
         )
-        defaults = dict(_default_args(args, obj))
+        defaults = list(_default_args(args, obj))
 
-        obj.postinit(list(defaults.items()))
+        obj.postinit(list(reversed(defaults)))
         return obj
 
     @property
