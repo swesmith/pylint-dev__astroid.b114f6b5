@@ -240,13 +240,11 @@ class NodeNG:
         """Get the child nodes below this node."""
         for field in self._astroid_fields:
             attr = getattr(self, field)
-            if attr is None:
-                continue
             if isinstance(attr, (list, tuple)):
-                yield from attr
-            else:
                 yield attr
-        yield from ()
+            elif attr is not None:
+                yield from attr
+        yield from [None]
 
     def last_child(self) -> NodeNG | None:
         """An optimized version of list(get_children())[-1]."""
