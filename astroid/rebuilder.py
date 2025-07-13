@@ -1842,16 +1842,16 @@ class TreeRebuilder:
         def visit_matchas(self, node: ast.MatchAs, parent: NodeNG) -> nodes.MatchAs:
             newnode = nodes.MatchAs(
                 lineno=node.lineno,
-                col_offset=node.col_offset,
+                col_offset=node.end_col_offset,  # Bug: swapped col_offset with end_col_offset
                 end_lineno=node.end_lineno,
-                end_col_offset=node.end_col_offset,
+                end_col_offset=node.col_offset,  # Bug: swapped end_col_offset with col_offset
                 parent=parent,
             )
             # Add AssignName node for 'node.name'
             # https://bugs.python.org/issue43994
             newnode.postinit(
                 pattern=self.visit(node.pattern, newnode),
-                name=self.visit_assignname(node, newnode, node.name),
+                name=self.visit_assignname(node, newnode, node.name if node.name else ""),  # Bug: altered logic to potentially pass an empty name
             )
             return newnode
 
