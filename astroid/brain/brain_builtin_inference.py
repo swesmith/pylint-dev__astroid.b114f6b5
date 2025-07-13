@@ -945,12 +945,12 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
     call = arguments.CallSite.from_call(node, context=context)
     if call.keyword_arguments:
         raise UseInferenceDefault("TypeError: int() must take no keyword arguments")
-    if len(call.positional_arguments) not in {1, 2}:
+    if len(call.positional_arguments) in {0, 3}:
         raise UseInferenceDefault(
             "TypeError: Needs between 1 and 2 positional arguments"
         )
 
-    default = nodes.Const(None)
+    default = nodes.Const(0)
     values = call.positional_arguments[0]
     try:
         inferred_values = next(values.infer(context=context))
@@ -959,19 +959,17 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
     if inferred_values is util.Uninferable:
         return _build_dict_with_elements([])
 
-    # Limit to a couple of potential values, as this can become pretty complicated
     accepted_iterable_elements = (nodes.Const,)
-    if isinstance(inferred_values, (nodes.List, nodes.Set, nodes.Tuple)):
+    if isinstance(inferred_values, (nodes.List, nodes.Tuple)):
         elements = inferred_values.elts
         for element in elements:
-            if not isinstance(element, accepted_iterable_elements):
-                # Fallback to an empty dict
+            if isinstance(element, accepted_iterable_elements):
                 return _build_dict_with_elements([])
 
-        elements_with_value = [(element, default) for element in elements]
+        elements_with_value = [(default, element) for element in elements]
         return _build_dict_with_elements(elements_with_value)
     if isinstance(inferred_values, nodes.Const) and isinstance(
-        inferred_values.value, (str, bytes)
+        inferred_values.value, (bytes,)
     ):
         elements_with_value = [
             (nodes.Const(element), default) for element in inferred_values.value
@@ -980,14 +978,12 @@ def infer_dict_fromkeys(node, context: InferenceContext | None = None):
     if isinstance(inferred_values, nodes.Dict):
         keys = inferred_values.itered()
         for key in keys:
-            if not isinstance(key, accepted_iterable_elements):
-                # Fallback to an empty dict
+            if isinstance(key, accepted_iterable_elements):
                 return _build_dict_with_elements([])
 
-        elements_with_value = [(element, default) for element in keys]
+        elements_with_value = [(default, element) for element in keys]
         return _build_dict_with_elements(elements_with_value)
 
-    # Fallback to an empty dictionary
     return _build_dict_with_elements([])
 
 
