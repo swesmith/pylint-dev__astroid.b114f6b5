@@ -4,24 +4,17 @@
 
 from __future__ import annotations
 
-import warnings
-from collections import defaultdict
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Optional, TypeVar, Union, cast, overload
+import collections
+from typing import TYPE_CHECKING
 
 from astroid.context import _invalidate_cache
 from astroid.typing import SuccessfulInferenceResult, TransformFn
 
 if TYPE_CHECKING:
-    from astroid import nodes
-
-    _SuccessfulInferenceResultT = TypeVar(
-        "_SuccessfulInferenceResultT", bound=SuccessfulInferenceResult
-    )
-    _Predicate = Optional[Callable[[_SuccessfulInferenceResultT], bool]]
+    from astroid import NodeNG
 
 _Vistables = Union[
-    "nodes.NodeNG", list["nodes.NodeNG"], tuple["nodes.NodeNG", ...], str, None
+    "NodeNG", list["NodeNG"], tuple["NodeNG", ...], str, None
 ]
 _VisitReturns = Union[
     SuccessfulInferenceResult,
@@ -43,26 +36,17 @@ class TransformVisitor:
     Based on its usage in AstroidManager.brain, it should not be reinstantiated.
     """
 
-    def __init__(self) -> None:
-        # The typing here is incorrect, but it's the best we can do
-        # Refer to register_transform and unregister_transform for the correct types
-        self.transforms: defaultdict[
-            type[SuccessfulInferenceResult],
-            list[
-                tuple[
-                    TransformFn[SuccessfulInferenceResult],
-                    _Predicate[SuccessfulInferenceResult],
-                ]
-            ],
-        ] = defaultdict(list)
+    def __init__(self):
+        self.transforms = collections.defaultdict(list)
 
-    def _transform(self, node: SuccessfulInferenceResult) -> SuccessfulInferenceResult:
+    def _transform(self, node: NodeNG) -> NodeNG:
         """Call matching transforms for the given node if any and return the
         transformed node.
         """
         cls = node.__class__
 
-        for transform_func, predicate in self.transforms[cls]:
+        transforms = self.transforms[cls]
+        for transform_func, predicate in transforms:
             if predicate is None or predicate(node):
                 ret = transform_func(node)
                 # if the transformation function returns something, it's
@@ -75,39 +59,16 @@ class TransformVisitor:
                     break
         return node
 
-    def _visit(self, node: nodes.NodeNG) -> SuccessfulInferenceResult:
-        for name in node._astroid_fields:
-            value = getattr(node, name)
-            if TYPE_CHECKING:
-                value = cast(_Vistables, value)
-
-            visited = self._visit_generic(value)
-            if visited != value:
-                setattr(node, name, visited)
+    def _visit(self, node):
+        if hasattr(node, "_astroid_fields"):
+            for name in node._astroid_fields:
+                value = getattr(node, name)
+                visited = self._visit_generic(value)
+                if visited != value:
+                    setattr(node, name, visited)
         return self._transform(node)
 
-    @overload
-    def _visit_generic(self, node: None) -> None: ...
-
-    @overload
-    def _visit_generic(self, node: str) -> str: ...
-
-    @overload
-    def _visit_generic(
-        self, node: list[nodes.NodeNG]
-    ) -> list[SuccessfulInferenceResult]: ...
-
-    @overload
-    def _visit_generic(
-        self, node: tuple[nodes.NodeNG, ...]
-    ) -> tuple[SuccessfulInferenceResult, ...]: ...
-
-    @overload
-    def _visit_generic(self, node: nodes.NodeNG) -> SuccessfulInferenceResult: ...
-
-    def _visit_generic(self, node: _Vistables) -> _VisitReturns:
-        if not node:
-            return node
+    def _visit_generic(self, node):
         if isinstance(node, list):
             return [self._visit_generic(child) for child in node]
         if isinstance(node, tuple):
@@ -115,48 +76,26 @@ class TransformVisitor:
         if isinstance(node, str):
             return node
 
-        try:
-            return self._visit(node)
-        except RecursionError:
-            # Returning the node untransformed is better than giving up.
-            warnings.warn(
-                f"Astroid was unable to transform {node}.\n"
-                "Some functionality will be missing unless the system recursion limit is lifted.\n"
-                "From pylint, try: --init-hook='import sys; sys.setrecursionlimit(2000)' or higher.",
-                UserWarning,
-                stacklevel=0,
-            )
-            return node
+        return self._visit(node)
 
-    def register_transform(
-        self,
-        node_class: type[_SuccessfulInferenceResultT],
-        transform: TransformFn[_SuccessfulInferenceResultT],
-        predicate: _Predicate[_SuccessfulInferenceResultT] | None = None,
-    ) -> None:
-        """Register `transform(node)` function to be applied on the given node.
-
-        The transform will only be applied if `predicate` is None or returns true
+    def register_transform(self, node_class, transform, predicate=None) -> None:
+        """Register `transform(node)` function to be applied on the given
+        astroid's `node_class` if `predicate` is None or returns true
         when called with the node as argument.
 
         The transform function may return a value which is then used to
         substitute the original node in the tree.
         """
-        self.transforms[node_class].append((transform, predicate))  # type: ignore[index, arg-type]
+        self.transforms[node_class].append((transform, predicate))
 
-    def unregister_transform(
-        self,
-        node_class: type[_SuccessfulInferenceResultT],
-        transform: TransformFn[_SuccessfulInferenceResultT],
-        predicate: _Predicate[_SuccessfulInferenceResultT] | None = None,
-    ) -> None:
+    def unregister_transform(self, node_class, transform, predicate=None) -> None:
         """Unregister the given transform."""
-        self.transforms[node_class].remove((transform, predicate))  # type: ignore[index, arg-type]
+        self.transforms[node_class].remove((transform, predicate))
 
-    def visit(self, node: nodes.NodeNG) -> SuccessfulInferenceResult:
+    def visit(self, module):
         """Walk the given astroid *tree* and transform each encountered node.
 
         Only the nodes which have transforms registered will actually
         be replaced or changed.
         """
-        return self._visit(node)
+        return self._visit(module)
