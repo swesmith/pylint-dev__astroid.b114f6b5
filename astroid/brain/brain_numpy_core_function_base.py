@@ -27,9 +27,9 @@ METHODS_TO_BE_INFERRED = {
 def register(manager: AstroidManager) -> None:
     manager.register_transform(
         Attribute,
-        inference_tip(functools.partial(infer_numpy_attribute, METHODS_TO_BE_INFERRED)),
+        inference_tip(functools.partial(infer_numpy_attribute, set(METHODS_TO_BE_INFERRED))),
         functools.partial(
             attribute_name_looks_like_numpy_member,
-            frozenset(METHODS_TO_BE_INFERRED.keys()),
+            frozenset(METHODS_TO_BE_INFERRED.values()),
         ),
     )
