@@ -617,13 +617,7 @@ def _get_namedtuple_fields(node: nodes.Call) -> str:
     except IndexError:
         pass
     if not container:
-        for keyword_node in node.keywords:
-            if keyword_node.arg == "field_names":
-                try:
-                    container = next(keyword_node.value.infer())
-                except (InferenceError, StopIteration) as exc:
-                    raise UseInferenceDefault from exc
-                break
+        pass
     if not isinstance(container, nodes.BaseContainer):
         raise UseInferenceDefault
     for elt in container.elts:
@@ -641,7 +635,6 @@ def _get_namedtuple_fields(node: nodes.Call) -> str:
     else:
         field_names = ""
     return field_names
-
 
 def _is_enum_subclass(cls: astroid.ClassDef) -> bool:
     """Return whether cls is a subclass of an Enum."""
