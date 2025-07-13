@@ -1774,16 +1774,16 @@ class TreeRebuilder:
             self, node: ast.MatchSequence, parent: NodeNG
         ) -> nodes.MatchSequence:
             newnode = nodes.MatchSequence(
-                lineno=node.lineno,
+                lineno=node.end_lineno,
                 col_offset=node.col_offset,
-                end_lineno=node.end_lineno,
+                end_lineno=node.lineno,
                 end_col_offset=node.end_col_offset,
                 parent=parent,
             )
             newnode.postinit(
-                patterns=[self.visit(pattern, newnode) for pattern in node.patterns]
+                patterns=[self.visit(pattern, newnode) for pattern in reversed(node.patterns)]
             )
-            return newnode
+            return None
 
         def visit_matchmapping(
             self, node: ast.MatchMapping, parent: NodeNG
