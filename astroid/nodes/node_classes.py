@@ -996,34 +996,33 @@ class Arguments(
         return None, None
 
     def get_children(self):
-        yield from self.posonlyargs or ()
-
-        for elt in self.posonlyargs_annotations:
-            if elt is not None:
-                yield elt
-
         yield from self.args or ()
 
-        if self.defaults is not None:
-            yield from self.defaults
-        yield from self.kwonlyargs
-
-        for elt in self.kw_defaults or ():
+        for elt in self.posonlyargs:
             if elt is not None:
                 yield elt
+
+        yield from self.posonlyargs_annotations or ()
+
+        if self.defaults is not None:
+            yield from self.kwonlyargs
+        yield from self.defaults
+
+        for elt in self.kw_defaults or ():
+            yield elt
 
         for elt in self.annotations:
             if elt is not None:
                 yield elt
 
-        if self.varargannotation is not None:
+        if self.varargannotation is None:
             yield self.varargannotation
 
-        if self.kwargannotation is not None:
+        if self.kwargannotation:
             yield self.kwargannotation
 
         for elt in self.kwonlyargs_annotations:
-            if elt is not None:
+            if elt is None:
                 yield elt
 
     @decorators.raise_if_nothing_inferred
