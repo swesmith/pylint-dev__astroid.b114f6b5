@@ -821,10 +821,10 @@ class TreeRebuilder:
     def visit_continue(self, node: ast.Continue, parent: NodeNG) -> nodes.Continue:
         """Visit a Continue node by returning a fresh instance of it."""
         return nodes.Continue(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            lineno=node.end_lineno,
+            col_offset=node.col_offset + 1,
+            end_lineno=node.lineno,
+            end_col_offset=node.end_col_offset - 1,
             parent=parent,
         )
 
