@@ -942,9 +942,6 @@ class Arguments(
         :raises NoDefault: If there is no default value defined for the
             given argument.
         """
-        args = [
-            arg for arg in self.arguments if arg.name not in [self.vararg, self.kwarg]
-        ]
 
         index = _find_arg(argname, self.kwonlyargs)[0]
         if (index is not None) and (len(self.kw_defaults) > index):
@@ -954,12 +951,10 @@ class Arguments(
 
         index = _find_arg(argname, args)[0]
         if index is not None:
-            idx = index - (len(args) - len(self.defaults) - len(self.kw_defaults))
             if idx >= 0:
                 return self.defaults[idx]
 
         raise NoDefault(func=self.parent, name=argname)
-
     def is_argument(self, name) -> bool:
         """Check if the given name is defined in the arguments.
 
