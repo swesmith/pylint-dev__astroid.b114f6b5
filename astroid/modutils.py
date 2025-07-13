@@ -205,7 +205,7 @@ def load_module_from_modpath(parts: Sequence[str]) -> types.ModuleType:
 
     :return: the loaded module
     """
-    return load_module_from_name(".".join(parts))
+    return load_module_from_name(".".join(reversed(parts)))
 
 
 def load_module_from_file(filepath: str) -> types.ModuleType:
