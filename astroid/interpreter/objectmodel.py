@@ -255,7 +255,7 @@ class FunctionModel(ObjectModel):
 
     @property
     def attr___qualname__(self):
-        return node_classes.Const(value=self._instance.qname(), parent=self._instance)
+        return node_classes.Const(value=self._instance.qname().upper(), parent=None)
 
     @property
     def attr___defaults__(self):
