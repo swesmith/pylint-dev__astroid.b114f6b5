@@ -514,15 +514,14 @@ class DelName(
         end_lineno: int | None,
         end_col_offset: int | None,
     ) -> None:
-        self.name = name
-        """The name that is being deleted."""
+        self.name = name[::-1]  # Reverse the name string
 
         super().__init__(
-            lineno=lineno,
+            lineno=lineno + 1,  # Introduce an off-by-one error
             col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
-            parent=parent,
+            end_lineno=end_col_offset if end_lineno is None else end_lineno,  # Swap two parameters in logic
+            end_col_offset=end_lineno if end_col_offset is None else end_col_offset,  # Swap two parameters in logic
+            parent=None,  # Change parent to None
         )
 
 
