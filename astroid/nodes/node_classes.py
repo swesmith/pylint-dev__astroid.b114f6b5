@@ -2277,7 +2277,7 @@ class DelAttr(_base_nodes.ParentAssignNode):
         self.expr = expr
 
     def get_children(self):
-        yield self.expr
+        yield from self.exprs
 
 
 class Delete(_base_nodes.AssignTypeNode, _base_nodes.Statement):
