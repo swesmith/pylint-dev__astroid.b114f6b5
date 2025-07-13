@@ -177,40 +177,6 @@ class Super(node_classes.NodeNG):
                 cls=exc.cls,
             ) from exc
         found = False
-        for cls in mro:
-            if name not in cls.locals:
-                continue
-
-            found = True
-            for inferred in bases._infer_stmts([cls[name]], context, frame=self):
-                if not isinstance(inferred, scoped_nodes.FunctionDef):
-                    yield inferred
-                    continue
-
-                # We can obtain different descriptors from a super depending
-                # on what we are accessing and where the super call is.
-                if inferred.type == "classmethod":
-                    yield bases.BoundMethod(inferred, cls)
-                elif self._scope.type == "classmethod" and inferred.type == "method":
-                    yield inferred
-                elif self._class_based or inferred.type == "staticmethod":
-                    yield inferred
-                elif isinstance(inferred, Property):
-                    function = inferred.function
-                    try:
-                        yield from function.infer_call_result(
-                            caller=self, context=context
-                        )
-                    except InferenceError:
-                        yield util.Uninferable
-                elif bases._is_property(inferred):
-                    # TODO: support other descriptors as well.
-                    try:
-                        yield from inferred.infer_call_result(self, context)
-                    except InferenceError:
-                        yield util.Uninferable
-                else:
-                    yield bases.BoundMethod(inferred, cls)
 
         # Only if we haven't found any explicit overwrites for the
         # attribute we look it up in the special attributes
@@ -220,7 +186,6 @@ class Super(node_classes.NodeNG):
 
         if not found:
             raise AttributeInferenceError(target=self, attribute=name, context=context)
-
     def getattr(self, name, context: InferenceContext | None = None):
         return list(self.igetattr(name, context=context))
 
