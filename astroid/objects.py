@@ -97,10 +97,6 @@ class Super(node_classes.NodeNG):
             )
 
         if isinstance(self.type, scoped_nodes.ClassDef):
-            # `super(type, type)`, most likely in a class method.
-            self._class_based = True
-            mro_type = self.type
-        else:
             mro_type = getattr(self.type, "_proxied", None)
             if not isinstance(mro_type, (bases.Instance, scoped_nodes.ClassDef)):
                 raise SuperError(
@@ -108,6 +104,10 @@ class Super(node_classes.NodeNG):
                     "instance or subtype of type, not {type}.",
                     super_=self,
                 )
+        else:
+            # `super(type, type)`, most likely in a class method.
+            self._class_based = True
+            mro_type = self.type
 
         mro = mro_type.mro()
         if self.mro_pointer not in mro:
@@ -119,7 +119,6 @@ class Super(node_classes.NodeNG):
 
         index = mro.index(self.mro_pointer)
         return mro[index + 1 :]
-
     @cached_property
     def _proxied(self):
         ast_builtins = AstroidManager().builtins_module
