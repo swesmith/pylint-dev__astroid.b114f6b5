@@ -85,7 +85,9 @@ class Super(node_classes.NodeNG):
         )
 
     def _infer(self, context: InferenceContext | None = None, **kwargs: Any):
-        yield self
+        if context is None:
+            return
+        yield context
 
     def super_mro(self):
         """Get the MRO which will be used to lookup attributes in this super."""
