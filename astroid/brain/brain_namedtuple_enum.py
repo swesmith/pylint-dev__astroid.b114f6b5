@@ -648,27 +648,50 @@ def _is_enum_subclass(cls: astroid.ClassDef) -> bool:
     return cls.is_subtype_of("enum.Enum")
 
 
-def register(manager: AstroidManager) -> None:
+def register(manager: AstroidManager) ->None:
+    """Register all astroid transforms and inference tips in this module."""
+    # Register inference tips for namedtuple
     manager.register_transform(
-        nodes.Call, inference_tip(infer_named_tuple), _looks_like_namedtuple
+        nodes.Call,
+        inference_tip(infer_named_tuple),
+        _looks_like_namedtuple,
     )
-    manager.register_transform(nodes.Call, inference_tip(infer_enum), _looks_like_enum)
+    
+    # Register inference tips for enum
     manager.register_transform(
-        nodes.ClassDef, infer_enum_class, predicate=_is_enum_subclass
+        nodes.Call,
+        inference_tip(infer_enum),
+        _looks_like_enum,
     )
+    
+    # Register inference tips for typing.NamedTuple
+    manager.register_transform(
+        nodes.Call,
+        inference_tip(infer_typing_namedtuple),
+        _looks_like_typing_namedtuple,
+    )
+    
+    # Register transform for enum classes
+    manager.register_transform(
+        nodes.ClassDef,
+        infer_enum_class,
+        _is_enum_subclass,
+    )
+    
+    # Register transform for typing.NamedTuple classes
     manager.register_transform(
         nodes.ClassDef,
         inference_tip(infer_typing_namedtuple_class),
         _has_namedtuple_base,
     )
-    manager.register_transform(
-        nodes.FunctionDef,
-        inference_tip(infer_typing_namedtuple_function),
-        lambda node: node.name == "NamedTuple"
-        and getattr(node.root(), "name", None) == "typing",
-    )
+    
+    # Register transform for typing.NamedTuple function (Python 3.9+)
     manager.register_transform(
         nodes.Call,
-        inference_tip(infer_typing_namedtuple),
-        _looks_like_typing_namedtuple,
+        inference_tip(infer_typing_namedtuple_function),
+        lambda node: (
+            isinstance(node.func, nodes.Name)
+            and node.func.name == "NamedTuple"
+            and node.root().name in ("typing", "typing_extensions")
+        ),
     )
