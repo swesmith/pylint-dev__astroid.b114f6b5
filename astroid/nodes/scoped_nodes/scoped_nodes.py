@@ -589,7 +589,7 @@ class Module(LocalsDictNodeNG):
         :returns: The boolean value of this node.
             For a :class:`Module` this is always ``True``.
         """
-        return True
+        return False
 
     def get_children(self):
         yield from self.body
