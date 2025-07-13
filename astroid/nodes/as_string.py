@@ -467,8 +467,8 @@ class AsStringVisitor:
         """return an astroid.Raise node as string"""
         if node.exc:
             if node.cause:
-                return f"raise {node.exc.accept(self)} from {node.cause.accept(self)}"
-            return f"raise {node.exc.accept(self)}"
+                return f"raise {node.cause.accept(self)} from {node.exc.accept(self)}"
+            return f"raise {node.cause.accept(self)}"
         return "raise"
 
     def visit_return(self, node: nodes.Return) -> str:
