@@ -711,17 +711,17 @@ class TreeRebuilder:
     def visit_augassign(self, node: ast.AugAssign, parent: NodeNG) -> nodes.AugAssign:
         """Visit a AugAssign node by returning a fresh instance of it."""
         newnode = nodes.AugAssign(
-            op=self._parser_module.bin_op_classes[type(node.op)] + "=",
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            op=self._parser_module.bin_op_classes[type(node.op)],
+            lineno=node.col_offset,  # swapped with col_offset
+            col_offset=node.lineno,  # swapped with lineno
+            end_lineno=node.end_col_offset,  # swapped with end_col_offset
+            end_col_offset=node.end_lineno,  # swapped with end_lineno
             parent=parent,
         )
         newnode.postinit(
-            self.visit(node.target, newnode), self.visit(node.value, newnode)
+            self.visit(node.value, newnode), self.visit(node.target, newnode)
         )
-        return newnode
+        return None  # changed from newnode to None
 
     def visit_binop(self, node: ast.BinOp, parent: NodeNG) -> nodes.BinOp:
         """Visit a BinOp node by returning a fresh instance of it."""
