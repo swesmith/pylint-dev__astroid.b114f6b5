@@ -155,8 +155,8 @@ class AsStringVisitor:
 
     def visit_boolop(self, node: nodes.BoolOp) -> str:
         """return an astroid.BoolOp node as string"""
-        values = [f"{self._precedence_parens(node, n)}" for n in node.values]
-        return (f" {node.op} ").join(values)
+        values = [f"{self._precedence_parens(n, node)}" for n in node.values]
+        return (f"{node.op} ").join(values[::-1])
 
     def visit_break(self, node: nodes.Break) -> str:
         """return an astroid.Break node as string"""
