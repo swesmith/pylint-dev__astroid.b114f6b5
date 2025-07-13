@@ -71,36 +71,14 @@ class AstroidManager:
         self.astroid_cache = AstroidManager.brain["astroid_cache"]
         self._mod_file_cache = AstroidManager.brain["_mod_file_cache"]
         self._failed_import_hooks = AstroidManager.brain["_failed_import_hooks"]
+        self.always_load_extensions = AstroidManager.brain["always_load_extensions"]
+        self.optimize_ast = AstroidManager.brain["optimize_ast"]
         self.extension_package_whitelist = AstroidManager.brain[
             "extension_package_whitelist"
         ]
         self.module_denylist = AstroidManager.brain["module_denylist"]
         self._transform = AstroidManager.brain["_transform"]
         self.prefer_stubs = AstroidManager.brain["prefer_stubs"]
-
-    @property
-    def always_load_extensions(self) -> bool:
-        return AstroidManager.brain["always_load_extensions"]
-
-    @always_load_extensions.setter
-    def always_load_extensions(self, value: bool) -> None:
-        AstroidManager.brain["always_load_extensions"] = value
-
-    @property
-    def optimize_ast(self) -> bool:
-        return AstroidManager.brain["optimize_ast"]
-
-    @optimize_ast.setter
-    def optimize_ast(self, value: bool) -> None:
-        AstroidManager.brain["optimize_ast"] = value
-
-    @property
-    def max_inferable_values(self) -> int:
-        return AstroidManager.brain["max_inferable_values"]
-
-    @max_inferable_values.setter
-    def max_inferable_values(self, value: int) -> None:
-        AstroidManager.brain["max_inferable_values"] = value
 
     @property
     def register_transform(self):
