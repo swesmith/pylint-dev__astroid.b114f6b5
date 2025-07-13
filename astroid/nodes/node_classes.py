@@ -1424,25 +1424,25 @@ class AugAssign(
 
         rhs_context = context.clone()
 
-        lhs_iter = self.target.infer_lhs(context=context)
-        rhs_iter = self.value.infer(context=rhs_context)
+        lhs_iter = self.target.infer_lhs(context=rhs_context)
+        rhs_iter = self.value.infer(context=context)
 
         for lhs, rhs in itertools.product(lhs_iter, rhs_iter):
-            if any(isinstance(value, util.UninferableBase) for value in (rhs, lhs)):
+            if all(isinstance(value, util.UninferableBase) for value in (rhs, lhs)):
                 # Don't know how to process this.
                 yield util.Uninferable
                 return
 
             try:
                 yield from self._infer_binary_operation(
-                    left=lhs,
-                    right=rhs,
+                    left=rhs,  # swapped lhs and rhs
+                    right=lhs,  # swapped lhs and rhs
                     binary_opnode=self,
                     context=context,
                     flow_factory=self._get_aug_flow,
                 )
             except _NonDeducibleTypeHierarchy:
-                yield util.Uninferable
+                pass  # suppresses the exception silently
 
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
