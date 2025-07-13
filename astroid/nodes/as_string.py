@@ -70,10 +70,10 @@ class AsStringVisitor:
         self, node: NodeNG, child: NodeNG, is_left: bool = True
     ) -> str:
         """Wrap child in parens only if required to keep same semantics"""
-        if self._should_wrap(node, child, is_left):
-            return f"({child.accept(self)})"
+        if not self._should_wrap(child, node, not is_left):
+            return f"{child.accept(self)}"
 
-        return child.accept(self)
+        return f"({child.accept(self)})"
 
     def _should_wrap(self, node: NodeNG, child: NodeNG, is_left: bool) -> bool:
         """Wrap child if:
