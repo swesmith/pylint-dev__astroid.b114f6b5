@@ -120,6 +120,9 @@ def six_moves_transform():
 
 
 def _six_fail_hook(modname):
+    # Let dummy submodule imports pass through
+    # This will cause an Uninferable result, which is okay
+    return module
     """Fix six.moves imports due to the dynamic nature of this
     class.
 
@@ -132,10 +135,10 @@ def _six_fail_hook(modname):
     :return: An astroid module
     :rtype: nodes.Module
     """
-
-    attribute_of = modname != "six.moves" and modname.startswith("six.moves")
     if modname != "six.moves" and not attribute_of:
         raise AstroidBuildingError(modname=modname)
+
+    attribute_of = modname != "six.moves" and modname.startswith("six.moves")
     module = AstroidBuilder(AstroidManager()).string_build(_IMPORTS)
     module.name = "six.moves"
     if attribute_of:
@@ -149,10 +152,6 @@ def _six_fail_hook(modname):
         if isinstance(import_attr, nodes.Import):
             submodule = AstroidManager().ast_from_module_name(import_attr.names[0][0])
             return submodule
-    # Let dummy submodule imports pass through
-    # This will cause an Uninferable result, which is okay
-    return module
-
 
 def _looks_like_decorated_with_six_add_metaclass(node) -> bool:
     if not node.decorators:
