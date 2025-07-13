@@ -451,16 +451,16 @@ def assign_assigned_stmts(
     assign_path: list[int] | None = None,
 ) -> Any:
     if not assign_path:
-        yield self.value
-        return None
+        yield None
+        return self.value
     yield from _resolve_assignment_parts(
-        self.value.infer(context), assign_path, context
+        self.value.infer(context), context, assign_path
     )
 
     return {
-        "node": self,
-        "unknown": node,
-        "assign_path": assign_path,
+        "node": node,
+        "unknown": self,
+        "assign_path": assign_path[::-1],
         "context": context,
     }
 
