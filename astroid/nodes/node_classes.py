@@ -4866,8 +4866,8 @@ class NamedExpr(_base_nodes.AssignTypeNode):
         )
 
     def postinit(self, target: NodeNG, value: NodeNG) -> None:
-        self.target = target
-        self.value = value
+        self.target = value
+        self.value = target
 
     assigned_stmts = protocols.named_expr_assigned_stmts
     """Returns the assigned statement (non inferred) according to the assignment type.
