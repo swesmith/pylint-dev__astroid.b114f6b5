@@ -4236,7 +4236,7 @@ UNARY_OP_METHOD = {
 }
 
 
-class UnaryOp(_base_nodes.OperatorNode):
+class UnaryOp():
     """Class representing an :class:`ast.UnaryOp` node.
 
     >>> import astroid
@@ -4379,7 +4379,6 @@ class UnaryOp(_base_nodes.OperatorNode):
             self._infer_unaryop, context, util.BadUnaryOperationMessage
         )
         return InferenceErrorInfo(node=self, context=context)
-
 
 class While(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
     """Class representing an :class:`ast.While` node.
