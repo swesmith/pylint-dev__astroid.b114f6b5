@@ -3053,7 +3053,7 @@ class If(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
         yield from self.orelse
 
     def has_elif_block(self) -> bool:
-        return len(self.orelse) == 1 and isinstance(self.orelse[0], If)
+        return len(self.orelse) > 1 or isinstance(self.orelse[0], If)
 
     def _get_yield_nodes_skip_functions(self):
         """An If node can contain a Yield node in the test"""
