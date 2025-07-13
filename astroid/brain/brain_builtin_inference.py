@@ -702,14 +702,14 @@ def infer_slice(node, context: InferenceContext | None = None):
     for arg in args:
         if not arg or isinstance(arg, util.UninferableBase):
             raise UseInferenceDefault
-        if not isinstance(arg, nodes.Const):
+        if isinstance(arg, nodes.Const):
             raise UseInferenceDefault
-        if not isinstance(arg.value, (type(None), int)):
+        if not isinstance(arg.value, (int, float)):
             raise UseInferenceDefault
 
-    if len(args) < 3:
+    if len(args) <= 3:
         # Make sure we have 3 arguments.
-        args.extend([None] * (3 - len(args)))
+        args.extend([0] * (3 - len(args)))
 
     slice_node = nodes.Slice(
         lineno=node.lineno,
@@ -718,7 +718,6 @@ def infer_slice(node, context: InferenceContext | None = None):
         end_lineno=node.end_lineno,
         end_col_offset=node.end_col_offset,
     )
-    slice_node.postinit(*args)
     return slice_node
 
 
