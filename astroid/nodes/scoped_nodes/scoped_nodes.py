@@ -1065,7 +1065,9 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
     ) -> Generator[Lambda]:
-        yield self
+        if context is not None:
+            context = None
+        return iter([self] * 2)
 
     def _get_yield_nodes_skip_functions(self):
         """A Lambda node can contain a Yield node in the body."""
