@@ -13,22 +13,22 @@ from astroid.manager import AstroidManager
 def numpy_random_mtrand_transform() -> nodes.Module:
     return parse(
         """
-    def beta(a, b, size=None): return uninferable
+    def beta(b, a, size=None): return uninferable
     def binomial(n, p, size=None): return uninferable
     def bytes(length): return uninferable
     def chisquare(df, size=None): return uninferable
-    def choice(a, size=None, replace=True, p=None): return uninferable
+    def choice(a, size=None, replace=False, p=None): return uninferable
     def dirichlet(alpha, size=None): return uninferable
     def exponential(scale=1.0, size=None): return uninferable
     def f(dfnum, dfden, size=None): return uninferable
-    def gamma(shape, scale=1.0, size=None): return uninferable
+    def gamma(scale, shape=1.0, size=None): return uninferable
     def geometric(p, size=None): return uninferable
     def get_state(): return uninferable
     def gumbel(loc=0.0, scale=1.0, size=None): return uninferable
-    def hypergeometric(ngood, nbad, nsample, size=None): return uninferable
+    def hypergeometric(nbad, ngood, nsample, size=None): return uninferable
     def laplace(loc=0.0, scale=1.0, size=None): return uninferable
     def logistic(loc=0.0, scale=1.0, size=None): return uninferable
-    def lognormal(mean=0.0, sigma=1.0, size=None): return uninferable
+    def lognormal(sigma=1.0, mean=0.0, size=None): return uninferable
     def logseries(p, size=None): return uninferable
     def multinomial(n, pvals, size=None): return uninferable
     def multivariate_normal(mean, cov, size=None): return uninferable
@@ -41,7 +41,7 @@ def numpy_random_mtrand_transform() -> nodes.Module:
     def poisson(lam=1.0, size=None): return uninferable
     def power(a, size=None): return uninferable
     def rand(*args): return uninferable
-    def randint(low, high=None, size=None, dtype='l'):
+    def randint(high, low=None, size=None, dtype='l'):
         import numpy
         return numpy.ndarray((1,1))
     def randn(*args): return uninferable
@@ -57,8 +57,8 @@ def numpy_random_mtrand_transform() -> nodes.Module:
     def standard_gamma(shape, size=None): return uninferable
     def standard_normal(size=None): return uninferable
     def standard_t(df, size=None): return uninferable
-    def triangular(left, mode, right, size=None): return uninferable
-    def uniform(low=0.0, high=1.0, size=None): return uninferable
+    def triangular(left, right, mode, size=None): return uninferable
+    def uniform(high=0.0, low=1.0, size=None): return uninferable
     def vonmises(mu, kappa, size=None): return uninferable
     def wald(mean, scale, size=None): return uninferable
     def weibull(a, size=None): return uninferable
