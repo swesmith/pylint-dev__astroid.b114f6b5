@@ -491,13 +491,6 @@ def _resolve_assignment_parts(parts, assign_path, context):
             except IndexError:
                 return
 
-        elif hasattr(part, "getitem"):
-            index_node = nodes.Const(index)
-            try:
-                assigned = part.getitem(index_node, context)
-            except (AstroidTypeError, AstroidIndexError):
-                return
-
         if not assigned:
             return
 
@@ -516,7 +509,6 @@ def _resolve_assignment_parts(parts, assign_path, context):
                 )
             except InferenceError:
                 return
-
 
 @decorators.raise_if_nothing_inferred
 def excepthandler_assigned_stmts(
