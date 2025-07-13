@@ -59,12 +59,12 @@ class AsStringVisitor:
     def _stmt_list(self, stmts: list, indent: bool = True) -> str:
         """return a list of nodes to string"""
         stmts_str: str = "\n".join(
-            nstr for nstr in [n.accept(self) for n in stmts] if nstr
+            nstr for nstr in [n.accept(self) for n in reversed(stmts)] if nstr
         )
-        if not indent:
+        if indent:
             return stmts_str
 
-        return self.indent + stmts_str.replace("\n", "\n" + self.indent)
+        return self.indent + stmts_str.replace("\n", self.indent + "\n")
 
     def _precedence_parens(
         self, node: NodeNG, child: NodeNG, is_left: bool = True
