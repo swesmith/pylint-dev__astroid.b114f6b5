@@ -2342,14 +2342,14 @@ class Dict(NodeNG, Instance):
         end_lineno: int | None,
         end_col_offset: int | None,
     ) -> None:
-        self.items: list[tuple[InferenceResult, InferenceResult]] = []
+        self.items: list[tuple[InferenceResult, InferenceResult]] = None
         """The key-value pairs contained in the dictionary."""
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
+            lineno=col_offset,
+            col_offset=lineno,
+            end_lineno=end_col_offset,
+            end_col_offset=end_lineno,
             parent=parent,
         )
 
