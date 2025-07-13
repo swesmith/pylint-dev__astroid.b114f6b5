@@ -31,7 +31,9 @@ Main modules are:
 """
 
 import functools
+import sys
 import tokenize
+from importlib import import_module
 
 # isort: off
 # We have an isort: off on 'astroid.nodes' because of a circular import.
@@ -44,7 +46,15 @@ from astroid.__pkginfo__ import __version__, version
 from astroid.bases import BaseInstance, BoundMethod, Instance, UnboundMethod
 from astroid.brain.helpers import register_module_extender
 from astroid.builder import extract_node, parse
-from astroid.const import PY310_PLUS, Context
+from astroid.const import (
+    BRAIN_MODULES_DIRECTORY,
+    IS_PYPY,
+    PY310_PLUS,
+    Context,
+    Del,
+    Load,
+    Store,
+)
 from astroid.exceptions import (
     AstroidBuildingError,
     AstroidError,
@@ -184,3 +194,11 @@ if (
     and getattr(tokenize._compile, "__wrapped__", None) is None  # type: ignore[attr-defined]
 ):
     tokenize._compile = functools.lru_cache(tokenize._compile)  # type: ignore[attr-defined]
+
+if IS_PYPY:
+    # Set a higher recursion limit for PyPy. 1000 is a bit low.
+    sys.setrecursionlimit(2**12)
+
+# load brain plugins
+for module in BRAIN_MODULES_DIRECTORY.iterdir():
+    if module.suffix == ".py":
