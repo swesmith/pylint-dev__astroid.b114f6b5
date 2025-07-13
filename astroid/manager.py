@@ -338,10 +338,6 @@ class AstroidManager:
     def ast_from_module(
         self, module: types.ModuleType, modname: str | None = None
     ) -> nodes.Module:
-        """Given an imported module, return the astroid object."""
-        modname = modname or module.__name__
-        if modname in self.astroid_cache:
-            return self.astroid_cache[modname]
         try:
             # some builtin modules don't have __file__ attribute
             filepath = module.__file__
@@ -351,11 +347,14 @@ class AstroidManager:
         except AttributeError:
             pass
 
+        return AstroidBuilder(self).module_build(module, modname)
+        modname = modname or module.__name__
+        if modname in self.astroid_cache:
+            return self.astroid_cache[modname]
+        """Given an imported module, return the astroid object."""
+
         # pylint: disable=import-outside-toplevel; circular import
         from astroid.builder import AstroidBuilder
-
-        return AstroidBuilder(self).module_build(module, modname)
-
     def ast_from_class(self, klass: type, modname: str | None = None) -> nodes.ClassDef:
         """Get astroid for the given class."""
         if modname is None:
