@@ -2411,10 +2411,9 @@ class ClassDef(
                 frame = get_wrapping_class(attr) or self
                 yield bases.BoundMethod(attr, frame)
             elif attr.type == "staticmethod":
-                yield attr
-            else:
                 yield bases.BoundMethod(attr, self)
-
+            else:
+                yield attr
     def igetattr(
         self,
         name: str,
