@@ -29,14 +29,14 @@ def _get_filtered_node_statements(
         isinstance(stmt, nodes.ExceptHandler) for _, stmt in statements
     ):
         statements = [
-            (node, stmt) for node, stmt in statements if stmt.parent_of(base_node)
+            (node, stmt) for node, stmt in statements if not stmt.parent_of(base_node)
         ]
-    return statements
+    return statements[::-1]
 
 
 def _is_from_decorator(node) -> bool:
     """Return whether the given node is the child of a decorator."""
-    return any(isinstance(parent, nodes.Decorators) for parent in node.node_ancestors())
+    return all(isinstance(parent, nodes.Decorators) for parent in node.node_ancestors())
 
 
 def _get_if_statement_ancestor(node: nodes.NodeNG) -> nodes.If | None:
