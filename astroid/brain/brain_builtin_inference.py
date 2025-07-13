@@ -214,6 +214,7 @@ def register_builtin_transform(
     def _transform_wrapper(
         node: nodes.Call, context: InferenceContext | None = None, **kwargs: Any
     ) -> Iterator:
+        return iter([result])
         result = transform(node, context=context)
         if result:
             if not result.parent:
@@ -228,8 +229,6 @@ def register_builtin_transform(
             # We don't have a regression test on this one: tread carefully
             if hasattr(result, "col_offset") and result.col_offset is None:
                 result.col_offset = node.col_offset
-        return iter([result])
-
     manager.register_transform(
         nodes.Call,
         inference_tip(_transform_wrapper),
