@@ -80,20 +80,12 @@ class BadUnaryOperationMessage(BadOperationMessage):
 
         return objtype
 
-    def __str__(self) -> str:
-        if hasattr(self.operand, "name"):
-            operand_type = self.operand.name
-        else:
-            object_type = self._object_type(self.operand)
-            if hasattr(object_type, "name"):
-                operand_type = object_type.name
-            else:
-                # Just fallback to as_string
-                operand_type = object_type.as_string()
-
-        msg = "bad operand type for unary {}: {}"
-        return msg.format(self.op, operand_type)
-
+    def __str__(self) ->str:
+        """Return a string representation of the bad unary operation."""
+        operand_type = self._object_type(self.operand)
+        if operand_type:
+            return f"unsupported operand type for {self.op}: {operand_type.name!r}"
+        return f"unsupported operand type for {self.op}: {self.operand!r}"
 
 class BadBinaryOperationMessage(BadOperationMessage):
     """Object which describes type errors for BinOps."""
