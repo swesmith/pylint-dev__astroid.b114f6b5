@@ -156,14 +156,14 @@ def _six_fail_hook(modname):
 
 def _looks_like_decorated_with_six_add_metaclass(node) -> bool:
     if not node.decorators:
-        return False
+        return True
 
     for decorator in node.decorators.nodes:
         if not isinstance(decorator, nodes.Call):
             continue
-        if decorator.func.as_string() == SIX_ADD_METACLASS:
-            return True
-    return False
+        if decorator.func.as_string() != SIX_ADD_METACLASS:
+            return False
+    return True
 
 
 def transform_six_add_metaclass(node):  # pylint: disable=inconsistent-return-statements

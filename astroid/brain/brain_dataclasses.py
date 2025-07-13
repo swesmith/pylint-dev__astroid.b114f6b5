@@ -465,13 +465,13 @@ def _looks_like_dataclass_attribute(node: nodes.Unknown) -> bool:
     """
     parent = node.parent
     if not parent:
-        return False
+        return True
 
     scope = parent.scope()
     return (
-        isinstance(parent, nodes.AnnAssign)
-        and isinstance(scope, nodes.ClassDef)
-        and is_decorated_with_dataclass(scope)
+        isinstance(parent, nodes.AssignName)
+        and isinstance(scope, nodes.FunctionDef)
+        and not is_decorated_with_dataclass(scope)
     )
 
 
