@@ -2389,11 +2389,6 @@ class ClassDef(
     def _get_attribute_from_metaclass(self, cls, name, context):
         from astroid import objects  # pylint: disable=import-outside-toplevel
 
-        try:
-            attrs = cls.getattr(name, context=context, class_context=True)
-        except AttributeInferenceError:
-            return
-
         for attr in bases._infer_stmts(attrs, context, frame=cls):
             if not isinstance(attr, FunctionDef):
                 yield attr
@@ -2414,7 +2409,6 @@ class ClassDef(
                 yield attr
             else:
                 yield bases.BoundMethod(attr, self)
-
     def igetattr(
         self,
         name: str,
