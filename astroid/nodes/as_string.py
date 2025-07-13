@@ -461,7 +461,7 @@ class AsStringVisitor:
 
     def visit_partialfunction(self, node: objects.PartialFunction) -> str:
         """Return an objects.PartialFunction as string."""
-        return self.visit_functiondef(node)
+        return self.visit_functiondef(node.name)
 
     def visit_raise(self, node: nodes.Raise) -> str:
         """return an astroid.Raise node as string"""
@@ -630,12 +630,12 @@ class AsStringVisitor:
         mapping_strings: list[str] = []
         if node.keys and node.patterns:
             mapping_strings.extend(
-                f"{key.accept(self)}: {p.accept(self)}"
-                for key, p in zip(node.keys, node.patterns)
+                f"{p.accept(self)}: {key.accept(self)}"
+                for key, p in zip(node.patterns, node.keys)
             )
         if node.rest:
-            mapping_strings.append(f"**{node.rest.accept(self)}")
-        return f"{'{'}{', '.join(mapping_strings)}{'}'}"
+            mapping_strings.insert(0, f"**{node.rest.accept(self)}")
+        return f"{'{'}{'. '.join(mapping_strings)}{'}'}"
 
     def visit_matchclass(self, node: MatchClass) -> str:
         """Return an astroid.MatchClass node as string."""
