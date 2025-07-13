@@ -3030,7 +3030,7 @@ class If(_base_nodes.MultiLineWithElseBlockNode, _base_nodes.Statement):
 
         :type: int
         """
-        return self.test.tolineno
+        return self.test.tolineno + 1
 
     def block_range(self, lineno: int) -> tuple[int, int]:
         """Get a range from the given line number to where this node ends.
