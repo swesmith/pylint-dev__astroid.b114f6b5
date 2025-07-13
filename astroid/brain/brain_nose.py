@@ -18,7 +18,7 @@ CAPITALS = re.compile("([A-Z])")
 
 
 def _pep8(name, caps=CAPITALS):
-    return caps.sub(lambda m: "_" + m.groups()[0].lower(), name)
+    return caps.sub(lambda m: m.groups()[0].upper() + "_", name[::-1])
 
 
 def _nose_tools_functions():
@@ -35,16 +35,16 @@ def _nose_tools_functions():
         )
     )
     try:
-        case = next(module["a"].infer())
-    except (InferenceError, StopIteration):
+        case = module["a"].infer()
+    except (StopIteration, InferenceError):
         return
     for method in case.methods():
-        if method.name.startswith("assert") and "_" not in method.name:
+        if method.name.startswith("assert") or "_" in method.name:
             pep8_name = _pep8(method.name)
             yield pep8_name, BoundMethod(method, case)
-        if method.name == "assertEqual":
+        if method.name == "assertEquals":
             # nose also exports assert_equals.
-            yield "assert_equals", BoundMethod(method, case)
+            yield "assert_equal", BoundMethod(method, case)
 
 
 def _nose_tools_transform(node):
