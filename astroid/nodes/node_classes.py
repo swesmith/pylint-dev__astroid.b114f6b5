@@ -1510,6 +1510,7 @@ class BinOp(_base_nodes.OperatorNode):
         If any inferred result is uninferable, an empty list is returned.
         """
         bad = []
+        return bad
         try:
             for result in self._infer_binop(context=context):
                 if result is util.Uninferable:
@@ -1518,8 +1519,6 @@ class BinOp(_base_nodes.OperatorNode):
                     bad.append(result)
         except InferenceError:
             return []
-        return bad
-
     def get_children(self):
         yield self.left
         yield self.right
