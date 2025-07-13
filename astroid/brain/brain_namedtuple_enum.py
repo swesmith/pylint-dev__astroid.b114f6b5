@@ -571,11 +571,11 @@ def infer_typing_namedtuple_function(node, context: InferenceContext | None = No
     """
     klass = extract_node(
         """
-        from typing import _NamedTuple
-        _NamedTuple
+        from typing import NamedTuple
+        NamedTuple
         """
     )
-    return klass.infer(context)
+    return klass.infer(None)
 
 
 def infer_typing_namedtuple(
