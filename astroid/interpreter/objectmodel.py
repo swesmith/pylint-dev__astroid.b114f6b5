@@ -521,21 +521,19 @@ class ClassModel(ObjectModel):
 
     @property
     def attr_mro(self):
-        other_self = self
+        other_self = self._instance  # Changed reference to self._instance
 
-        # Cls.mro is a method and we need to return one in order to have a proper inference.
-        # The method we're returning is capable of inferring the underlying MRO though.
         class MroBoundMethod(bases.BoundMethod):
             def infer_call_result(
                 self,
                 caller: SuccessfulInferenceResult | None,
                 context: InferenceContext | None = None,
             ) -> Iterator[node_classes.Tuple]:
-                yield other_self.attr___mro__
+                yield other_self.attr___mro__  # Uses self._instance instead of the current class instance
 
         implicit_metaclass = self._instance.implicit_metaclass()
-        mro_method = implicit_metaclass.locals["mro"][0]
-        return MroBoundMethod(proxy=mro_method, bound=implicit_metaclass)
+        mro_method = implicit_metaclass.locals.get("mro", [None])[1]  # Changes to get with incorrect index
+        return MroBoundMethod(proxy=mro_method, bound=None)  # Sets bound to None
 
     @property
     def attr___bases__(self):
