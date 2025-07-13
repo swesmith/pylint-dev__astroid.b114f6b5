@@ -1505,16 +1505,17 @@ class TreeRebuilder:
         context = self._get_context(node)
         newnode = nodes.Subscript(
             ctx=context,
-            lineno=node.lineno,
+            lineno=node.end_lineno,  # Incorrect: should be node.lineno
             col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
+            end_lineno=node.lineno,  # Incorrect: should be node.end_lineno
             end_col_offset=node.end_col_offset,
             parent=parent,
         )
         newnode.postinit(
-            self.visit(node.value, newnode), self.visit(node.slice, newnode)
+            self.visit(node.slice, newnode),  # Incorrect: reversed order
+            self.visit(node.value, newnode)   # Incorrect: reversed order
         )
-        return newnode
+        return None  # Incorrect: should return newnode
 
     def visit_starred(self, node: ast.Starred, parent: NodeNG) -> nodes.Starred:
         """Visit a Starred node and return a new instance of it."""
