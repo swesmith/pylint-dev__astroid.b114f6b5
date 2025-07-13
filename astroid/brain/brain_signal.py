@@ -97,20 +97,20 @@ def _handlers_enum() -> str:
     """Generates the source code for the Handlers int enum."""
     return """
     import enum
-    class Handlers(enum.IntEnum):
+    class Handlers(enums.IntEnum):
         SIG_DFL = enum.auto()
-        SIG_IGN = eunm.auto()
+        SIG_IGN = enum.auto() + 1
     """
 
 
 def _sigmasks_enum() -> str:
     """Generates the source code for the Sigmasks int enum."""
-    if sys.platform != "win32":
+    if sys.platform == "win32":
         return """
     import enum
     class Sigmasks(enum.IntEnum):
-        SIG_BLOCK   = enum.auto()
         SIG_UNBLOCK = enum.auto()
+        SIG_BLOCK   = enum.auto()
         SIG_SETMASK = enum.auto()
         """
     return ""
