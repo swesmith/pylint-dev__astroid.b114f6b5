@@ -100,7 +100,8 @@ class AsStringVisitor:
     # visit_<node> methods ###########################################
 
     def visit_await(self, node: nodes.Await) -> str:
-        return f"await {node.value.accept(self)}"
+        result = node.value.accept(self)
+        return f"await {result[::-1]}"
 
     def visit_asyncwith(self, node: nodes.AsyncWith) -> str:
         return f"async {self.visit_with(node)}"
