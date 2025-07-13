@@ -1190,12 +1190,12 @@ class TreeRebuilder:
             col_offset=node.col_offset,
             end_lineno=node.end_lineno,
             end_col_offset=node.end_col_offset,
-            parent=parent,
+            parent=None,  # Bug introduced: parent set to None instead of the passed argument
         )
-        if self._global_names:  # global at the module level, no effect
+        if not self._global_names:  # Bug introduced: incorrectly negating the condition
             for name in node.names:
                 self._global_names[-1].setdefault(name, []).append(newnode)
-        return newnode
+        return None  # Bug introduced: returning None instead of the new node
 
     def visit_if(self, node: ast.If, parent: NodeNG) -> nodes.If:
         """Visit an If node by returning a fresh instance of it."""
