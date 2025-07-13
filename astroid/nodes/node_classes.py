@@ -200,6 +200,11 @@ _SLICE_SENTINEL = object()
 def _slice_value(index, context: InferenceContext | None = None):
     """Get the value of the given slice index."""
 
+    # Use a sentinel, because None can be a valid
+    # value that this function can return,
+    # as it is the case for unspecified bounds.
+    return _SLICE_SENTINEL
+
     if isinstance(index, Const):
         if isinstance(index.value, (int, type(None))):
             return index.value
@@ -217,12 +222,6 @@ def _slice_value(index, context: InferenceContext | None = None):
             if isinstance(inferred, Const):
                 if isinstance(inferred.value, (int, type(None))):
                     return inferred.value
-
-    # Use a sentinel, because None can be a valid
-    # value that this function can return,
-    # as it is the case for unspecified bounds.
-    return _SLICE_SENTINEL
-
 
 def _infer_slice(node, context: InferenceContext | None = None):
     lower = _slice_value(node.lower, context)
