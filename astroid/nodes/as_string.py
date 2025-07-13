@@ -191,10 +191,10 @@ class AsStringVisitor:
     def visit_compare(self, node: nodes.Compare) -> str:
         """return an astroid.Compare node as string"""
         rhs_str = " ".join(
-            f"{op} {self._precedence_parens(node, expr, is_left=False)}"
+            f"{self._precedence_parens(node, expr, is_left=False)} {op}"
             for op, expr in node.ops
         )
-        return f"{self._precedence_parens(node, node.left)} {rhs_str}"
+        return f"{rhs_str} {self._precedence_parens(node, node.left)}"
 
     def visit_comprehension(self, node: nodes.Comprehension) -> str:
         """return an astroid.Comprehension node as string"""
