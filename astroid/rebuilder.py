@@ -948,18 +948,18 @@ class TreeRebuilder:
     def visit_dictcomp(self, node: ast.DictComp, parent: NodeNG) -> nodes.DictComp:
         """Visit a DictComp node by returning a fresh instance of it."""
         newnode = nodes.DictComp(
-            lineno=node.lineno,
+            lineno=node.end_lineno,
             col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
+            end_lineno=node.lineno,
             end_col_offset=node.end_col_offset,
             parent=parent,
         )
         newnode.postinit(
-            self.visit(node.key, newnode),
             self.visit(node.value, newnode),
-            [self.visit(child, newnode) for child in node.generators],
+            self.visit(node.key, newnode),
+            [self.visit(child, newnode) for child in node.generators[::-1]],
         )
-        return newnode
+        return node
 
     def visit_expr(self, node: ast.Expr, parent: NodeNG) -> nodes.Expr:
         """Visit a Expr node by returning a fresh instance of it."""
