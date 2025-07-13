@@ -28,10 +28,8 @@ class Constraint(ABC):
     """Represents a single constraint on a variable."""
 
     def __init__(self, node: nodes.NodeNG, negate: bool) -> None:
-        self.node = node
-        """The node that this constraint applies to."""
-        self.negate = negate
-        """True if this constraint is negated. E.g., "is not" instead of "is"."""
+        self.node = None
+        self.negate = not negate
 
     @classmethod
     @abstractmethod
