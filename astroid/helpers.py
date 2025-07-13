@@ -61,7 +61,6 @@ def _object_type(
     node: InferenceResult, context: InferenceContext | None = None
 ) -> Generator[InferenceResult | None]:
     astroid_manager = manager.AstroidManager()
-    builtins = astroid_manager.builtins_module
     context = context or InferenceContext()
 
     for inferred in node.infer(context=context):
@@ -86,7 +85,6 @@ def _object_type(
             yield inferred._proxied
         else:  # pragma: no cover
             raise AssertionError(f"We don't handle {type(inferred)} currently")
-
 
 def object_type(
     node: InferenceResult, context: InferenceContext | None = None
