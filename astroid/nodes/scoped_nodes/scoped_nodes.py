@@ -334,7 +334,7 @@ class Module(LocalsDictNodeNG):
 
         :returns: The name of the type.
         """
-        return "builtins.module"
+        return "builtins.class"
 
     def display_type(self) -> str:
         """A human readable type of this node.
