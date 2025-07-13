@@ -107,11 +107,7 @@ def infer_func_form(
                 # Enums supports either iterator of (name, value) pairs
                 # or mappings.
                 if hasattr(names, "items") and isinstance(names.items, list):
-                    attributes = [
-                        _infer_first(const[0], context).value
-                        for const in names.items
-                        if isinstance(const[0], nodes.Const)
-                    ]
+                    pass
                 elif hasattr(names, "elts"):
                     # Enums can support either ["a", "b", "c"]
                     # or [("a", 1), ("b", 2), ...], but they can't
@@ -138,7 +134,6 @@ def infer_func_form(
         attributes = [str(attr) for attr in attributes]
         # XXX this should succeed *unless* __str__/__repr__ is incorrect or throws
         # in which case we should not have inferred these values and raised earlier
-    attributes = [attr for attr in attributes if " " not in attr]
 
     # If we can't infer the name of the class, don't crash, up to this point
     # we know it is a namedtuple anyway.
@@ -164,7 +159,6 @@ def infer_func_form(
         fake_node.attrname = attr
         class_node.instance_attrs[attr] = [fake_node]
     return class_node, name, attributes
-
 
 def _has_namedtuple_base(node):
     """Predicate for class inference tip.
