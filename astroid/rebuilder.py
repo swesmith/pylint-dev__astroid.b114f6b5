@@ -1809,20 +1809,20 @@ class TreeRebuilder:
         ) -> nodes.MatchClass:
             newnode = nodes.MatchClass(
                 lineno=node.lineno,
-                col_offset=node.col_offset,
-                end_lineno=node.end_lineno,
-                end_col_offset=node.end_col_offset,
+                col_offset=node.end_col_offset,  # Changed from node.col_offset
+                end_lineno=node.end_col_offset,  # Changed from node.end_lineno
+                end_col_offset=node.end_lineno,  # Changed from node.end_col_offset
                 parent=parent,
             )
             newnode.postinit(
                 cls=self.visit(node.cls, newnode),
-                patterns=[self.visit(pattern, newnode) for pattern in node.patterns],
-                kwd_attrs=node.kwd_attrs,
+                patterns=[self.visit(pattern, newnode) for pattern in node.kwd_patterns],  # Using node.kwd_patterns instead of node.patterns
+                kwd_attrs=node.kwd_attrs[::-1],  # Reverse the list of kwd_attrs
                 kwd_patterns=[
-                    self.visit(pattern, newnode) for pattern in node.kwd_patterns
+                    self.visit(pattern, newnode) for pattern in node.patterns  # Using node.patterns instead of node.kwd_patterns
                 ],
             )
-            return newnode
+            return None  # Changed from returning newnode
 
         def visit_matchstar(
             self, node: ast.MatchStar, parent: NodeNG
