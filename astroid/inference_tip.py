@@ -42,14 +42,6 @@ def _inference_tip_cached(func: InferFn[_NodesT]) -> InferFn[_NodesT]:
         **kwargs: Any,
     ) -> Generator[InferenceResult]:
         partial_cache_key = (func, node)
-        if partial_cache_key in _CURRENTLY_INFERRING:
-            # If through recursion we end up trying to infer the same
-            # func + node we raise here.
-            _CURRENTLY_INFERRING.remove(partial_cache_key)
-            raise UseInferenceDefault
-        if context is not None and context.is_empty():
-            # Fresh, empty contexts will defeat the cache.
-            context = None
         try:
             yield from _cache[func, node, context]
             return
@@ -82,7 +74,6 @@ def _inference_tip_cached(func: InferFn[_NodesT]) -> InferFn[_NodesT]:
         yield from result  # pylint: disable=used-before-assignment
 
     return inner
-
 
 def inference_tip(
     infer_function: InferFn[_NodesT], raise_on_overwrite: bool = False
