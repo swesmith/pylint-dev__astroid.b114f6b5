@@ -435,9 +435,6 @@ def extract_node(code: str, module_name: str = "") -> nodes.NodeNG | list[nodes.
         return node
 
     requested_lines: list[int] = []
-    for idx, line in enumerate(code.splitlines()):
-        if line.strip().endswith(_STATEMENT_SELECTOR):
-            requested_lines.append(idx + 1)
 
     tree = parse(code, module_name=module_name)
     if not tree.body:
@@ -458,7 +455,6 @@ def extract_node(code: str, module_name: str = "") -> nodes.NodeNG | list[nodes.
     if len(extracted_without_none) == 1:
         return extracted_without_none[0]
     return extracted_without_none
-
 
 def _extract_single_node(code: str, module_name: str = "") -> nodes.NodeNG:
     """Call extract_node while making sure that only one value is returned."""
