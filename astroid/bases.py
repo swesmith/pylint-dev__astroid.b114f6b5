@@ -264,31 +264,20 @@ class BaseInstance(Proxy):
                 pass
         return values
 
-    def igetattr(
-        self, name: str, context: InferenceContext | None = None
-    ) -> Iterator[InferenceResult]:
+    def igetattr(self, name: str, context: InferenceContext | None = None
+        ) -> Iterator[InferenceResult]:
         """Inferred getattr."""
-        if not context:
-            context = InferenceContext()
         try:
-            context.lookupname = name
-            # XXX frame should be self._proxied, or not ?
-            get_attr = self.getattr(name, context, lookupclass=False)
-            yield from _infer_stmts(
-                self._wrap_attr(get_attr, context), context, frame=self
-            )
-        except AttributeInferenceError:
-            try:
-                # fallback to class.igetattr since it has some logic to handle
-                # descriptors
-                # But only if the _proxied is the Class.
-                if self._proxied.__class__.__name__ != "ClassDef":
-                    raise
-                attrs = self._proxied.igetattr(name, context, class_context=False)
-                yield from self._wrap_attr(attrs, context)
-            except AttributeInferenceError as error:
-                raise InferenceError(**vars(error)) from error
-
+            # Try to get instance attributes first
+            attrs = self.getattr(name, context)
+            yield from self._wrap_attr(attrs, context)
+        except AttributeInferenceError as exc:
+            if self.special_attributes and name in self.special_attributes:
+                yield self.special_attributes.lookup(name)
+            else:
+                raise AttributeInferenceError(
+                    target=self, attribute=name, context=context
+                ) from exc
     def _wrap_attr(
         self, attrs: Iterable[InferenceResult], context: InferenceContext | None = None
     ) -> Iterator[InferenceResult]:
