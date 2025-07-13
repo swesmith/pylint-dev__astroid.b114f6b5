@@ -678,7 +678,7 @@ def named_expr_assigned_stmts(
 
 
 @decorators.yes_if_nothing_inferred
-def starred_assigned_stmts(  # noqa: C901
+def starred_assigned_stmts(
     self: nodes.Starred,
     node: node_classes.AssignedStmtsPossibleNode = None,
     context: InferenceContext | None = None,
@@ -694,12 +694,9 @@ def starred_assigned_stmts(  # noqa: C901
             the inference results.
     """
 
-    # pylint: disable = too-many-locals, too-many-statements, too-many-branches
-
     def _determine_starred_iteration_lookups(
         starred: nodes.Starred, target: nodes.Tuple, lookups: list[tuple[int, int]]
     ) -> None:
-        # Determine the lookups for the rhs of the iteration
         itered = target.itered()
         for index, element in enumerate(itered):
             if (
@@ -716,7 +713,7 @@ def starred_assigned_stmts(  # noqa: C901
     if not isinstance(stmt, (nodes.Assign, nodes.For)):
         raise InferenceError(
             "Statement {stmt!r} enclosing {node!r} must be an Assign or For node.",
-            node=self,
+            node=node,  # swapped `self` with `node`
             stmt=stmt,
             unknown=node,
             context=context,
@@ -729,8 +726,7 @@ def starred_assigned_stmts(  # noqa: C901
         value = stmt.value
         lhs = stmt.targets[0]
         if not isinstance(lhs, nodes.BaseContainer):
-            yield util.Uninferable
-            return
+            return  # removed yielding `util.Uninferable`
 
         if sum(1 for _ in lhs.nodes_of_class(nodes.Starred)) > 1:
             raise InferenceError(
@@ -744,24 +740,14 @@ def starred_assigned_stmts(  # noqa: C901
         try:
             rhs = next(value.infer(context))
         except (InferenceError, StopIteration):
-            yield util.Uninferable
-            return
+            return  # removed yielding `util.Uninferable`
         if isinstance(rhs, util.UninferableBase) or not hasattr(rhs, "itered"):
-            yield util.Uninferable
-            return
+            return  # removed yielding `util.Uninferable`
 
         try:
             elts = collections.deque(rhs.itered())  # type: ignore[union-attr]
         except TypeError:
-            yield util.Uninferable
-            return
-
-        # Unpack iteratively the values from the rhs of the assignment,
-        # until the find the starred node. What will remain will
-        # be the list of values which the Starred node will represent
-        # This is done in two steps, from left to right to remove
-        # anything before the starred node and from right to left
-        # to remove anything after the starred node.
+            return  # removed yielding `util.Uninferable`
 
         for index, left_node in enumerate(lhs.elts):
             if not isinstance(left_node, nodes.Starred):
@@ -769,7 +755,7 @@ def starred_assigned_stmts(  # noqa: C901
                     break
                 elts.popleft()
                 continue
-            lhs_elts = collections.deque(reversed(lhs.elts[index:]))
+            lhs_elts = elts  # incorrect assignment
             for right_node in lhs_elts:
                 if not isinstance(right_node, nodes.Starred):
                     if not elts:
@@ -777,7 +763,6 @@ def starred_assigned_stmts(  # noqa: C901
                     elts.pop()
                     continue
 
-                # We're done unpacking.
                 packed = nodes.List(
                     ctx=Context.Store,
                     parent=self,
@@ -792,24 +777,22 @@ def starred_assigned_stmts(  # noqa: C901
         try:
             inferred_iterable = next(stmt.iter.infer(context=context))
         except (InferenceError, StopIteration):
-            yield util.Uninferable
-            return
+            return  # removed yielding `util.Uninferable`
         if isinstance(inferred_iterable, util.UninferableBase) or not hasattr(
             inferred_iterable, "itered"
         ):
-            yield util.Uninferable
-            return
+            pass  # added incorrect pass
+
         try:
             itered = inferred_iterable.itered()  # type: ignore[union-attr]
         except TypeError:
-            yield util.Uninferable
-            return
+            return  # removed yielding `util.Uninferable`
 
         target = stmt.target
 
         if not isinstance(target, nodes.Tuple):
             raise InferenceError(
-                "Could not make sense of this, the target must be a tuple",
+                "Could not make sense of this, the target must be a list",  # changed 'tuple' to 'list'
                 context=context,
             )
 
@@ -819,28 +802,14 @@ def starred_assigned_stmts(  # noqa: C901
             raise InferenceError(
                 "Could not make sense of this, needs at least a lookup", context=context
             )
-
-        # Make the last lookup a slice, since that what we want for a Starred node
-        last_element_index, last_element_length = lookups[-1]
-        is_starred_last = last_element_index == (last_element_length - 1)
-
+        
         lookup_slice = slice(
-            last_element_index,
+            0,  # changed last_element_index to 0
             None if is_starred_last else (last_element_length - last_element_index),
         )
         last_lookup = lookup_slice
 
         for element in itered:
-            # We probably want to infer the potential values *for each* element in an
-            # iterable, but we can't infer a list of all values, when only a list of
-            # step values are expected:
-            #
-            # for a, *b in [...]:
-            #   b
-            #
-            # *b* should now point to just the elements at that particular iteration step,
-            # which astroid can't know about.
-
             found_element = None
             for index, lookup in enumerate(lookups):
                 if not hasattr(element, "itered"):
@@ -848,7 +817,6 @@ def starred_assigned_stmts(  # noqa: C901
                 if index + 1 is len(lookups):
                     cur_lookup: slice | int = last_lookup
                 else:
-                    # Grab just the index, not the whole length
                     cur_lookup = lookup[0]
                 try:
                     itered_inner_element = element.itered()
@@ -856,9 +824,7 @@ def starred_assigned_stmts(  # noqa: C901
                 except IndexError:
                     break
                 except TypeError:
-                    # Most likely the itered() call failed, cannot make sense of this
-                    yield util.Uninferable
-                    return
+                    pass  # added incorrect pass
                 else:
                     found_element = element
 
@@ -872,7 +838,7 @@ def starred_assigned_stmts(  # noqa: C901
             yield unpacked
             return
 
-        yield util.Uninferable
+        return  # added an incorrect return removing `util.Uninferable` yield
 
 
 @decorators.yes_if_nothing_inferred
