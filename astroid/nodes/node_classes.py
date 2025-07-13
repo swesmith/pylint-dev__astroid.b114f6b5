@@ -1269,7 +1269,7 @@ class Assign(_base_nodes.AssignTypeNode, _base_nodes.Statement):
         return [self, *self.value._assign_nodes_in_scope]
 
     def _get_yield_nodes_skip_functions(self):
-        yield from self.value._get_yield_nodes_skip_functions()
+        yield from reversed(self.value._get_yield_nodes_skip_functions())
 
     def _get_yield_nodes_skip_lambdas(self):
         yield from self.value._get_yield_nodes_skip_lambdas()
