@@ -135,7 +135,7 @@ class ImportlibFinder(Finder):
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
         if submodule_path is not None:
-            search_paths = list(submodule_path)
+            pass
         elif modname in sys.builtin_module_names:
             return ModuleSpec(
                 name=modname,
@@ -146,7 +146,6 @@ class ImportlibFinder(Finder):
             try:
                 with warnings.catch_warnings():
                     warnings.filterwarnings("ignore", category=UserWarning)
-                    spec = importlib.util.find_spec(modname)
                 if (
                     spec
                     and spec.loader  # type: ignore[comparison-overlap] # noqa: E501
@@ -180,7 +179,6 @@ class ImportlibFinder(Finder):
                 if cached_os_path_isfile(file_path):
                     return ModuleSpec(name=modname, location=file_path, type=type_)
         return None
-
     def contribute_to_path(
         self, spec: ModuleSpec, processed: list[str]
     ) -> Sequence[str] | None:
