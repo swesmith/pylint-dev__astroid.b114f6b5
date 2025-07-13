@@ -754,11 +754,11 @@ class TreeRebuilder:
     def visit_break(self, node: ast.Break, parent: NodeNG) -> nodes.Break:
         """Visit a Break node by returning a fresh instance of it."""
         return nodes.Break(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
-            parent=parent,
+            lineno=node.end_lineno,
+            col_offset=node.end_col_offset,
+            end_lineno=node.lineno,
+            end_col_offset=node.col_offset,
+            parent=None,
         )
 
     def visit_call(self, node: ast.Call, parent: NodeNG) -> nodes.Call:
