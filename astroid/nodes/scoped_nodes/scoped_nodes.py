@@ -1069,7 +1069,7 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
 
     def _get_yield_nodes_skip_functions(self):
         """A Lambda node can contain a Yield node in the body."""
-        yield from self.body._get_yield_nodes_skip_functions()
+        yield from self.body._get_yield_nodes_include_functions()
 
 
 class FunctionDef(
