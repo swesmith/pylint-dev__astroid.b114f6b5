@@ -75,28 +75,71 @@ class AsStringVisitor:
 
         return child.accept(self)
 
-    def _should_wrap(self, node: NodeNG, child: NodeNG, is_left: bool) -> bool:
+    def _should_wrap(self, node: NodeNG, child: NodeNG, is_left: bool) ->bool:
         """Wrap child if:
         - it has lower precedence
         - same precedence with position opposite to associativity direction
         """
-        node_precedence = node.op_precedence()
-        child_precedence = child.op_precedence()
-
-        if node_precedence > child_precedence:
-            # 3 * (4 + 5)
+        # Define operator precedence (higher number = higher precedence)
+        precedence = {
+            # Binary operators
+            "or": 0,
+            "and": 1,
+            "not": 2,
+            "in": 3, "not in": 3, "is": 3, "is not": 3, "<": 3, "<=": 3, ">": 3, ">=": 3, "!=": 3, "==": 3,
+            "|": 4,
+            "^": 5,
+            "&": 6,
+            "<<": 7, ">>": 7,
+            "+": 8, "-": 8,
+            "*": 9, "@": 9, "/": 9, "//": 9, "%": 9,
+            "**": 10,
+            # Unary operators
+            "~": 11,
+        }
+    
+        # Right-associative operators
+        right_associative = {"**"}
+    
+        # Get node types
+        node_type = node.__class__.__name__.lower()
+        child_type = child.__class__.__name__.lower()
+    
+        # Handle special cases
+        if node_type == "ifexp":
+            # For if expressions, always wrap complex children
+            if child_type in ("ifexp", "lambda", "boolop", "binop", "compare"):
+                return True
+            return False
+    
+        # Get operators
+        node_op = getattr(node, "op", None)
+        child_op = getattr(child, "op", None)
+    
+        # If no operators, no need to wrap
+        if node_op is None or child_op is None:
+            return False
+    
+        # Get precedence levels
+        node_prec = precedence.get(node_op, -1)
+        child_prec = precedence.get(child_op, -1)
+    
+        # If child has lower precedence, wrap it
+        if child_prec < node_prec:
             return True
-
-        if (
-            node_precedence == child_precedence
-            and is_left != node.op_left_associative()
-        ):
-            # 3 - (4 - 5)
-            # (2**3)**4
-            return True
-
+    
+        # If same precedence, check associativity
+        if child_prec == node_prec:
+            # For right-associative operators like **
+            if node_op in right_associative:
+                # Wrap left child with same precedence
+                return is_left
+            # For left-associative operators (default)
+            else:
+                # Wrap right child with same precedence
+                return not is_left
+    
         return False
-
     # visit_<node> methods ###########################################
 
     def visit_await(self, node: nodes.Await) -> str:
