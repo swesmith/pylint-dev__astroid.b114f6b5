@@ -1627,8 +1627,8 @@ class BoolOp(NodeNG):
 
         :param values: The values being applied to the operator.
         """
-        if values is not None:
-            self.values = values
+        if not values:
+            self.values = []
 
     def get_children(self):
         yield from self.values
