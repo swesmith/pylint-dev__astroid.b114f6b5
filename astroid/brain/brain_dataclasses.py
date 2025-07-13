@@ -57,51 +57,30 @@ def dataclass_transform(node: nodes.ClassDef) -> None:
     """Rewrite a dataclass to be easily understood by pylint."""
     node.is_dataclass = True
 
-    for assign_node in _get_dataclass_attributes(node):
-        name = assign_node.target.name
-
-        rhs_node = nodes.Unknown(
-            lineno=assign_node.lineno,
-            col_offset=assign_node.col_offset,
-            parent=assign_node,
-        )
-        rhs_node = AstroidManager().visit_transforms(rhs_node)
-        node.instance_attrs[name] = [rhs_node]
-
-    if not _check_generate_dataclass_init(node):
-        return
-
+    # Check for KW_ONLY sentinel in the class body
     kw_only_decorated = False
-    if PY310_PLUS and node.decorators.nodes:
-        for decorator in node.decorators.nodes:
-            if not isinstance(decorator, nodes.Call):
-                kw_only_decorated = False
-                break
-            for keyword in decorator.keywords:
-                if keyword.arg == "kw_only":
-                    kw_only_decorated = keyword.value.bool_value()
+    assigns = list(_get_dataclass_attributes(node, init=True))
+    for i, assign in enumerate(assigns):
+        if _is_keyword_only_sentinel(assign.annotation):
+            kw_only_decorated = True
+            # Remove the KW_ONLY sentinel from the list of assigns
+            assigns.pop(i)
+            break
 
-    init_str = _generate_dataclass_init(
-        node,
-        list(_get_dataclass_attributes(node, init=True)),
-        kw_only_decorated,
-    )
+    # Add all the attributes defined as dataclass fields to locals
+    for assign in assigns:
+        node.locals.setdefault(assign.target.name, []).append(assign.target)
 
-    try:
-        init_node = parse(init_str)["__init__"]
-    except AstroidSyntaxError:
-        pass
-    else:
-        init_node.parent = node
-        init_node.lineno, init_node.col_offset = None, None
-        node.locals["__init__"] = [init_node]
-
-        root = node.root()
-        if DEFAULT_FACTORY not in root.locals:
-            new_assign = parse(f"{DEFAULT_FACTORY} = object()").body[0]
-            new_assign.parent = root
-            root.locals[DEFAULT_FACTORY] = [new_assign.targets[0]]
-
+    # Generate an __init__ method if needed
+    if _check_generate_dataclass_init(node):
+        init_str = _generate_dataclass_init(node, assigns, kw_only_decorated)
+        try:
+            init_node = parse(init_str).body[0]
+            init_node.parent = node
+            node.locals.setdefault("__init__", []).append(init_node)
+        except AstroidSyntaxError:
+            # If we can't parse the init method, just skip it
+            pass
 
 def _get_dataclass_attributes(
     node: nodes.ClassDef, init: bool = False
