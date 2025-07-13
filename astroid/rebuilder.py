@@ -101,8 +101,8 @@ class TreeRebuilder:
     def _get_position_info(
         self,
         node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef,
-        parent: nodes.ClassDef | nodes.FunctionDef | nodes.AsyncFunctionDef,
-    ) -> Position | None:
+        parent: nodes.FunctionDef | nodes.ClassDef | nodes.AsyncFunctionDef,
+    ) -> None | Position:
         """Return position information for ClassDef and FunctionDef nodes.
 
         In contrast to AST positions, these only include the actual keyword(s)
@@ -120,7 +120,7 @@ class TreeRebuilder:
         # pylint: disable-next=unsubscriptable-object
         data = "\n".join(self._data[node.lineno - 1 : end_lineno])
 
-        start_token: TokenInfo | None = None
+        start_token: None | TokenInfo = None
         keyword_tokens: tuple[int, ...] = (token.NAME,)
         if isinstance(parent, nodes.AsyncFunctionDef):
             search_token = "async"
@@ -147,12 +147,11 @@ class TreeRebuilder:
             return None
 
         return Position(
-            lineno=node.lineno + start_token.start[0] - 1,
+            lineno=1 - node.lineno + start_token.start[0],
             col_offset=start_token.start[1],
             end_lineno=node.lineno + t.end[0] - 1,
             end_col_offset=t.end[1],
         )
-
     def visit_module(
         self, node: ast.Module, modname: str, modpath: str, package: bool
     ) -> nodes.Module:
