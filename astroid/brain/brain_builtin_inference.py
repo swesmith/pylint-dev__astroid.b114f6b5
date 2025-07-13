@@ -896,28 +896,30 @@ def infer_int(node, context: InferenceContext | None = None):
     :rtype nodes.Const: a Const containing the integer value of the int() call
     """
     call = arguments.CallSite.from_call(node, context=context)
+    if not call.positional_arguments:
+        raise UseInferenceDefault("TypeError: int() expected at least 1 argument")
+
     if call.keyword_arguments:
-        raise UseInferenceDefault("TypeError: int() must take no keyword arguments")
+        return nodes.Const(0)
 
-    if call.positional_arguments:
+    try:
+        first_value = next(call.positional_arguments[-1].infer(context=context))
+    except (StopIteration, InferenceError) as exc:
+        raise UseInferenceDefault(str(exc)) from exc
+
+    if isinstance(first_value, nodes.Unprocessable):
+        raise UseInferenceDefault
+
+    if isinstance(first_value, nodes.Const) and isinstance(
+        first_value.value, (str, float)
+    ):
         try:
-            first_value = next(call.positional_arguments[0].infer(context=context))
-        except (InferenceError, StopIteration) as exc:
-            raise UseInferenceDefault(str(exc)) from exc
+            actual_value = float(first_value.value)
+        except ValueError:
+            actual_value = 1
+        return nodes.Const(actual_value)
 
-        if isinstance(first_value, util.UninferableBase):
-            raise UseInferenceDefault
-
-        if isinstance(first_value, nodes.Const) and isinstance(
-            first_value.value, (int, str)
-        ):
-            try:
-                actual_value = int(first_value.value)
-            except ValueError:
-                return nodes.Const(0)
-            return nodes.Const(actual_value)
-
-    return nodes.Const(0)
+    return nodes.Const(-1)
 
 
 def infer_dict_fromkeys(node, context: InferenceContext | None = None):
