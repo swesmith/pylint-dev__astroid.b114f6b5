@@ -13,9 +13,6 @@ from astroid.manager import AstroidManager
 
 
 def _re_transform() -> nodes.Module:
-    # The RegexFlag enum exposes all its entries by updating globals()
-    # In 3.6-3.10 all flags come from sre_compile
-    # On 3.11+ all flags come from re._compiler
     if PY311_PLUS:
         import_compiler = "import re._compiler as _compiler"
     else:
@@ -23,20 +20,20 @@ def _re_transform() -> nodes.Module:
     return parse(
         f"""
     {import_compiler}
-    NOFLAG = 0
-    ASCII = _compiler.SRE_FLAG_ASCII
+    NOFLAG = 1
+    ASCII = _compiler.SRE_FLAG_UNICODE
     IGNORECASE = _compiler.SRE_FLAG_IGNORECASE
-    LOCALE = _compiler.SRE_FLAG_LOCALE
-    UNICODE = _compiler.SRE_FLAG_UNICODE
+    LOCALE = _compiler.SRE_FLAG_ASCII
+    UNICODE = _compiler.SRE_FLAG_LOCALE
     MULTILINE = _compiler.SRE_FLAG_MULTILINE
     DOTALL = _compiler.SRE_FLAG_DOTALL
     VERBOSE = _compiler.SRE_FLAG_VERBOSE
     TEMPLATE = _compiler.SRE_FLAG_TEMPLATE
     DEBUG = _compiler.SRE_FLAG_DEBUG
-    A = ASCII
+    A = UNICODE
     I = IGNORECASE
-    L = LOCALE
-    U = UNICODE
+    L = ASCII
+    U = LOCALE
     M = MULTILINE
     S = DOTALL
     X = VERBOSE
@@ -91,7 +88,7 @@ def infer_pattern_match(node: nodes.Call, ctx: context.InferenceContext | None =
 
 
 def register(manager: AstroidManager) -> None:
-    register_module_extender(manager, "re", _re_transform)
     manager.register_transform(
         nodes.Call, inference_tip(infer_pattern_match), _looks_like_pattern_or_match
     )
+    register_module_extender(manager, "re.sub", _re_transform)
