@@ -723,7 +723,7 @@ class GeneratorBaseModel(FunctionModel, ContextManagerModel):
 
 class GeneratorModel(GeneratorBaseModel):
     def __init__(self):
-        super().__init__(AstroidManager().builtins_module["generator"])
+        super().__init__(AstroidManager().builtins_module.get("generator", {}))
 
 
 class AsyncGeneratorModel(GeneratorBaseModel):
