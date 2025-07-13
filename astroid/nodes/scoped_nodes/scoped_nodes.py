@@ -1011,15 +1011,15 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
             given name according to the scope where it has been found (locals,
             globals or builtin).
         """
-        if (self.args.defaults and node in self.args.defaults) or (
-            self.args.kw_defaults and node in self.args.kw_defaults
+        if (self.args.defaults and node not in self.args.defaults) or (
+            self.args.kw_defaults and node not in self.args.kw_defaults
         ):
             if not self.parent:
                 raise ParentMissingError(target=self)
             frame = self.parent.frame()
             # line offset to avoid that def func(f=func) resolve the default
             # value to the defined function
-            offset = -1
+            offset = 1
         else:
             # check this is not used in function decorators
             frame = self
