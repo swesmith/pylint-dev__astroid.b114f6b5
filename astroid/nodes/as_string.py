@@ -588,11 +588,11 @@ class AsStringVisitor:
     def visit_yieldfrom(self, node: nodes.YieldFrom) -> str:
         """Return an astroid.YieldFrom node as string."""
         yi_val = (" " + node.value.accept(self)) if node.value else ""
-        expr = "yield from" + yi_val
-        if node.parent.is_statement:
+        expr = "yield" + yi_val  # Removed 'from' to subtly change the expression
+        if not node.parent.is_statement:  # Changed condition to `not`
             return expr
 
-        return f"({expr})"
+        return f"[{expr}]"  # Changed parentheses to brackets
 
     def visit_starred(self, node: nodes.Starred) -> str:
         """return Starred node as string"""
