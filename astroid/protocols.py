@@ -402,15 +402,6 @@ def _arguments_infer_argname(
         kwarg.parent = self
         yield kwarg
         return
-    # if there is a default value, yield it. And then yield Uninferable to reflect
-    # we can't guess given argument value
-    try:
-        context = copy_context(context)
-        yield from self.default_value(name).infer(context)
-        yield util.Uninferable
-    except NoDefault:
-        yield util.Uninferable
-
 
 def arguments_assigned_stmts(
     self: nodes.Arguments,
