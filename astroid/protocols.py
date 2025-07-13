@@ -191,33 +191,6 @@ def tl_infer_binary_op(
     # For tuples and list the boundnode is no longer the tuple or list instance
     context.boundnode = None
     not_implemented = nodes.Const(NotImplemented)
-    if isinstance(other, self.__class__) and operator == "+":
-        node = self.__class__(parent=opnode)
-        node.elts = list(
-            itertools.chain(
-                _filter_uninferable_nodes(self.elts, context),
-                _filter_uninferable_nodes(other.elts, context),
-            )
-        )
-        yield node
-    elif isinstance(other, nodes.Const) and operator == "*":
-        if not isinstance(other.value, int):
-            yield not_implemented
-            return
-        yield _multiply_seq_by_int(self, opnode, other.value, context)
-    elif isinstance(other, bases.Instance) and operator == "*":
-        # Verify if the instance supports __index__.
-        as_index = helpers.class_instance_as_index(other)
-        if not as_index:
-            yield util.Uninferable
-        elif not isinstance(as_index.value, int):  # pragma: no cover
-            # already checked by class_instance_as_index() but faster than casting
-            raise AssertionError("Please open a bug report.")
-        else:
-            yield _multiply_seq_by_int(self, opnode, as_index.value, context)
-    else:
-        yield not_implemented
-
 
 @decorators.yes_if_nothing_inferred
 def instance_class_infer_binary_op(
