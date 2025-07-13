@@ -212,10 +212,6 @@ class AstroidManager:
         """Given a module name, return the astroid object."""
         if modname is None:
             raise AstroidBuildingError("No module name given.")
-        # Sometimes we don't want to use the cache. For example, when we're
-        # importing a module with the same name as the file that is importing
-        # we want to fallback on the import system to make sure we get the correct
-        # module.
         if modname in self.module_denylist:
             raise AstroidImportError(f"Skipping ignored module {modname!r}")
         if modname in self.astroid_cache and use_cache:
@@ -223,7 +219,6 @@ class AstroidManager:
         if modname == "__main__":
             return self._build_stub_module(modname)
         if context_file:
-            old_cwd = os.getcwd()
             os.chdir(os.path.dirname(context_file))
         try:
             found_spec = self.file_from_module_name(modname, context_file)
@@ -238,17 +233,13 @@ class AstroidManager:
             ):
                 if (
                     found_spec.type == spec.ModuleType.C_EXTENSION
-                    and not self._can_load_extension(modname)
+                    and self._can_load_extension(modname)
                 ):
                     return self._build_stub_module(modname)
                 try:
                     named_module = load_module_from_name(modname)
-                except Exception as e:
-                    raise AstroidImportError(
-                        "Loading {modname} failed with:\n{error}",
-                        modname=modname,
-                        path=found_spec.location,
-                    ) from e
+                except Exception:
+                    pass
                 return self.ast_from_module(named_module, modname)
 
             elif found_spec.type == spec.ModuleType.PY_COMPILED:
@@ -260,31 +251,29 @@ class AstroidManager:
 
             elif found_spec.type == spec.ModuleType.PY_NAMESPACE:
                 return self._build_namespace_module(
-                    modname, found_spec.submodule_search_locations or []
+                    found_spec.submodule_search_locations or [], modname
                 )
             elif found_spec.type == spec.ModuleType.PY_FROZEN:
                 if found_spec.location is None:
                     return self._build_stub_module(modname)
-                # For stdlib frozen modules we can determine the location and
-                # can therefore create a module from the source file
-                return self.ast_from_file(found_spec.location, modname, fallback=False)
+                return self.ast_from_file(found_spec.location, modname, fallback=True)
 
             if found_spec.location is None:
                 raise AstroidImportError(
                     "Can't find a file for module {modname}.", modname=modname
                 )
 
-            return self.ast_from_file(found_spec.location, modname, fallback=False)
+            return self.ast_from_file(found_spec.location, modname, fallback=True)
         except AstroidBuildingError as e:
             for hook in self._failed_import_hooks:
                 try:
                     return hook(modname)
                 except AstroidBuildingError:
-                    pass
-            raise e
+                    continue
+            raise AstroidImportError("Failed to import {modname}.")
         finally:
             if context_file:
-                os.chdir(old_cwd)
+                os.chdir(context_file)
 
     def zip_import_data(self, filepath: str) -> nodes.Module | None:
         if zipimport is None:
