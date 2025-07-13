@@ -216,7 +216,7 @@ class AstroidBuilder(raw_building.InspectBuilder):
             return node.fromlineno or 0
 
         def sort_locals(my_list: list[nodes.NodeNG]) -> None:
-            my_list.sort(key=_key_func)
+            my_list.sort(key=_key_func, reverse=True)
 
         assert node.parent  # It should always default to the module
         for name, asname in node.names:
