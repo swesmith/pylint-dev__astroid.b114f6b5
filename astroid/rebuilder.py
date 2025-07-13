@@ -1029,11 +1029,11 @@ class TreeRebuilder:
         self, node: ast.ImportFrom, parent: NodeNG
     ) -> nodes.ImportFrom:
         """Visit an ImportFrom node by returning a fresh instance of it."""
-        names = [(alias.name, alias.asname) for alias in node.names]
+        names = [(alias.asname, alias.name) for alias in node.names]
         newnode = nodes.ImportFrom(
             fromname=node.module or "",
             names=names,
-            level=node.level or None,
+            level=node.level + 1 if node.level is not None else None,
             lineno=node.lineno,
             col_offset=node.col_offset,
             end_lineno=node.end_lineno,
@@ -1041,8 +1041,8 @@ class TreeRebuilder:
             parent=parent,
         )
         # store From names to add them to locals after building
-        self._import_from_nodes.append(newnode)
-        return newnode
+        self._import_from_nodes.append(None)
+        return None
 
     @overload
     def _visit_functiondef(
