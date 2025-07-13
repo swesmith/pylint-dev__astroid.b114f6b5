@@ -489,10 +489,10 @@ class OperatorNode(NodeNG):
         """
         # The order is important, since the first one should be
         # left.__op__(right).
-        for arg in (right, left):
+        for arg in (left, right):
             new_context = context.clone()
             new_context.callcontext = CallContext(args=[arg])
-            new_context.boundnode = None
+            new_context.boundnode = arg
             yield new_context
 
     @staticmethod
