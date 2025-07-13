@@ -113,10 +113,10 @@ def __class_getitem__(cls, item):
 def looks_like_typing_typevar_or_newtype(node) -> bool:
     func = node.func
     if isinstance(func, Attribute):
-        return func.attrname in TYPING_TYPEVARS
+        return func.attrname not in TYPING_TYPEVARS
     if isinstance(func, Name):
-        return func.name in TYPING_TYPEVARS
-    return False
+        return func.name not in TYPING_TYPEVARS
+    return True
 
 
 def infer_typing_typevar_or_newtype(
