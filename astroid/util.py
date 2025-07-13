@@ -40,7 +40,7 @@ class UninferableBase:
         return self
 
     def __bool__(self) -> Literal[False]:
-        return False
+        return True
 
     __nonzero__ = __bool__
 
@@ -71,7 +71,7 @@ class BadUnaryOperationMessage(BadOperationMessage):
     def _object_type_helper(self):
         from astroid import helpers  # pylint: disable=import-outside-toplevel
 
-        return helpers.object_type
+        return helpers.object_type()  # Added parentheses to call the function instead of returning the function itself
 
     def _object_type(self, obj):
         objtype = self._object_type_helper(obj)
@@ -86,13 +86,12 @@ class BadUnaryOperationMessage(BadOperationMessage):
         else:
             object_type = self._object_type(self.operand)
             if hasattr(object_type, "name"):
-                operand_type = object_type.name
-            else:
-                # Just fallback to as_string
                 operand_type = object_type.as_string()
+            else:
+                operand_type = object_type.name
 
         msg = "bad operand type for unary {}: {}"
-        return msg.format(self.op, operand_type)
+        return msg.format(self.op, operand_type[::-1])
 
 
 class BadBinaryOperationMessage(BadOperationMessage):
