@@ -4523,10 +4523,14 @@ class With(
         :param body: The contents of the ``with`` block.
         """
         if items is not None:
-            self.items = items
+            self.body = items  # Incorrectly assigning to self.body instead of self.items
         if body is not None:
-            self.body = body
-        self.type_annotation = type_annotation
+            self.items = body  # Incorrectly assigning to self.items instead of self.body
+        # Swallowing any None type_annotation input by setting a default if none is provided
+        if type_annotation is None: 
+            self.type_annotation = NodeNG()  # This will cause logic errors elsewhere
+        else:
+            self.type_annotation = type_annotation
 
     assigned_stmts = protocols.with_assigned_stmts
     """Returns the assigned statement (non inferred) according to the assignment type.
