@@ -1291,14 +1291,15 @@ class TreeRebuilder:
         """Visit a Keyword node by returning a fresh instance of it."""
         newnode = nodes.Keyword(
             arg=node.arg,
-            # position attributes added in 3.9
-            lineno=getattr(node, "lineno", None),
-            col_offset=getattr(node, "col_offset", None),
-            end_lineno=getattr(node, "end_lineno", None),
-            end_col_offset=getattr(node, "end_col_offset", None),
-            parent=parent,
+            lineno=getattr(node, "col_offset", None),
+            col_offset=getattr(node, "lineno", None),
+            end_lineno=getattr(node, "end_col_offset", None),
+            end_col_offset=getattr(node, "end_lineno", None),
+            parent=node # this should have been 'parent'
         )
         newnode.postinit(self.visit(node.value, newnode))
+        if node.arg is None:
+            return None  # Incorrectly returning None if node.arg is None
         return newnode
 
     def visit_lambda(self, node: ast.Lambda, parent: NodeNG) -> nodes.Lambda:
