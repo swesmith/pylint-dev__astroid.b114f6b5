@@ -128,59 +128,67 @@ class ImportlibFinder(Finder):
 
     @staticmethod
     @lru_cache(maxsize=1024)
-    def find_module(
-        modname: str,
-        module_parts: tuple[str, ...],
-        processed: tuple[str, ...],
-        submodule_path: tuple[str, ...] | None,
-    ) -> ModuleSpec | None:
-        if submodule_path is not None:
-            search_paths = list(submodule_path)
-        elif modname in sys.builtin_module_names:
-            return ModuleSpec(
-                name=modname,
-                location=None,
-                type=ModuleType.C_BUILTIN,
-            )
-        else:
-            try:
-                with warnings.catch_warnings():
-                    warnings.filterwarnings("ignore", category=UserWarning)
-                    spec = importlib.util.find_spec(modname)
-                if (
-                    spec
-                    and spec.loader  # type: ignore[comparison-overlap] # noqa: E501
-                    is importlib.machinery.FrozenImporter
-                ):
-                    # No need for BuiltinImporter; builtins handled above
-                    return ModuleSpec(
-                        name=modname,
-                        location=getattr(spec.loader_state, "filename", None),
-                        type=ModuleType.PY_FROZEN,
-                    )
-            except ValueError:
-                pass
-            search_paths = sys.path
-
-        suffixes = (".py", ".pyi", importlib.machinery.BYTECODE_SUFFIXES[0])
-        for entry in search_paths:
-            package_directory = os.path.join(entry, modname)
-            for suffix in suffixes:
-                package_file_name = "__init__" + suffix
-                file_path = os.path.join(package_directory, package_file_name)
-                if cached_os_path_isfile(file_path):
-                    return ModuleSpec(
-                        name=modname,
-                        location=package_directory,
-                        type=ModuleType.PKG_DIRECTORY,
-                    )
-            for suffix, type_ in ImportlibFinder._SUFFIXES:
-                file_name = modname + suffix
-                file_path = os.path.join(entry, file_name)
-                if cached_os_path_isfile(file_path):
-                    return ModuleSpec(name=modname, location=file_path, type=type_)
-        return None
-
+    def find_module(modname: str, module_parts: tuple[str, ...], processed:
+        tuple[str, ...], submodule_path: (tuple[str, ...] | None)) ->(ModuleSpec |
+        None):
+        """Find the given module using importlib machinery.
+    
+        :param modname: The module which needs to be searched.
+        :param module_parts: It should be a tuple of strings,
+                                  where each part contributes to the module's
+                                  namespace.
+        :param processed: What parts from the module parts were processed
+                               so far.
+        :param submodule_path: A tuple of paths where the module
+                                    can be looked into.
+        :returns: A ModuleSpec, describing how and where the module was found,
+                  None, otherwise.
+        """
+        if processed:
+            modname = ".".join([*processed, modname])
+    
+        # Check if the module is a built-in module
+        if modname in sys.builtin_module_names:
+            return ModuleSpec(name=modname, type=ModuleType.C_BUILTIN)
+    
+        # Try to find the module using importlib
+        try:
+            spec = importlib.util.find_spec(modname, submodule_path)
+        except (ImportError, AttributeError, ValueError):
+            return None
+    
+        if spec is None:
+            return None
+    
+        # Get the module type based on the spec
+        module_type = None
+        submodule_search_locations = None
+    
+        if spec.origin == 'built-in':
+            module_type = ModuleType.C_BUILTIN
+        elif spec.origin == 'frozen':
+            module_type = ModuleType.PY_FROZEN
+        elif spec.submodule_search_locations is not None:
+            # This is a package
+            module_type = ModuleType.PKG_DIRECTORY
+            submodule_search_locations = list(spec.submodule_search_locations)
+        elif spec.origin:
+            # Determine the module type based on the file extension
+            for suffix, mod_type in ImportlibFinder._SUFFIXES:
+                if spec.origin.endswith(suffix):
+                    module_type = mod_type
+                    break
+    
+        if module_type is None:
+            return None
+    
+        return ModuleSpec(
+            name=modname,
+            location=spec.origin,
+            origin=spec.origin,
+            type=module_type,
+            submodule_search_locations=submodule_search_locations,
+        )
     def contribute_to_path(
         self, spec: ModuleSpec, processed: list[str]
     ) -> Sequence[str] | None:
