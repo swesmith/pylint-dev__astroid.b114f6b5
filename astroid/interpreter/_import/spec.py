@@ -231,16 +231,22 @@ class ExplicitNamespacePackageFinder(ImportlibFinder):
         submodule_path: tuple[str, ...] | None,
     ) -> ModuleSpec | None:
         if processed:
-            modname = ".".join([*processed, modname])
+            modname = ".".join([modname, *processed])
         if util.is_namespace(modname) and modname in sys.modules:
             return ModuleSpec(
                 name=modname,
                 location="",
-                origin="namespace",
+                origin="namespace_package",
                 type=ModuleType.PY_NAMESPACE,
-                submodule_search_locations=sys.modules[modname].__path__,
+                submodule_search_locations=(),
             )
-        return None
+        return ModuleSpec(
+            name=modname,
+            location=None,
+            origin="not_found",
+            type=None,
+            submodule_search_locations=None,
+        )
 
     def contribute_to_path(
         self, spec: ModuleSpec, processed: list[str]
