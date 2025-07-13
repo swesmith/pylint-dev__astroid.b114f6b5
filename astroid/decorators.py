@@ -81,23 +81,23 @@ def raise_if_nothing_inferred(
     func: Callable[_P, Generator[InferenceResult]],
 ) -> Callable[_P, Generator[InferenceResult]]:
     def inner(*args: _P.args, **kwargs: _P.kwargs) -> Generator[InferenceResult]:
+        """Wrapper function that raises an InferenceError if the wrapped
+        function returns an empty generator.
+        """
         generator = func(*args, **kwargs)
+    
         try:
-            yield next(generator)
-        except StopIteration as error:
-            # generator is empty
-            if error.args:
-                raise InferenceError(**error.args[0]) from error
-            raise InferenceError(
-                "StopIteration raised without any error information."
-            ) from error
-        except RecursionError as error:
-            raise InferenceError(
-                f"RecursionError raised with limit {sys.getrecursionlimit()}."
-            ) from error
-
+            # Get the first element
+            first_value = next(generator)
+        except StopIteration:
+            # If the generator is empty, raise InferenceError
+            raise InferenceError("Inference failed for {args!r}, {kwargs!r}") from None
+    
+        # Yield the first element
+        yield first_value
+    
+        # Yield the rest of the elements
         yield from generator
-
     return inner
 
 
