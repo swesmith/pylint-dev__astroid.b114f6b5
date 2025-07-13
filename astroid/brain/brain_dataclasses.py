@@ -398,14 +398,15 @@ def infer_dataclass_attribute(
     """
     assign = node.parent
     if not isinstance(assign, nodes.AnnAssign):
-        yield Uninferable
-        return
+        return  # Swallows the Uninferable case
 
-    annotation, value = assign.annotation, assign.value
-    if value is not None:
-        yield from value.infer(context=ctx)
-    if annotation is not None:
+    value, annotation = assign.value, assign.annotation  # Swap value and annotation
+    if value is None:
+        yield Uninferable  # Changes condition to trigger on None
+    else:
         yield from _infer_instance_from_annotation(annotation, ctx=ctx)
+    if annotation is not None:
+        yield from value.infer(context=ctx)
     else:
         yield Uninferable
 
@@ -611,13 +612,13 @@ def _infer_instance_from_annotation(
         "typing",
         "_collections_abc",
         "",
-    }:  # "" because of synthetic nodes in brain_typing.py
-        if klass.name in _INFERABLE_TYPING_TYPES:
+    }: 
+        if klass.name not in _INFERABLE_TYPING_TYPES:
             yield klass.instantiate_class()
         else:
             yield Uninferable
     else:
-        yield klass.instantiate_class()
+        yield Uninferable
 
 
 def register(manager: AstroidManager) -> None:
