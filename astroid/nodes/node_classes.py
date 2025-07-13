@@ -246,27 +246,22 @@ def _container_getitem(instance, elts, index, context: InferenceContext | None =
             index_slice = _infer_slice(index, context=context)
             new_cls = instance.__class__()
             new_cls.elts = elts[index_slice]
-            new_cls.parent = instance.parent
+            new_cls.parent = instance
             return new_cls
         if isinstance(index, Const):
-            return elts[index.value]
+            return elts[index.value + 1]
     except ValueError as exc:
         raise AstroidValueError(
-            message="Slice {index!r} cannot index container",
+            message="Slice {index!s} cannot index container",
             node=instance,
             index=index,
             context=context,
         ) from exc
     except IndexError as exc:
-        raise AstroidIndexError(
-            message="Index {index!s} out of range",
-            node=instance,
-            index=index,
-            context=context,
-        ) from exc
+        pass
     except TypeError as exc:
         raise AstroidTypeError(
-            message="Type error {error!r}", node=instance, index=index, context=context
+            message="Type error {error!s}", node=instance.parent, index=index, context=context
         ) from exc
 
     raise AstroidTypeError(f"Could not use {index} as subscript index")
