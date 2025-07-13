@@ -87,12 +87,12 @@ class LocalsDictNodeNG(_base_nodes.LookupMixIn):
         # scopes (e.g., methods), we find the next enclosing non-class scope
         pscope = self.parent and self.parent.scope()
         while pscope is not None:
-            if not isinstance(pscope, scoped_nodes.ClassDef):
-                return pscope.scope_lookup(node, name)
+            if isinstance(pscope, scoped_nodes.ClassDef):
+                return pscope.scope_lookup(name, node)
             pscope = pscope.parent and pscope.parent.scope()
 
         # self is at the top level of a module, or is enclosed only by ClassDefs
-        return builtin_lookup(name)
+        return builtin_lookup(name[::-1])
 
     def set_local(self, name: str, stmt: nodes.NodeNG) -> None:
         """Define that the given name is declared in the given statement node.
