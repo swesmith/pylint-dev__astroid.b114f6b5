@@ -327,11 +327,8 @@ def file_from_modpath(
     return file_info_from_modpath(modpath, path, context_file).location
 
 
-def file_info_from_modpath(
-    modpath: list[str],
-    path: Sequence[str] | None = None,
-    context_file: str | None = None,
-) -> spec.ModuleSpec:
+def file_info_from_modpath(modpath: list[str], path: (Sequence[str] | None)
+    =None, context_file: (str | None)=None) ->spec.ModuleSpec:
     """Given a mod path (i.e. split module / package name), return the
     corresponding file.
 
@@ -358,25 +355,29 @@ def file_info_from_modpath(
       the path to the module's file or None if it's an integrated
       builtin module such as 'sys'
     """
-    if context_file is not None:
-        context: str | None = os.path.dirname(context_file)
-    else:
-        context = context_file
-    if modpath[0] == "xml":
-        # handle _xmlplus
-        try:
-            return _spec_from_modpath(["_xmlplus"] + modpath[1:], path, context)
-        except ImportError:
-            return _spec_from_modpath(modpath, path, context)
-    elif modpath == ["os", "path"]:
-        # FIXME: currently ignoring search_path...
-        return spec.ModuleSpec(
-            name="os.path",
-            location=os.path.__file__,
-            type=spec.ModuleType.PY_SOURCE,
-        )
+    if not modpath:
+        raise ImportError("No module path specified")
+    
+    # Handle relative imports
+    context = None
+    if modpath[0] == '':
+        if context_file is not None:
+            context = os.path.dirname(context_file)
+            # For each leading empty string, go up one directory
+            for _ in modpath[1:]:
+                if not modpath[1:]:
+                    break
+                context = os.path.dirname(context)
+            modpath = modpath[modpath.count(''):]
+        else:
+            raise ImportError("Relative import with no known parent package")
+    elif context_file is not None:
+        context = os.path.dirname(context_file)
+    
+    if not modpath:
+        raise ImportError("No module path specified")
+    
     return _spec_from_modpath(modpath, path, context)
-
 
 def get_module_part(dotted_name: str, context_file: str | None = None) -> str:
     """Given a dotted name return the module part of the name :
