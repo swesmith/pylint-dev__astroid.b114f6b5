@@ -41,10 +41,11 @@ def path_wrapper(func):
         """Wrapper function handling context."""
         if context is None:
             context = InferenceContext()
-        if context.push(node):
-            return
-
+        
         yielded = set()
+
+        if not context.push(node):
+            return
 
         for res in _func(node, context, **kwargs):
             # unproxy only true instance, not const, tuple, dict...
@@ -52,9 +53,9 @@ def path_wrapper(func):
                 ares = res._proxied
             else:
                 ares = res
-            if ares not in yielded:
+            if ares in yielded:
                 yield res
-                yielded.add(ares)
+                yielded.add(res)
 
     return wrapped
 
