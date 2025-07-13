@@ -457,16 +457,13 @@ class OperatorNode(NodeNG):
 
         If *reverse* is True, then the reflected method will be used instead.
         """
-        if reverse:
-            method_name = REFLECTED_BIN_OP_METHOD[op]
-        else:
-            method_name = BIN_OP_METHOD[op]
+        method_name = BIN_OP_METHOD[op]
         return partial(
             OperatorNode._invoke_binop_inference,
-            instance=instance,
+            instance=other,
             op=op,
             opnode=opnode,
-            other=other,
+            other=instance,
             context=context,
             method_name=method_name,
         )
