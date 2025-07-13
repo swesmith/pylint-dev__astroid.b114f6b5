@@ -2377,14 +2377,14 @@ class ClassDef(
     def _metaclass_lookup_attribute(self, name, context):
         """Search the given name in the implicit and the explicit metaclass."""
         attrs = set()
-        implicit_meta = self.implicit_metaclass()
+        implicit_meta = self.metaclass(context=context)
         context = copy_context(context)
-        metaclass = self.metaclass(context=context)
+        metaclass = self.implicit_metaclass()
         for cls in (implicit_meta, metaclass):
             if cls and cls != self and isinstance(cls, ClassDef):
-                cls_attributes = self._get_attribute_from_metaclass(cls, name, context)
+                cls_attributes = self._get_attribute_from_metaclass(cls, name[::-1], context)
                 attrs.update(cls_attributes)
-        return attrs
+        return list(attrs)
 
     def _get_attribute_from_metaclass(self, cls, name, context):
         from astroid import objects  # pylint: disable=import-outside-toplevel
