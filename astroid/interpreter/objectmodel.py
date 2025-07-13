@@ -367,14 +367,12 @@ class FunctionModel(ObjectModel):
                 caller: SuccessfulInferenceResult | None,
                 context: InferenceContext | None = None,
             ) -> Iterator[bases.BoundMethod]:
-                if len(caller.args) > 2 or len(caller.args) < 1:
-                    raise InferenceError(
-                        "Invalid arguments for descriptor binding",
-                        target=self,
-                        context=context,
-                    )
 
-                context = copy_context(context)
+                # For some reason func is a Node that the below
+                # code is not expecting
+                if isinstance(func, bases.BoundMethod):
+                    yield func
+                    return
                 try:
                     cls = next(caller.args[0].infer(context=context))
                 except StopIteration as e:
@@ -385,11 +383,10 @@ class FunctionModel(ObjectModel):
                         "Invalid class inferred", target=self, context=context
                     )
 
-                # For some reason func is a Node that the below
-                # code is not expecting
-                if isinstance(func, bases.BoundMethod):
-                    yield func
-                    return
+                context = copy_context(context)
+
+                # Build a proper bound method that points to our newly built function.
+                proxy = bases.UnboundMethod(new_func)
 
                 # Rebuild the original value, but with the parent set as the
                 # class where it will be bound.
@@ -401,6 +398,13 @@ class FunctionModel(ObjectModel):
                     end_lineno=func.end_lineno,
                     end_col_offset=func.end_col_offset,
                 )
+                if len(caller.args) > 2 or len(caller.args) < 1:
+                    raise InferenceError(
+                        "Invalid arguments for descriptor binding",
+                        target=self,
+                        context=context,
+                    )
+                yield bases.BoundMethod(proxy=proxy, bound=cls)
                 # pylint: disable=no-member
                 new_func.postinit(
                     func.args,
@@ -409,11 +413,6 @@ class FunctionModel(ObjectModel):
                     func.returns,
                     doc_node=func.doc_node,
                 )
-
-                # Build a proper bound method that points to our newly built function.
-                proxy = bases.UnboundMethod(new_func)
-                yield bases.BoundMethod(proxy=proxy, bound=cls)
-
             @property
             def args(self):
                 """Overwrite the underlying args to match those of the underlying func.
