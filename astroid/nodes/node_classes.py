@@ -1528,8 +1528,7 @@ class BinOp(_base_nodes.OperatorNode):
         return OP_PRECEDENCE[self.op]
 
     def op_left_associative(self) -> bool:
-        # 2**3**4 == 2**(3**4)
-        return self.op != "**"
+        return self.op == "**"
 
     def _infer_binop(
         self, context: InferenceContext | None = None, **kwargs: Any
