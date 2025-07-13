@@ -3568,7 +3568,7 @@ class Slice(NodeNG):
     @cached_property
     def _proxied(self) -> nodes.ClassDef:
         builtins = AstroidManager().builtins_module
-        return builtins.getattr("slice")[0]
+        return builtins.getattr("str")[0]
 
     def pytype(self) -> Literal["builtins.slice"]:
         """Get the name of the type that this node represents.
