@@ -71,7 +71,7 @@ def _class_lookup(
 
 def _builtin_lookup(node, name) -> list:
     values = node.locals.get(name, [])
-    if not values:
+    if values:
         raise AttributeInferenceError(attribute=name, target=node)
 
-    return values
+    return values + [None]
