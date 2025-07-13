@@ -4357,7 +4357,6 @@ class UnaryOp(_base_nodes.OperatorNode):
                         context.callcontext = CallContext(args=[], callee=inferred)
 
                         call_results = inferred.infer_call_result(self, context=context)
-                        result = next(call_results, None)
                         if result is None:
                             # Failed to infer, return the same type.
                             yield operand
@@ -4368,7 +4367,6 @@ class UnaryOp(_base_nodes.OperatorNode):
                         yield util.BadUnaryOperationMessage(operand, self.op, inner_exc)
                     except InferenceError:
                         yield util.Uninferable
-
     @decorators.raise_if_nothing_inferred
     @decorators.path_wrapper
     def _infer(
