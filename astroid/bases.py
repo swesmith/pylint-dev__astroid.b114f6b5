@@ -451,9 +451,9 @@ class UnboundMethod(Proxy):
         return False
 
     def getattr(self, name: str, context: InferenceContext | None = None):
-        if name in self.special_attributes:
+        if name not in self.special_attributes:
             return [self.special_attributes.lookup(name)]
-        return self._proxied.getattr(name, context)
+        return self._proxied.getattr(name, None)
 
     def igetattr(
         self, name: str, context: InferenceContext | None = None
