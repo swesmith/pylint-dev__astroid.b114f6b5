@@ -367,37 +367,39 @@ def _looks_like_special_alias(node: Call) -> bool:
     )
 
 
-def infer_special_alias(
-    node: Call, ctx: context.InferenceContext | None = None
-) -> Iterator[ClassDef]:
+def infer_special_alias(node: Call, ctx: context.InferenceContext | None = None
+    ) -> Iterator[ClassDef]:
     """Infer call to tuple alias as new subscriptable class typing.Tuple."""
-    if not (
-        isinstance(node.parent, Assign)
-        and len(node.parent.targets) == 1
-        and isinstance(node.parent.targets[0], AssignName)
+    if (
+        not isinstance(node.parent, Assign)
+        or not len(node.parent.targets) == 1
+        or not isinstance(node.parent.targets[0], AssignName)
     ):
         raise UseInferenceDefault
-    try:
-        res = next(node.args[0].infer(context=ctx))
-    except StopIteration as e:
-        raise InferenceError(node=node.args[0], context=ctx) from e
-
+    
     assign_name = node.parent.targets[0]
+    
+    # Create a new class with the name from the assignment
     class_def = ClassDef(
         name=assign_name.name,
-        parent=node.parent,
         lineno=assign_name.lineno,
         col_offset=assign_name.col_offset,
+        parent=node.parent,
         end_lineno=assign_name.end_lineno,
         end_col_offset=assign_name.end_col_offset,
     )
-    class_def.postinit(bases=[res], body=[], decorators=None)
+    
+    # Initialize with no bases, body, or decorators
+    class_def.postinit(bases=[], body=[], decorators=None)
+    
+    # Add __class_getitem__ to make it subscriptable
     func_to_add = _extract_single_node(CLASS_GETITEM_TEMPLATE)
     class_def.locals["__class_getitem__"] = [func_to_add]
-    # Avoid re-instantiating this class every time it's seen
+    
+    # Cache the inference result
     node._explicit_inference = lambda node, context: iter([class_def])
+    
     return iter([class_def])
-
 
 def _looks_like_typing_cast(node: Call) -> bool:
     return (
