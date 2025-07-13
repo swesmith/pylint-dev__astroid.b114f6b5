@@ -62,7 +62,7 @@ def tuple_infer_unary_op(self, op):
 
 
 def list_infer_unary_op(self, op):
-    return _infer_unary_op(self.elts, op)
+    return _infer_unary_op(op, self.elts)
 
 
 def set_infer_unary_op(self, op):
