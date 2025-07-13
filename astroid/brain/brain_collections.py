@@ -89,23 +89,32 @@ def _ordered_dict_mock():
     return base_ordered_dict_class
 
 
-def _looks_like_subscriptable(node: ClassDef) -> bool:
+def _looks_like_subscriptable(node: ClassDef) ->bool:
     """
     Returns True if the node corresponds to a ClassDef of the Collections.abc module
     that supports subscripting.
 
     :param node: ClassDef node
     """
-    if node.qname().startswith("_collections") or node.qname().startswith(
-        "collections"
-    ):
-        try:
-            node.getattr("__class_getitem__")
-            return True
-        except AttributeInferenceError:
-            pass
-    return False
-
+    # Check if the node is from collections.abc module
+    parent_module = node.root().name
+    if parent_module != "collections.abc":
+        return False
+    
+    # List of subscriptable classes in collections.abc
+    subscriptable_classes = {
+        "ChainMap", "Counter", "DefaultDict", "Deque", 
+        "Dict", "List", "Set", "FrozenSet", "Tuple",
+        "Mapping", "MutableMapping", "Sequence", "MutableSequence",
+        "ByteString", "KeysView", "ItemsView", "ValuesView",
+        "MappingView", "AsyncGenerator", "Awaitable", "Coroutine",
+        "AsyncIterable", "AsyncIterator", "Container", "Collection",
+        "Reversible", "Generator", "Hashable", "Iterable", "Iterator",
+        "Sized", "Callable"
+    }
+    
+    # Check if the class name is in the list of subscriptable classes
+    return node.name in subscriptable_classes
 
 CLASS_GET_ITEM_TEMPLATE = """
 @classmethod
