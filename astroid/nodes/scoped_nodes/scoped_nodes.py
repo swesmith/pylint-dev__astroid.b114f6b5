@@ -439,13 +439,8 @@ class Module(LocalsDictNodeNG):
         """
         return self._absolute_import_activated
 
-    def import_module(
-        self,
-        modname: str,
-        relative_only: bool = False,
-        level: int | None = None,
-        use_cache: bool = True,
-    ) -> Module:
+    def import_module(self, modname: str, relative_only: bool=False, level: (
+        int | None)=None, use_cache: bool=True) ->Module:
         """Get the ast for a given module as if imported from this module.
 
         :param modname: The name of the module to "import".
@@ -458,25 +453,54 @@ class Module(LocalsDictNodeNG):
 
         :returns: The imported module ast.
         """
-        if relative_only and level is None:
-            level = 0
-        absmodname = self.relative_to_absolute_name(modname, level)
-
-        try:
-            return AstroidManager().ast_from_module_name(
-                absmodname, use_cache=use_cache
+        if not modname and level is None:
+            raise ValueError("No module name specified and no level for relative import.")
+    
+        # Handle relative imports
+        if level is not None:
+            try:
+                absolute_name = self.relative_to_absolute_name(modname, level)
+            except TooManyLevelsError:
+                raise AstroidBuildingError(
+                    f"Relative import with too many levels for {modname!r} in {self.name!r}"
+                )
+            # If we only want relative imports and the name is not relative, raise an error
+            if relative_only and absolute_name == modname:
+                raise AstroidBuildingError(
+                    f"Relative import {modname!r} could not be resolved from {self.name!r}"
+                )
+            modname = absolute_name
+    
+        # If we only want relative imports and level is None, we can't proceed
+        elif relative_only:
+            raise AstroidBuildingError(
+                f"Relative import {modname!r} could not be resolved from {self.name!r}"
             )
-        except AstroidBuildingError:
-            # we only want to import a sub module or package of this module,
-            # skip here
-            if relative_only:
-                raise
-            # Don't repeat the same operation, e.g. for missing modules
-            # like "_winapi" or "nt" on POSIX systems.
-            if modname == absmodname:
-                raise
-        return AstroidManager().ast_from_module_name(modname, use_cache=use_cache)
-
+    
+        # Try to get the module from the manager's cache if use_cache is True
+        manager = AstroidManager()
+        if use_cache:
+            try:
+                return manager.ast_from_module_name(modname)
+            except AstroidBuildingError:
+                # If not found in cache, continue with normal import
+                pass
+    
+        # Try to import the module
+        try:
+            return manager.ast_from_module_name(modname, fallback=False)
+        except AstroidBuildingError as exc:
+            # If this is a package, try importing as a submodule
+            if self.package:
+                try:
+                    return manager.ast_from_module_name(f"{self.name}.{modname}", fallback=False)
+                except AstroidBuildingError:
+                    pass
+        
+            # If we're here, we couldn't import the module
+            raise AstroidBuildingError(
+                f"Failed to import module {modname!r} from {self.name!r}"
+            ) from exc
     def relative_to_absolute_name(self, modname: str, level: int | None) -> str:
         """Get the absolute module name for a relative import.
 
