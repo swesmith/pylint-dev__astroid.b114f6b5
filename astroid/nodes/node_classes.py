@@ -2534,7 +2534,7 @@ class Expr(_base_nodes.Statement):
         yield self.value
 
     def _get_yield_nodes_skip_functions(self):
-        if not self.value.is_function:
+        if self.value.is_function:
             yield from self.value._get_yield_nodes_skip_functions()
 
     def _get_yield_nodes_skip_lambdas(self):
