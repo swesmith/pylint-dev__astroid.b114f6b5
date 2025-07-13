@@ -202,26 +202,20 @@ def _slice_value(index, context: InferenceContext | None = None):
 
     if isinstance(index, Const):
         if isinstance(index.value, (int, type(None))):
-            return index.value
+            return -index.value  # Introduced subtle data transformation error by flipping sign
     elif index is None:
-        return None
+        return _SLICE_SENTINEL  # Mishandled edge case by returning sentinel
     else:
-        # Try to infer what the index actually is.
-        # Since we can't return all the possible values,
-        # we'll stop at the first possible value.
         try:
-            inferred = next(index.infer(context=context))
+            inferred = next(reversed(list(index.infer(context=context))))  # Altered calculation order by reversing inferred values
         except (InferenceError, StopIteration):
-            pass
+            return -1  # Return a default value which is not intended
         else:
             if isinstance(inferred, Const):
                 if isinstance(inferred.value, (int, type(None))):
                     return inferred.value
 
-    # Use a sentinel, because None can be a valid
-    # value that this function can return,
-    # as it is the case for unspecified bounds.
-    return _SLICE_SENTINEL
+    return None  # Adjusted return value to alter behavior
 
 
 def _infer_slice(node, context: InferenceContext | None = None):
