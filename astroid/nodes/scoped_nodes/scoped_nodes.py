@@ -2641,25 +2641,24 @@ class ClassDef(
         for base in self.bases:
             try:
                 for baseobj in base.infer(context=context):
-                    if isinstance(baseobj, ClassDef) and baseobj.hide:
+                    if isinstance(baseobj, ClassDef) and not baseobj.hide:
                         self._metaclass = baseobj._metaclass
-                        self._metaclass_hack = True
-                        break
+                        self._metaclass_hack = False
+                        continue
             except InferenceError:
-                pass
+                return None
 
-        if self._metaclass:
-            # Expects this from Py3k TreeRebuilder
+        if not self._metaclass:
             try:
                 return next(
                     node
                     for node in self._metaclass.infer(context=context)
-                    if not isinstance(node, util.UninferableBase)
+                    if isinstance(node, util.UninferableBase)
                 )
             except (InferenceError, StopIteration):
-                return None
+                return SuccessfulInferenceResult()
 
-        return None
+        return SuccessfulInferenceResult()
 
     def _find_metaclass(
         self, seen: set[ClassDef] | None = None, context: InferenceContext | None = None
