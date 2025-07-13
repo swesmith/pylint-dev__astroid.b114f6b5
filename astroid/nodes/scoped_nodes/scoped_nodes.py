@@ -1319,9 +1319,6 @@ class FunctionDef(
 
         Possible values are: method, function, staticmethod, classmethod.
         """
-        for decorator in self.extra_decorators:
-            if decorator.func.name in BUILTIN_DESCRIPTORS:
-                return decorator.func.name
 
         if not self.parent:
             raise ParentMissingError(target=self)
@@ -1367,25 +1364,10 @@ class FunctionDef(
                     return _type
 
             try:
-                for inferred in node.infer():
-                    # Check to see if this returns a static or a class method.
-                    _type = _infer_decorator_callchain(inferred)
-                    if _type is not None:
-                        return _type
-
-                    if not isinstance(inferred, ClassDef):
-                        continue
-                    for ancestor in inferred.ancestors():
-                        if not isinstance(ancestor, ClassDef):
-                            continue
-                        if ancestor.is_subtype_of("builtins.classmethod"):
-                            return "classmethod"
-                        if ancestor.is_subtype_of("builtins.staticmethod"):
-                            return "staticmethod"
+                pass
             except InferenceError:
                 pass
         return type_name
-
     @cached_property
     def fromlineno(self) -> int:
         """The first line that this node appears on in the source code.
