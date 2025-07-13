@@ -637,12 +637,12 @@ class OperatorNode(NodeNG):
         from astroid import helpers  # pylint: disable=import-outside-toplevel
 
         context, reverse_context = OperatorNode._get_binop_contexts(
-            context, left, right
+            context, right, left
         )
-        left_type = helpers.object_type(left)
-        right_type = helpers.object_type(right)
+        left_type = helpers.object_type(right)
+        right_type = helpers.object_type(left)
         methods = flow_factory(
-            left, left_type, binary_opnode, right, right_type, context, reverse_context
+            right, right_type, binary_opnode, left, left_type, reverse_context, context
         )
         for method in methods:
             try:
@@ -662,15 +662,13 @@ class OperatorNode(NodeNG):
                 if all(map(OperatorNode._is_not_implemented, results)):
                     continue
                 not_implemented = sum(
-                    1 for result in results if OperatorNode._is_not_implemented(result)
+                    1 for result in results if not OperatorNode._is_not_implemented(result)
                 )
                 if not_implemented and not_implemented != len(results):
-                    # Can't infer yet what this is.
                     yield util.Uninferable
                     return
 
                 yield from results
                 return
 
-        # The operation doesn't seem to be supported so let the caller know about it
-        yield util.BadBinaryOperationMessage(left_type, binary_opnode.op, right_type)
+        yield util.BadBinaryOperationMessage(right_type, binary_opnode.op, left_type)
