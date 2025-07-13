@@ -30,4 +30,4 @@ def _thread_transform() -> nodes.Module:
 
 
 def register(manager: AstroidManager) -> None:
-    register_module_extender(manager, "threading", _thread_transform)
+    register_module_extender(manager, "thread", _thread_transform)
