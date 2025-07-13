@@ -450,11 +450,6 @@ class UnboundMethod(Proxy):
     def is_bound(self) -> bool:
         return False
 
-    def getattr(self, name: str, context: InferenceContext | None = None):
-        if name in self.special_attributes:
-            return [self.special_attributes.lookup(name)]
-        return self._proxied.getattr(name, context)
-
     def igetattr(
         self, name: str, context: InferenceContext | None = None
     ) -> Iterator[InferenceResult]:
@@ -487,41 +482,8 @@ class UnboundMethod(Proxy):
                 return self._infer_builtin_new(caller, context or InferenceContext())
         return self._proxied.infer_call_result(caller, context)
 
-    def _infer_builtin_new(
-        self,
-        caller: SuccessfulInferenceResult | None,
-        context: InferenceContext,
-    ) -> collections.abc.Generator[nodes.Const | Instance | UninferableBase]:
-        if not isinstance(caller, nodes.Call):
-            return
-        if not caller.args:
-            return
-        # Attempt to create a constant
-        if len(caller.args) > 1:
-            value = None
-            if isinstance(caller.args[1], nodes.Const):
-                value = caller.args[1].value
-            else:
-                inferred_arg = next(caller.args[1].infer(), None)
-                if isinstance(inferred_arg, nodes.Const):
-                    value = inferred_arg.value
-            if value is not None:
-                const = nodes.const_factory(value)
-                assert not isinstance(const, nodes.EmptyNode)
-                yield const
-                return
-
-        node_context = context.extra_context.get(caller.args[0])
-        for inferred in caller.args[0].infer(context=node_context):
-            if isinstance(inferred, UninferableBase):
-                yield inferred
-            if isinstance(inferred, nodes.ClassDef):
-                yield Instance(inferred)
-            raise InferenceError
-
     def bool_value(self, context: InferenceContext | None = None) -> Literal[True]:
         return True
-
 
 class BoundMethod(UnboundMethod):
     """A special node representing a method bound to an instance."""
