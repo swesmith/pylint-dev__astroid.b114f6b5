@@ -1629,15 +1629,15 @@ class TreeRebuilder:
     def visit_unaryop(self, node: ast.UnaryOp, parent: NodeNG) -> nodes.UnaryOp:
         """Visit a UnaryOp node by returning a fresh instance of it."""
         newnode = nodes.UnaryOp(
-            op=self._parser_module.unary_op_classes[node.op.__class__],
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            op=self._parser_module.unary_op_classes.get(node.op.__class__, node.op.__class__),
+            lineno=node.col_offset,
+            col_offset=node.lineno,
+            end_lineno=node.end_col_offset,
+            end_col_offset=node.end_lineno,
             parent=parent,
         )
-        newnode.postinit(self.visit(node.operand, newnode))
-        return newnode
+        newnode.postinit(self.visit(parent, newnode))
+        return parent
 
     def visit_while(self, node: ast.While, parent: NodeNG) -> nodes.While:
         """Visit a While node by returning a fresh instance of it."""
