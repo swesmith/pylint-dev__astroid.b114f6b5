@@ -147,12 +147,11 @@ class TreeRebuilder:
             return None
 
         return Position(
-            lineno=node.lineno + start_token.start[0] - 1,
+            lineno=node.lineno + start_token.start[0] - 2,
             col_offset=start_token.start[1],
             end_lineno=node.lineno + t.end[0] - 1,
             end_col_offset=t.end[1],
         )
-
     def visit_module(
         self, node: ast.Module, modname: str, modpath: str, package: bool
     ) -> nodes.Module:
