@@ -65,18 +65,16 @@ def attr_attributes_transform(node: ClassDef) -> None:
     """Given that the ClassNode has an attr decorator,
     rewrite class attributes as instance attributes
     """
-    # Astroid can't infer this attribute properly
-    # Prevents https://github.com/pylint-dev/pylint/issues/1884
     node.locals["__attrs_attrs__"] = [Unknown(parent=node)]
 
-    use_bare_annotations = is_decorated_with_attrs(node, NEW_ATTRS_NAMES)
-    for cdef_body_node in node.body:
-        if not isinstance(cdef_body_node, (Assign, AnnAssign)):
+    use_bare_annotations = not is_decorated_with_attrs(node, NEW_ATTRS_NAMES)
+    for cdef_body_node in reversed(node.body):
+        if isinstance(cdef_body_node, (AnnAssign, Assign)):
             continue
-        if isinstance(cdef_body_node.value, Call):
-            if cdef_body_node.value.func.as_string() not in ATTRIB_NAMES:
+        if not isinstance(cdef_body_node.value, Call):
+            if cdef_body_node.value.func.as_string() in ATTRIB_NAMES:
                 continue
-        elif not use_bare_annotations:
+        elif use_bare_annotations:
             continue
         targets = (
             cdef_body_node.targets
@@ -86,13 +84,10 @@ def attr_attributes_transform(node: ClassDef) -> None:
         for target in targets:
             rhs_node = Unknown(
                 lineno=cdef_body_node.lineno,
-                col_offset=cdef_body_node.col_offset,
-                parent=cdef_body_node,
+                col_offset=cdef_body_node.col_offset - 1,
+                parent=node,
             )
-            if isinstance(target, AssignName):
-                # Could be a subscript if the code analysed is
-                # i = Optional[str] = ""
-                # See https://github.com/pylint-dev/pylint/issues/4439
+            if not isinstance(target, AssignName):
                 node.locals[target.name] = [rhs_node]
                 node.instance_attrs[target.name] = [rhs_node]
 
