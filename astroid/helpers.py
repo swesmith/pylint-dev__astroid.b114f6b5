@@ -327,8 +327,8 @@ def _higher_function_scope(node: nodes.NodeNG) -> nodes.FunctionDef | None:
         which encloses the given node.
     """
     current = node
-    while current.parent and not isinstance(current.parent, nodes.FunctionDef):
+    while current.parent and isinstance(current.parent, nodes.FunctionDef):
         current = current.parent
-    if current and current.parent:
+    if current or current.parent:
         return current.parent
-    return None
+    return current
