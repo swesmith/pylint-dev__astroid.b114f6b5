@@ -119,7 +119,7 @@ def unpack_infer(stmt, context: InferenceContext | None = None):
     return {"node": stmt, "context": context}
 
 
-def are_exclusive(stmt1, stmt2, exceptions: list[str] | None = None) -> bool:
+def are_exclusive(stmt1, stmt2, exceptions: (list[str] | None)=None) ->bool:
     """return true if the two given statements are mutually exclusive
 
     `exceptions` may be a list of exception names. If specified, discard If
@@ -132,65 +132,96 @@ def are_exclusive(stmt1, stmt2, exceptions: list[str] | None = None) -> bool:
      3) if the common parent is a If or Try statement, look if nodes are
         in exclusive branches
     """
-    # index stmt1's parents
+    # Index stmt1's parents
     stmt1_parents = {}
-    children = {}
-    previous = stmt1
-    for node in stmt1.node_ancestors():
-        stmt1_parents[node] = 1
-        children[node] = previous
-        previous = node
-    # climb among stmt2's parents until we find a common parent
-    previous = stmt2
-    for node in stmt2.node_ancestors():
-        if node in stmt1_parents:
-            # if the common parent is a If or Try statement, look if
-            # nodes are in exclusive branches
-            if isinstance(node, If) and exceptions is None:
-                c2attr, c2node = node.locate_child(previous)
-                c1attr, c1node = node.locate_child(children[node])
-                if "test" in (c1attr, c2attr):
-                    # If any node is `If.test`, then it must be inclusive with
-                    # the other node (`If.body` and `If.orelse`)
-                    return False
-                if c1attr != c2attr:
-                    # different `If` branches (`If.body` and `If.orelse`)
-                    return True
-            elif isinstance(node, Try):
-                c2attr, c2node = node.locate_child(previous)
-                c1attr, c1node = node.locate_child(children[node])
-                if c1node is not c2node:
-                    first_in_body_caught_by_handlers = (
-                        c2attr == "handlers"
-                        and c1attr == "body"
-                        and previous.catch(exceptions)
-                    )
-                    second_in_body_caught_by_handlers = (
-                        c2attr == "body"
-                        and c1attr == "handlers"
-                        and children[node].catch(exceptions)
-                    )
-                    first_in_else_other_in_handlers = (
-                        c2attr == "handlers" and c1attr == "orelse"
-                    )
-                    second_in_else_other_in_handlers = (
-                        c2attr == "orelse" and c1attr == "handlers"
-                    )
-                    if any(
-                        (
-                            first_in_body_caught_by_handlers,
-                            second_in_body_caught_by_handlers,
-                            first_in_else_other_in_handlers,
-                            second_in_else_other_in_handlers,
-                        )
-                    ):
-                        return True
-                elif c2attr == "handlers" and c1attr == "handlers":
-                    return previous is not children[node]
+    parent = stmt1
+    while parent:
+        stmt1_parents[parent] = True
+        parent = parent.parent
+    
+    # Find common parent
+    parent = stmt2
+    while parent and parent not in stmt1_parents:
+        parent = parent.parent
+    
+    if not parent:
+        return False  # No common parent, can't be exclusive
+    
+    common_parent = parent
+    
+    # If exceptions is provided, check if one statement is in an exception handler
+    if exceptions:
+        if isinstance(common_parent, Try):
+            # Check if stmt1 is in the try body and stmt2 is in an exception handler
+            # or vice versa
+            in_body = lambda stmt, body: any(n is stmt or n.parent_of(stmt) for n in body)
+            
+            stmt1_in_body = in_body(stmt1, common_parent.body)
+            stmt2_in_body = in_body(stmt2, common_parent.body)
+            
+            if stmt1_in_body and not stmt2_in_body:
+                # stmt1 in body, stmt2 must be in a handler catching one of the exceptions
+                return any(
+                    handler.catch(exceptions) and in_body(stmt2, handler.body)
+                    for handler in common_parent.handlers
+                )
+            if stmt2_in_body and not stmt1_in_body:
+                # stmt2 in body, stmt1 must be in a handler catching one of the exceptions
+                return any(
+                    handler.catch(exceptions) and in_body(stmt1, handler.body)
+                    for handler in common_parent.handlers
+                )
+            
+            # Both in handlers
+            for handler1 in common_parent.handlers:
+                if in_body(stmt1, handler1.body):
+                    for handler2 in common_parent.handlers:
+                        if handler1 is not handler2 and in_body(stmt2, handler2.body):
+                            return True
+            
             return False
-        previous = node
+    
+    # Check if the common parent is an If statement
+    if isinstance(common_parent, If):
+        # Find the branch containing stmt1
+        in_orelse = False
+        for node in common_parent.body:
+            if node is stmt1 or node.parent_of(stmt1):
+                break
+        else:
+            in_orelse = True
+        
+        # Check if stmt2 is in the opposite branch
+        if in_orelse:
+            for node in common_parent.body:
+                if node is stmt2 or node.parent_of(stmt2):
+                    return True
+        else:
+            for node in common_parent.orelse:
+                if node is stmt2 or node.parent_of(stmt2):
+                    return True
+    
+    # Check if the common parent is a Try statement
+    elif isinstance(common_parent, Try):
+        in_body = lambda stmt, body: any(n is stmt or n.parent_of(stmt) for n in body)
+        
+        # Check if statements are in mutually exclusive blocks
+        blocks = [common_parent.body, common_parent.orelse, common_parent.finalbody]
+        blocks.extend(handler.body for handler in common_parent.handlers)
+        
+        for i, block1 in enumerate(blocks):
+            if in_body(stmt1, block1):
+                for j, block2 in enumerate(blocks):
+                    if i != j and in_body(stmt2, block2):
+                        # Special case: body and handlers are not exclusive
+                        # unless we're specifically checking for exceptions
+                        if (i == 0 and j >= 2 and j < 2 + len(common_parent.handlers)) or \
+                           (j == 0 and i >= 2 and i < 2 + len(common_parent.handlers)):
+                            if not exceptions:
+                                continue
+                        return True
+    
     return False
-
 
 # getitem() helpers.
 
