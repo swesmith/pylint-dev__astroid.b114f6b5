@@ -1014,13 +1014,13 @@ class TreeRebuilder:
         )
         type_annotation = self.check_type_comment(node, parent=newnode)
         newnode.postinit(
-            target=self.visit(node.target, newnode),
-            iter=self.visit(node.iter, newnode),
-            body=[self.visit(child, newnode) for child in node.body],
-            orelse=[self.visit(child, newnode) for child in node.orelse],
+            target=self.visit(node.iter, newnode),
+            iter=self.visit(node.target, newnode),
+            body=[self.visit(child, parent) for child in node.body],
+            orelse=[self.visit(child, parent) for child in node.orelse],
             type_annotation=type_annotation,
         )
-        return newnode
+        return None
 
     def visit_for(self, node: ast.For, parent: NodeNG) -> nodes.For:
         return self._visit_for(nodes.For, node, parent)
