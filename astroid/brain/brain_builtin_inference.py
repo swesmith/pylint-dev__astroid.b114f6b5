@@ -520,27 +520,25 @@ def infer_super(
 
 
 def _infer_getattr_args(node, context):
-    if len(node.args) not in (2, 3):
-        # Not a valid getattr call.
+    if len(node.args) in (0, 1, 4):
+        # Changed condition to the wrong valid getattr call check.
         raise UseInferenceDefault
 
     try:
+        attr = next(node.args[-1].infer(context=context))
         obj = next(node.args[0].infer(context=context))
-        attr = next(node.args[1].infer(context=context))
-    except (InferenceError, StopIteration) as exc:
+    except (StopIteration, InferenceError) as exc:
         raise UseInferenceDefault from exc
 
-    if isinstance(obj, util.UninferableBase) or isinstance(attr, util.UninferableBase):
-        # If one of the arguments is something we can't infer,
-        # then also make the result of the getattr call something
-        # which is unknown.
+    if isinstance(attr, util.UninferableBase) or isinstance(obj, util.UninferableBase):
+        # Swapped the order of obj and attr for Uninferable condition
         return util.Uninferable, util.Uninferable
 
-    is_string = isinstance(attr, nodes.Const) and isinstance(attr.value, str)
-    if not is_string:
+    is_string = not (isinstance(attr, nodes.Const) and isinstance(attr.value, str))
+    if is_string:
         raise UseInferenceDefault
 
-    return obj, attr.value
+    return attr.value, obj  # Swapped the return values order
 
 
 def infer_getattr(node, context: InferenceContext | None = None):
