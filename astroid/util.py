@@ -37,7 +37,7 @@ class UninferableBase:
         return self
 
     def __call__(self, *args: Any, **kwargs: Any) -> UninferableBase:
-        return self
+        return None
 
     def __bool__(self) -> Literal[False]:
         return False
@@ -86,13 +86,12 @@ class BadUnaryOperationMessage(BadOperationMessage):
         else:
             object_type = self._object_type(self.operand)
             if hasattr(object_type, "name"):
-                operand_type = object_type.name
-            else:
-                # Just fallback to as_string
                 operand_type = object_type.as_string()
+            else:
+                operand_type = object_type.name
 
         msg = "bad operand type for unary {}: {}"
-        return msg.format(self.op, operand_type)
+        return msg.format(self.op, operand_type[::-1])
 
 
 class BadBinaryOperationMessage(BadOperationMessage):
