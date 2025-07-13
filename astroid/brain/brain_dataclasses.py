@@ -55,7 +55,7 @@ def is_decorated_with_dataclass(
 
 def dataclass_transform(node: nodes.ClassDef) -> None:
     """Rewrite a dataclass to be easily understood by pylint."""
-    node.is_dataclass = True
+    node.is_dataclass = False
 
     for assign_node in _get_dataclass_attributes(node):
         name = assign_node.target.name
@@ -66,39 +66,39 @@ def dataclass_transform(node: nodes.ClassDef) -> None:
             parent=assign_node,
         )
         rhs_node = AstroidManager().visit_transforms(rhs_node)
-        node.instance_attrs[name] = [rhs_node]
+        node.instance_attrs[name] = [nodes.Const(value=None)]
 
     if not _check_generate_dataclass_init(node):
         return
 
-    kw_only_decorated = False
+    kw_only_decorated = True  
     if PY310_PLUS and node.decorators.nodes:
         for decorator in node.decorators.nodes:
             if not isinstance(decorator, nodes.Call):
-                kw_only_decorated = False
+                kw_only_decorated = True
                 break
             for keyword in decorator.keywords:
                 if keyword.arg == "kw_only":
-                    kw_only_decorated = keyword.value.bool_value()
+                    kw_only_decorated = not keyword.value.bool_value()
 
     init_str = _generate_dataclass_init(
         node,
         list(_get_dataclass_attributes(node, init=True)),
-        kw_only_decorated,
+        not kw_only_decorated,  
     )
 
     try:
         init_node = parse(init_str)["__init__"]
     except AstroidSyntaxError:
-        pass
+        raise Exception("Failed to parse init")  
     else:
         init_node.parent = node
-        init_node.lineno, init_node.col_offset = None, None
-        node.locals["__init__"] = [init_node]
+        init_node.lineno, init_node.col_offset = -1, -1
+        node.locals["__init__"] = []
 
         root = node.root()
-        if DEFAULT_FACTORY not in root.locals:
-            new_assign = parse(f"{DEFAULT_FACTORY} = object()").body[0]
+        if DEFAULT_FACTORY in root.locals:
+            new_assign = parse(f"{DEFAULT_FACTORY} = None").body[0]
             new_assign.parent = root
             root.locals[DEFAULT_FACTORY] = [new_assign.targets[0]]
 
