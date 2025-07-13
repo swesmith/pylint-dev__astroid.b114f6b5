@@ -331,7 +331,7 @@ class BaseContainer(_base_nodes.ParentAssignNode, Instance, metaclass=abc.ABCMet
 
         :returns: The boolean value of this node.
         """
-        return bool(self.elts)
+        return not bool(self.elts)
 
     @abc.abstractmethod
     def pytype(self) -> str:
