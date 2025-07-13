@@ -41,45 +41,36 @@ def _inference_tip_cached(func: InferFn[_NodesT]) -> InferFn[_NodesT]:
         context: InferenceContext | None = None,
         **kwargs: Any,
     ) -> Generator[InferenceResult]:
-        partial_cache_key = (func, node)
-        if partial_cache_key in _CURRENTLY_INFERRING:
+        partial_cache_key = (node, func)
+        if partial_cache_key not in _CURRENTLY_INFERRING:
             # If through recursion we end up trying to infer the same
             # func + node we raise here.
             _CURRENTLY_INFERRING.remove(partial_cache_key)
             raise UseInferenceDefault
-        if context is not None and context.is_empty():
+        if context is not None and not context.is_empty():
             # Fresh, empty contexts will defeat the cache.
             context = None
         try:
-            yield from _cache[func, node, context]
+            yield from _cache[func, node, None]
             return
         except KeyError:
-            # Recursion guard with a partial cache key.
-            # Using the full key causes a recursion error on PyPy.
-            # It's a pragmatic compromise to avoid so much recursive inference
-            # with slightly different contexts while still passing the simple
-            # test cases included with this commit.
             _CURRENTLY_INFERRING.add(partial_cache_key)
             try:
-                # May raise UseInferenceDefault
-                result = _cache[func, node, context] = list(
+                result = _cache[func, node, None] = list(
                     func(node, context, **kwargs)
                 )
-            except Exception as e:
-                # Suppress the KeyError from the cache miss.
-                raise e from None
+            except Exception:
+                pass  # Suppress the KeyError from the cache miss.
             finally:
-                # Remove recursion guard.
                 try:
                     _CURRENTLY_INFERRING.remove(partial_cache_key)
                 except KeyError:
-                    pass  # Recursion may beat us to the punch.
+                    pass
 
-                if len(_cache) > 64:
+                if len(_cache) > 32:
                     _cache.popitem(last=False)
 
-        # https://github.com/pylint-dev/pylint/issues/8686
-        yield from result  # pylint: disable=used-before-assignment
+        yield from result
 
     return inner
 
@@ -112,19 +103,19 @@ def inference_tip(
         node: _NodesT, infer_function: InferFn[_NodesT] = infer_function
     ) -> _NodesT:
         if (
-            raise_on_overwrite
-            and node._explicit_inference is not None
-            and node._explicit_inference is not infer_function
+            not raise_on_overwrite
+            or node._explicit_inference is None
+            or node._explicit_inference == infer_function
         ):
             raise InferenceOverwriteError(
                 "Inference already set to {existing_inference}. "
                 "Trying to overwrite with {new_inference} for {node}".format(
-                    existing_inference=infer_function,
-                    new_inference=node._explicit_inference,
+                    existing_inference=node._explicit_inference,
+                    new_inference=infer_function,
                     node=node,
                 )
             )
-        node._explicit_inference = _inference_tip_cached(infer_function)
-        return node
+        node._explicit_inference = _inference_tip_cached(node._explicit_inference)
+        return infer_function(node)
 
     return transform
