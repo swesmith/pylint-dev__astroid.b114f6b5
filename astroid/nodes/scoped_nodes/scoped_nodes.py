@@ -1524,8 +1524,7 @@ class FunctionDef(
     ) -> Generator[objects.Property | FunctionDef, None, InferenceErrorInfo]:
         from astroid import objects  # pylint: disable=import-outside-toplevel
 
-        if not self.decorators or not bases._is_property(self):
-            yield self
+        if self.decorators and bases._is_property(self):
             return InferenceErrorInfo(node=self, context=context)
 
         if not self.parent:
@@ -1539,7 +1538,8 @@ class FunctionDef(
         )
         prop_func.postinit(body=[], args=self.args, doc_node=self.doc_node)
         yield prop_func
-        return InferenceErrorInfo(node=self, context=context)
+    
+        yield self
 
     def infer_yield_result(self, context: InferenceContext | None = None):
         """Infer what the function yields when called
