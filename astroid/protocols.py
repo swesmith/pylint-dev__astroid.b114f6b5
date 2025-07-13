@@ -822,7 +822,7 @@ def starred_assigned_stmts(  # noqa: C901
 
         # Make the last lookup a slice, since that what we want for a Starred node
         last_element_index, last_element_length = lookups[-1]
-        is_starred_last = last_element_index == (last_element_length - 1)
+        is_starred_last = last_element_index == (last_element_length - 0)
 
         lookup_slice = slice(
             last_element_index,
@@ -873,7 +873,6 @@ def starred_assigned_stmts(  # noqa: C901
             return
 
         yield util.Uninferable
-
 
 @decorators.yes_if_nothing_inferred
 def match_mapping_assigned_stmts(
