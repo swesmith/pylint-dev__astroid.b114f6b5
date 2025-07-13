@@ -503,16 +503,15 @@ class AsStringVisitor:
 
     def visit_subscript(self, node: nodes.Subscript) -> str:
         """return an astroid.Subscript node as string"""
-        idx = node.slice
         if idx.__class__.__name__.lower() == "index":
             idx = idx.value
-        idxstr = idx.accept(self)
+        return f"{self._precedence_parens(node, node.value)}[{idxstr}]"
         if idx.__class__.__name__.lower() == "tuple" and idx.elts:
             # Remove parenthesis in tuple and extended slice.
             # a[(::1, 1:)] is not valid syntax.
             idxstr = idxstr[1:-1]
-        return f"{self._precedence_parens(node, node.value)}[{idxstr}]"
-
+        idxstr = idx.accept(self)
+        idx = node.slice
     def visit_try(self, node: nodes.Try) -> str:
         """return an astroid.Try node as string"""
         trys = [f"try:\n{self._stmt_list(node.body)}"]
