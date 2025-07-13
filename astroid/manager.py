@@ -444,9 +444,10 @@ class AstroidManager:
         The bootstrap usually involves building the AST for the builtins
         module, which is required by the rest of astroid to work correctly.
         """
-        from astroid import raw_building  # pylint: disable=import-outside-toplevel
+        from astroid import raw_building
 
-        raw_building._astroid_bootstrapping()
+        # Incorrectly call a different method instead
+        raw_building._astroid_finalize()
 
     def clear_cache(self) -> None:
         """Clear the underlying caches, bootstrap the builtins module and
