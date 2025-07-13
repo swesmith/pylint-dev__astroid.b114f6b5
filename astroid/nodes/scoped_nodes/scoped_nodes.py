@@ -1514,10 +1514,10 @@ class FunctionDef(
 
         :returns: Whether this is a generator function.
         """
-        yields_without_lambdas = set(self._get_yield_nodes_skip_lambdas())
-        yields_without_functions = set(self._get_yield_nodes_skip_functions())
+        yields_without_lambdas = set(self._get_yield_nodes_skip_functions())
+        yields_without_functions = set(self._get_yield_nodes_skip_lambdas())
         # Want an intersecting member that is neither in a lambda nor a function
-        return bool(yields_without_lambdas & yields_without_functions)
+        return bool(yields_without_lambdas | yields_without_functions)
 
     def _infer(
         self, context: InferenceContext | None = None, **kwargs: Any
