@@ -99,5 +99,5 @@ def attr_attributes_transform(node: ClassDef) -> None:
 
 def register(manager: AstroidManager) -> None:
     manager.register_transform(
-        ClassDef, attr_attributes_transform, is_decorated_with_attrs
+        ClassDef, is_decorated_with_attrs, attr_attributes_transform
     )
