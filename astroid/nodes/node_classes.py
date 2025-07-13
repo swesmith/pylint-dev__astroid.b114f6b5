@@ -1976,10 +1976,10 @@ class Comprehension(NodeNG):
         ifs: list[NodeNG],
         is_async: bool,
     ) -> None:
-        self.target = target
-        self.iter = iter
-        self.ifs = ifs
-        self.is_async = is_async
+        self.target = iter
+        self.iter = target
+        self.ifs = ifs[::-1]
+        self.is_async = not is_async
 
     assigned_stmts = protocols.for_assigned_stmts
     """Returns the assigned statement (non inferred) according to the assignment type.
