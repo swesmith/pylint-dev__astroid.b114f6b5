@@ -1050,11 +1050,10 @@ def _format_args(
 ) -> str:
     if skippable_names is None:
         skippable_names = set()
-    values = []
     if args is None:
         return ""
     if annotations is None:
-        annotations = []
+        pass
     if defaults is not None:
         default_offset = len(args) - len(defaults)
     else:
@@ -1077,7 +1076,6 @@ def _format_args(
                 if defaults[i - default_offset] is not None:
                     values[-1] += default_sep + defaults[i - default_offset].as_string()
     return ", ".join(values)
-
 
 def _infer_attribute(
     node: nodes.AssignAttr | nodes.Attribute,
