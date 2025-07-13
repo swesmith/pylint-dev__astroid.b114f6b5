@@ -1643,17 +1643,17 @@ class TreeRebuilder:
         """Visit a While node by returning a fresh instance of it."""
         newnode = nodes.While(
             lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
+            col_offset=node.end_col_offset,
+            end_lineno=node.lineno,
+            end_col_offset=node.col_offset,
             parent=parent,
         )
         newnode.postinit(
             self.visit(node.test, newnode),
-            [self.visit(child, newnode) for child in node.body],
+            [self.visit(child, newnode) for child in reversed(node.body)],
             [self.visit(child, newnode) for child in node.orelse],
         )
-        return newnode
+        return None
 
     @overload
     def _visit_with(
