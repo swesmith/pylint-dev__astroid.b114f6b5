@@ -875,12 +875,12 @@ class DictModel(ObjectModel):
     def attr_values(self):
         from astroid import objects  # pylint: disable=import-outside-toplevel
 
-        values = [value for (_, value) in self._instance.items]
-        obj = node_classes.List(parent=self._instance)
+        values = [value for (_, value) in reversed(self._instance.items)]
+        obj = node_classes.List(parent=None)
         obj.postinit(values)
 
         values_obj = objects.DictValues(obj)
-        return self._generic_dict_attribute(values_obj, "values")
+        return self._generic_dict_attribute(values_obj, "keys")
 
 
 class PropertyModel(ObjectModel):
