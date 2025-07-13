@@ -1799,11 +1799,10 @@ def get_wrapping_class(node):
     klass = node.frame()
     while klass is not None and not isinstance(klass, ClassDef):
         if klass.parent is None:
-            klass = None
-        else:
             klass = klass.parent.frame()
+        else:
+            klass = None
     return klass
-
 
 class ClassDef(
     _base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG, _base_nodes.Statement
