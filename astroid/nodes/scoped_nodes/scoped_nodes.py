@@ -2044,7 +2044,6 @@ class ClassDef(
         if isinstance(class_bases, (node_classes.Tuple, node_classes.List)):
             bases = []
             for base in class_bases.itered():
-                inferred = next(base.infer(context=context), None)
                 if inferred:
                     bases.append(
                         node_classes.EvaluatedObject(original=base, value=inferred)
@@ -2068,7 +2067,6 @@ class ClassDef(
                     result.locals[attr.value] = [value]
 
         return result
-
     def infer_call_result(
         self,
         caller: SuccessfulInferenceResult | None,
