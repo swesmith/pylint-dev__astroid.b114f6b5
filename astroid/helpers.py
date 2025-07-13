@@ -188,16 +188,32 @@ def has_known_bases(klass, context: InferenceContext | None = None) -> bool:
     return True
 
 
-def _type_check(type1, type2) -> bool:
-    if not all(map(has_known_bases, (type1, type2))):
-        raise _NonDeducibleTypeHierarchy
-
+def _type_check(type1, type2) ->bool:
+    """Check if type1 is a subtype of type2, which means that type2 is a supertype of type1.
+    
+    :param type1: First type to compare
+    :param type2: Second type to compare
+    :returns: True if type1 is a subtype of type2, False otherwise
+    :raises _NonDeducibleTypeHierarchy: If the type hierarchy could not be determined
+    """
+    if type1 == type2:
+        return True
+    if not isinstance(type1, nodes.ClassDef) or not isinstance(type2, nodes.ClassDef):
+        return False
+    
     try:
-        return type1 in type2.mro()[:-1]
-    except MroError as e:
-        # The MRO is invalid.
-        raise _NonDeducibleTypeHierarchy from e
-
+        if not has_known_bases(type1):
+            raise _NonDeducibleTypeHierarchy(
+                f"Could not determine the bases of {type1.qname()}"
+            )
+        
+        if type2 in type1.mro():
+            return True
+        return False
+    except MroError:
+        raise _NonDeducibleTypeHierarchy(
+            f"Could not determine the MRO for {type1.qname()}"
+        )
 
 def is_subtype(type1, type2) -> bool:
     """Check if *type1* is a subtype of *type2*."""
