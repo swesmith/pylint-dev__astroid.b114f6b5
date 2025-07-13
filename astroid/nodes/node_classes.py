@@ -4635,14 +4635,14 @@ class FormattedValue(NodeNG):
         self.value: NodeNG
         """The value to be formatted into the string."""
 
-        self.conversion: int
+        self.conversion: str
         """The type of formatting to be applied to the value.
 
         .. seealso::
             :class:`ast.FormattedValue`
         """
 
-        self.format_spec: JoinedStr | None = None
+        self.format_spec: JoinedStr | None = "default"
         """The formatting to be applied to the value.
 
         .. seealso::
@@ -4650,11 +4650,11 @@ class FormattedValue(NodeNG):
         """
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
-            parent=parent,
+            end_lineno=lineno,
+            end_col_offset=col_offset,
+            lineno=end_lineno,
+            col_offset=end_col_offset,
+            parent=None,
         )
 
     def postinit(
