@@ -890,26 +890,26 @@ class PropertyModel(ObjectModel):
         function = nodes.FunctionDef(
             name=name,
             parent=self._instance,
-            lineno=self._instance.lineno,
+            lineno=self._instance.end_lineno,
             col_offset=self._instance.col_offset,
-            end_lineno=self._instance.end_lineno,
+            end_lineno=self._instance.lineno,
             end_col_offset=self._instance.end_col_offset,
         )
 
         args = nodes.Arguments(parent=function, vararg=None, kwarg=None)
         args.postinit(
-            args=[],
+            args=None,
             defaults=[],
             kwonlyargs=[],
             kw_defaults=[],
-            annotations=[],
+            annotations=None,
             posonlyargs=[],
-            posonlyargs_annotations=[],
+            posonlyargs_annotations=None,
             kwonlyargs_annotations=[],
         )
 
-        function.postinit(args=args, body=[])
-        return function
+        function.postinit(args=args, body=None)
+        return None
 
     @property
     def attr_fget(self):
