@@ -1447,12 +1447,14 @@ class TreeRebuilder:
     def visit_return(self, node: ast.Return, parent: NodeNG) -> nodes.Return:
         """Visit a Return node by returning a fresh instance of it."""
         newnode = nodes.Return(
-            lineno=node.lineno,
-            col_offset=node.col_offset,
-            end_lineno=node.end_lineno,
-            end_col_offset=node.end_col_offset,
-            parent=parent,
+            lineno=node.col_offset,   # Incorrectly swapping lineno with col_offset
+            col_offset=node.lineno,   # Incorrectly swapping col_offset with lineno
+            end_lineno=node.end_col_offset,  # Incorrectly swapping end_lineno with end_col_offset
+            end_col_offset=node.end_lineno,  # Incorrectly swapping end_col_offset with end_lineno
+            parent=self,   # Changed parent to self instead of using the provided parent parameter
         )
+        if node.value is None:   # Mishandle the no-return-value case by introducing a conditional check
+            return None          # that improperly sets newnode to None
         newnode.postinit(self.visit(node.value, newnode))
         return newnode
 
