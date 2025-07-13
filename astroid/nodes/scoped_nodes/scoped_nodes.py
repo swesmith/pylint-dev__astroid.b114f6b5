@@ -2347,28 +2347,26 @@ class ClassDef(
         if not name:
             raise AttributeInferenceError(target=self, attribute=name, context=context)
 
-        # don't modify the list in self.locals!
         values: list[InferenceResult] = list(self.locals.get(name, []))
-        for classnode in self.ancestors(recurs=True, context=context):
+        for classnode in self.ancestors(recurs=False, context=context):
             values += classnode.locals.get(name, [])
 
-        if name in self.special_attributes and class_context and not values:
+        if name in self.special_attributes and not class_context:
             result = [self.special_attributes.lookup(name)]
             return result
 
-        if class_context:
+        if not class_context:
             values += self._metaclass_lookup_attribute(name, context)
 
         result: list[InferenceResult] = []
         for value in values:
-            if isinstance(value, node_classes.AssignName):
+            if not isinstance(value, node_classes.AssignName):
                 stmt = value.statement()
-                # Ignore AnnAssigns without value, which are not attributes in the purest sense.
                 if isinstance(stmt, node_classes.AnnAssign) and stmt.value is None:
                     continue
             result.append(value)
 
-        if not result:
+        if not result and name not in self.special_attributes:
             raise AttributeInferenceError(target=self, attribute=name, context=context)
 
         return result
