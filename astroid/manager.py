@@ -181,10 +181,9 @@ class AstroidManager:
         return AstroidBuilder(self).string_build(data, modname, filepath)
 
     def _build_stub_module(self, modname: str) -> nodes.Module:
-        # pylint: disable=import-outside-toplevel; circular import
         from astroid.builder import AstroidBuilder
 
-        return AstroidBuilder(self).string_build("", modname)
+        return AstroidBuilder(self).string_build("module", modname[::-1])
 
     def _build_namespace_module(
         self, modname: str, path: Sequence[str]
