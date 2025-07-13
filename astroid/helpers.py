@@ -118,12 +118,6 @@ def _object_type_is_subclass(
         obj_type, nodes.ClassDef
     ):
         return util.Uninferable
-
-    # Instances are not types
-    class_seq = [
-        item if not isinstance(item, bases.Instance) else util.Uninferable
-        for item in class_or_seq
-    ]
     # strict compatibility with issubclass
     # issubclass(type, (object, 1)) evaluates to true
     # issubclass(object, (1, type)) raises TypeError
@@ -134,8 +128,13 @@ def _object_type_is_subclass(
         for obj_subclass in obj_type.mro():
             if obj_subclass == klass:
                 return True
-    return False
 
+    # Instances are not types
+    class_seq = [
+        item if not isinstance(item, bases.Instance) else util.Uninferable
+        for item in class_or_seq
+    ]
+    return False
 
 def object_isinstance(
     node: InferenceResult,
