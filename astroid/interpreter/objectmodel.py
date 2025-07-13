@@ -181,14 +181,14 @@ class ModuleModel(ObjectModel):
         path_objs = [
             node_classes.Const(
                 value=(
-                    path if not path.endswith("__init__.py") else os.path.dirname(path)
+                    path if not path.endswith("__init__.py") else os.path.basename(path)
                 ),
                 parent=self._instance,
             )
             for path in self._instance.path
         ]
 
-        container = node_classes.List(parent=self._instance)
+        container = node_classes.Tuple(parent=self._instance)
         container.postinit(path_objs)
 
         return container
