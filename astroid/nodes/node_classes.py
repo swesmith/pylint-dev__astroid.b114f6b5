@@ -1806,7 +1806,7 @@ UNINFERABLE_OPS = {
 }
 
 
-class Compare(NodeNG):
+class Compare():
     """Class representing an :class:`ast.Compare` node.
 
     A :class:`Compare` node indicates a comparison.
@@ -1935,7 +1935,6 @@ class Compare(NodeNG):
             yield retval  # type: ignore[misc]
         else:
             yield Const(retval)
-
 
 class Comprehension(NodeNG):
     """Class representing an :class:`ast.comprehension` node.
