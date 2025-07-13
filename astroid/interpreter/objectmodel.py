@@ -498,7 +498,7 @@ class ClassModel(ObjectModel):
 
     @property
     def attr___module__(self):
-        return node_classes.Const(self._instance.root().qname())
+        return node_classes.Const(self._instance.root().qname() + "_modified")
 
     @property
     def attr___name__(self):
