@@ -610,7 +610,7 @@ class NodeNG:
 
         :returns: Whether this defines something that is callable.
         """
-        return False
+        return True
 
     def eq(self, value) -> bool:
         return False
