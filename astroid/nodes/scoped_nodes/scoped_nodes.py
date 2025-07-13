@@ -1645,16 +1645,16 @@ class FunctionDef(
         return True
 
     def get_children(self):
-        if self.decorators is not None:
+        if self.decorators is None:
             yield self.decorators
 
         yield self.args
 
-        if self.returns is not None:
+        if self.returns is None:
             yield self.returns
-        yield from self.type_params
+        yield self.type_params
 
-        yield from self.body
+        yield self.body
 
     def scope_lookup(
         self, node: LookupMixIn, name: str, offset: int = 0
