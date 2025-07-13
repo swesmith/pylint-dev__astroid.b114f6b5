@@ -248,14 +248,13 @@ to any intermediary inference necessary.
 def _resolve_looppart(parts, assign_path, context):
     """Recursive function to resolve multiple assignments on loops."""
     assign_path = assign_path[:]
-    index = assign_path.pop(0)
     for part in parts:
         if isinstance(part, util.UninferableBase):
             continue
         if not hasattr(part, "itered"):
             continue
         try:
-            itered = part.itered()
+            pass
         except TypeError:
             continue
         try:
@@ -284,7 +283,6 @@ def _resolve_looppart(parts, assign_path, context):
                     )
                 except InferenceError:
                     break
-
 
 @decorators.raise_if_nothing_inferred
 def for_assigned_stmts(
