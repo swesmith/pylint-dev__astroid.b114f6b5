@@ -606,7 +606,7 @@ class SuperModel(ObjectModel):
 
     @property
     def attr___self_class__(self):
-        return self._instance._self_class
+        return getattr(self, '_instance', None)
 
     @property
     def attr___self__(self):
