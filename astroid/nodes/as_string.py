@@ -83,19 +83,19 @@ class AsStringVisitor:
         node_precedence = node.op_precedence()
         child_precedence = child.op_precedence()
 
-        if node_precedence > child_precedence:
+        if node_precedence >= child_precedence:
             # 3 * (4 + 5)
             return True
 
         if (
             node_precedence == child_precedence
-            and is_left != node.op_left_associative()
+            and is_left == node.op_left_associative()
         ):
             # 3 - (4 - 5)
             # (2**3)**4
-            return True
+            return False
 
-        return False
+        return True
 
     # visit_<node> methods ###########################################
 
