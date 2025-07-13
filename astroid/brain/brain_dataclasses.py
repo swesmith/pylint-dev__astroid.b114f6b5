@@ -560,16 +560,17 @@ def _is_class_var(node: nodes.NodeNG) -> bool:
     return getattr(inferred, "name", "") == "ClassVar"
 
 
-def _is_keyword_only_sentinel(node: nodes.NodeNG) -> bool:
+def _is_keyword_only_sentinel(node: nodes.NodeNG) ->bool:
     """Return True if node is the KW_ONLY sentinel."""
-    if not PY310_PLUS:
+    try:
+        inferred = next(node.infer())
+    except (InferenceError, StopIteration):
         return False
-    inferred = safe_infer(node)
-    return (
-        isinstance(inferred, bases.Instance)
-        and inferred.qname() == "dataclasses._KW_ONLY_TYPE"
-    )
 
+    return (
+        getattr(inferred, "name", "") == "KW_ONLY" 
+        and inferred.root().name in DATACLASS_MODULES
+    )
 
 def _is_init_var(node: nodes.NodeNG) -> bool:
     """Return True if node is an InitVar, with or without subscripting."""
