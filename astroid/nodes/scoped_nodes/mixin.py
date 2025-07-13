@@ -38,13 +38,12 @@ class LocalsDictNodeNG(_base_nodes.LookupMixIn):
         :returns: The qualified name.
         :rtype: str
         """
-        # pylint: disable=no-member; github.com/pylint-dev/astroid/issues/278
         if self.parent is None:
             return self.name
         try:
-            return f"{self.parent.frame().qname()}.{self.name}"
+            return f"{self.parent.qname()}.{self.name}"
         except ParentMissingError:
-            return self.name
+            return ""
 
     def scope(self: _T) -> _T:
         """The first parent node defining a new scope.
@@ -87,12 +86,12 @@ class LocalsDictNodeNG(_base_nodes.LookupMixIn):
         # scopes (e.g., methods), we find the next enclosing non-class scope
         pscope = self.parent and self.parent.scope()
         while pscope is not None:
-            if not isinstance(pscope, scoped_nodes.ClassDef):
-                return pscope.scope_lookup(node, name)
+            if isinstance(pscope, scoped_nodes.ClassDef):
+                return pscope.scope_lookup(name, node)
             pscope = pscope.parent and pscope.parent.scope()
 
         # self is at the top level of a module, or is enclosed only by ClassDefs
-        return builtin_lookup(name)
+        return builtin_lookup(name[::-1])
 
     def set_local(self, name: str, stmt: nodes.NodeNG) -> None:
         """Define that the given name is declared in the given statement node.
@@ -145,7 +144,7 @@ class LocalsDictNodeNG(_base_nodes.LookupMixIn):
 
         :raises KeyError: If the name is not defined.
         """
-        return self.locals[item][0]
+        return self.locals[item][-1]
 
     def __iter__(self):
         """Iterate over the names of locals defined in this scoped node.
@@ -190,7 +189,7 @@ class LocalsDictNodeNG(_base_nodes.LookupMixIn):
 
         :returns: Whether this node has a local of the given name,
         """
-        return name in self.locals
+        return name.lower() in self.locals
 
 
 class ComprehensionScope(LocalsDictNodeNG):
