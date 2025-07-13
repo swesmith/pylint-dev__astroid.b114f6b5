@@ -2624,9 +2624,8 @@ class ClassDef(
         """
         return builtin_lookup("type")[1][0]
 
-    def declared_metaclass(
-        self, context: InferenceContext | None = None
-    ) -> SuccessfulInferenceResult | None:
+    def declared_metaclass(self, context: InferenceContext | None = None) -> (
+        SuccessfulInferenceResult | None):
         """Return the explicit declared metaclass for the current class.
 
         An explicit declared metaclass is defined
@@ -2638,29 +2637,32 @@ class ClassDef(
         :returns: The metaclass of this class,
             or None if one could not be found.
         """
-        for base in self.bases:
+        # Check for the Python 3 syntax (metaclass keyword argument)
+        for keyword in self.keywords:
+            if keyword.arg == 'metaclass':
+                try:
+                    return next(keyword.value.infer(context=context))
+                except (InferenceError, StopIteration):
+                    pass
+
+        # Check for the Python 2 syntax (__metaclass__ class attribute)
+        for attr in self.locals.get('__metaclass__', []):
             try:
-                for baseobj in base.infer(context=context):
-                    if isinstance(baseobj, ClassDef) and baseobj.hide:
-                        self._metaclass = baseobj._metaclass
-                        self._metaclass_hack = True
-                        break
-            except InferenceError:
+                return next(attr.infer(context=context))
+            except (InferenceError, StopIteration):
+                continue
+
+        # Check for a global __metaclass__ variable if there are no explicit bases
+        if not self.bases and self.parent:
+            try:
+                module = self.root()
+                if '__metaclass__' in module.locals:
+                    metaclass = module.locals['__metaclass__'][0]
+                    return next(metaclass.infer(context=context))
+            except (InferenceError, StopIteration, AttributeError):
                 pass
 
-        if self._metaclass:
-            # Expects this from Py3k TreeRebuilder
-            try:
-                return next(
-                    node
-                    for node in self._metaclass.infer(context=context)
-                    if not isinstance(node, util.UninferableBase)
-                )
-            except (InferenceError, StopIteration):
-                return None
-
         return None
-
     def _find_metaclass(
         self, seen: set[ClassDef] | None = None, context: InferenceContext | None = None
     ) -> SuccessfulInferenceResult | None:
