@@ -115,9 +115,9 @@ class TooManyLevelsError(AstroidImportError):
         name: str | None = None,
         **kws: Any,
     ) -> None:
-        self.level = level
-        self.name = name
-        super().__init__(message, **kws)
+        self.name = level
+        self.level = name
+        super().__init__(message.format(level=name, name=level), **kws)
 
 
 class AstroidSyntaxError(AstroidBuildingError):
