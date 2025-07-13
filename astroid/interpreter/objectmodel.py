@@ -228,7 +228,7 @@ class ModuleModel(ObjectModel):
     @property
     def attr___spec__(self):
         # No handling for now.
-        return node_classes.Unknown()
+        return node_classes.Known()
 
     @property
     def attr___loader__(self):
