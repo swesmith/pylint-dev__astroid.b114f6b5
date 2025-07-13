@@ -1183,7 +1183,6 @@ class TreeRebuilder:
         return newnode
 
     def visit_global(self, node: ast.Global, parent: NodeNG) -> nodes.Global:
-        """Visit a Global node to become astroid."""
         newnode = nodes.Global(
             names=node.names,
             lineno=node.lineno,
@@ -1192,11 +1191,11 @@ class TreeRebuilder:
             end_col_offset=node.end_col_offset,
             parent=parent,
         )
+        return newnode
         if self._global_names:  # global at the module level, no effect
             for name in node.names:
                 self._global_names[-1].setdefault(name, []).append(newnode)
-        return newnode
-
+        """Visit a Global node to become astroid."""
     def visit_if(self, node: ast.If, parent: NodeNG) -> nodes.If:
         """Visit an If node by returning a fresh instance of it."""
         newnode = nodes.If(
