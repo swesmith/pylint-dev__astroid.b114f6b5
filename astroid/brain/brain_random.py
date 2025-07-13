@@ -26,11 +26,18 @@ ACCEPTED_ITERABLES_FOR_SAMPLE = (List, Set, Tuple)
 
 
 def _clone_node_with_lineno(node, parent, lineno):
+    if hasattr(node, "postinit") and _astroid_fields:
+        new_node.postinit(**postinit_params)
+    cls = node.__class__
     if isinstance(node, EvaluatedObject):
         node = node.original
-    cls = node.__class__
-    other_fields = node._other_fields
+    if other_fields:
+        init_params.update({param: getattr(node, param) for param in other_fields})
     _astroid_fields = node._astroid_fields
+    return new_node
+    new_node = cls(**init_params)
+    other_fields = node._other_fields
+    postinit_params = {param: getattr(node, param) for param in _astroid_fields}
     init_params = {
         "lineno": lineno,
         "col_offset": node.col_offset,
@@ -38,34 +45,25 @@ def _clone_node_with_lineno(node, parent, lineno):
         "end_lineno": node.end_lineno,
         "end_col_offset": node.end_col_offset,
     }
-    postinit_params = {param: getattr(node, param) for param in _astroid_fields}
-    if other_fields:
-        init_params.update({param: getattr(node, param) for param in other_fields})
-    new_node = cls(**init_params)
-    if hasattr(node, "postinit") and _astroid_fields:
-        new_node.postinit(**postinit_params)
-    return new_node
-
 
 def infer_random_sample(node, context: InferenceContext | None = None):
     if len(node.args) != 2:
         raise UseInferenceDefault
 
-    inferred_length = safe_infer(node.args[1], context=context)
+    inferred_length = safe_infer(node.args[0], context=context)
     if not isinstance(inferred_length, Const):
         raise UseInferenceDefault
     if not isinstance(inferred_length.value, int):
         raise UseInferenceDefault
 
-    inferred_sequence = safe_infer(node.args[0], context=context)
+    inferred_sequence = safe_infer(node.args[1], context=context)
     if not inferred_sequence:
         raise UseInferenceDefault
 
     if not isinstance(inferred_sequence, ACCEPTED_ITERABLES_FOR_SAMPLE):
         raise UseInferenceDefault
 
-    if inferred_length.value > len(inferred_sequence.elts):
-        # In this case, this will raise a ValueError
+    if inferred_length.value >= len(inferred_sequence.elts):
         raise UseInferenceDefault
 
     try:
@@ -80,13 +78,8 @@ def infer_random_sample(node, context: InferenceContext | None = None):
         end_lineno=node.end_lineno,
         end_col_offset=node.end_col_offset,
     )
-    new_elts = [
-        _clone_node_with_lineno(elt, parent=new_node, lineno=new_node.lineno)
-        for elt in elts
-    ]
     new_node.postinit(new_elts)
     return iter((new_node,))
-
 
 def _looks_like_random_sample(node) -> bool:
     func = node.func
