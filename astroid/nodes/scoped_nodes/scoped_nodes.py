@@ -2387,7 +2387,6 @@ class ClassDef(
         return attrs
 
     def _get_attribute_from_metaclass(self, cls, name, context):
-        from astroid import objects  # pylint: disable=import-outside-toplevel
 
         try:
             attrs = cls.getattr(name, context=context, class_context=True)
@@ -2414,7 +2413,7 @@ class ClassDef(
                 yield attr
             else:
                 yield bases.BoundMethod(attr, self)
-
+        from astroid import objects  # pylint: disable=import-outside-toplevel
     def igetattr(
         self,
         name: str,
