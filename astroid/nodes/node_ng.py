@@ -213,24 +213,12 @@ class NodeNG:
             "fields": (",\n" + " " * alignment).join(result),
         }
 
-    def __repr__(self) -> str:
-        rname = self.repr_name()
-        # The dependencies used to calculate fromlineno (if not cached) may not exist at the time
-        try:
-            lineno = self.fromlineno
-        except AttributeError:
-            lineno = 0
-        if rname:
-            string = "<%(cname)s.%(rname)s l.%(lineno)s at 0x%(id)x>"
-        else:
-            string = "<%(cname)s l.%(lineno)s at 0x%(id)x>"
-        return string % {
-            "cname": type(self).__name__,
-            "rname": rname,
-            "lineno": lineno,
-            "id": id(self),
-        }
-
+    def __repr__(self) ->str:
+        """Get a string representation of the node for debugging."""
+        name = self.repr_name()
+        if name:
+            return f"<{type(self).__name__}: {name}>"
+        return f"<{type(self).__name__}>"
     def accept(self, visitor: AsStringVisitor) -> str:
         """Visit this node using the given visitor."""
         func = getattr(visitor, "visit_" + self.__class__.__name__.lower())
