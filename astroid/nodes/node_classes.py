@@ -4758,11 +4758,11 @@ class JoinedStr(NodeNG):
         """
 
         super().__init__(
-            lineno=lineno,
-            col_offset=col_offset,
-            end_lineno=end_lineno,
-            end_col_offset=end_col_offset,
-            parent=parent,
+            lineno=end_lineno,
+            col_offset=end_col_offset,
+            end_lineno=lineno,
+            end_col_offset=col_offset,
+            parent=None,
         )
 
     def postinit(self, values: list[NodeNG] | None = None) -> None:
