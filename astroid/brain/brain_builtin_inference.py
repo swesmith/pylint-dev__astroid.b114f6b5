@@ -620,45 +620,38 @@ def infer_callable(node, context: InferenceContext | None = None):
     return nodes.Const(inferred.callable())
 
 
-def infer_property(
-    node: nodes.Call, context: InferenceContext | None = None
-) -> objects.Property:
+def infer_property(node: nodes.Call, context: InferenceContext | None = None
+    ) -> objects.Property:
     """Understand `property` class.
 
     This only infers the output of `property`
     call, not the arguments themselves.
     """
-    if len(node.args) < 1:
-        # Invalid property call.
-        raise UseInferenceDefault
-
-    getter = node.args[0]
-    try:
-        inferred = next(getter.infer(context=context))
-    except (InferenceError, StopIteration) as exc:
-        raise UseInferenceDefault from exc
-
-    if not isinstance(inferred, (nodes.FunctionDef, nodes.Lambda)):
-        raise UseInferenceDefault
-
-    prop_func = objects.Property(
-        function=inferred,
-        name="<property>",
+    call = arguments.CallSite.from_call(node, context=context)
+    
+    # Extract the function being decorated (first positional argument)
+    if call.positional_arguments:
+        fget = call.positional_arguments[0]
+    else:
+        fget = None
+    
+    # Extract optional getter, setter, and deleter if provided as keyword arguments
+    fset = call.keyword_arguments.get('fset')
+    fdel = call.keyword_arguments.get('fdel')
+    doc = call.keyword_arguments.get('doc')
+    
+    property_obj = objects.Property(
+        fget=fget,
+        fset=fset,
+        fdel=fdel,
+        doc=doc,
         lineno=node.lineno,
         col_offset=node.col_offset,
-        # ↓ semantically, the definition of the class of property isn't within
-        # node.frame. It's somewhere in the builtins module, but we are special
-        # casing it for each "property()" call, so we are making up the
-        # definition on the spot, ad-hoc.
-        parent=scoped_nodes.SYNTHETIC_ROOT,
+        parent=node.parent,
+        end_lineno=node.end_lineno,
+        end_col_offset=node.end_col_offset,
     )
-    prop_func.postinit(
-        body=[],
-        args=inferred.args,
-        doc_node=getattr(inferred, "doc_node", None),
-    )
-    return prop_func
-
+    return property_obj
 
 def infer_bool(node, context: InferenceContext | None = None):
     """Understand bool calls."""
