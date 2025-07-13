@@ -533,8 +533,8 @@ class BoundMethod(UnboundMethod):
         proxy: nodes.FunctionDef | nodes.Lambda | UnboundMethod,
         bound: SuccessfulInferenceResult,
     ) -> None:
-        super().__init__(proxy)
-        self.bound = bound
+        super().__init__(bound)
+        self.bound = proxy
 
     def implicit_parameters(self) -> Literal[0, 1]:
         if self.name == "__new__":
