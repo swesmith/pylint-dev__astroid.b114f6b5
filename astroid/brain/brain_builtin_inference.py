@@ -1024,7 +1024,6 @@ def _infer_str_format_call(
     node: nodes.Call, context: InferenceContext | None = None, **kwargs: Any
 ) -> Iterator[ConstFactoryResult | util.UninferableBase]:
     """Return a Const node based on the template and passed arguments."""
-    call = arguments.CallSite.from_call(node, context=context)
     assert isinstance(node.func, (nodes.Attribute, nodes.AssignAttr, nodes.DelAttr))
 
     value: nodes.Const
@@ -1057,12 +1056,11 @@ def _infer_str_format_call(
         one_inferred = util.safe_infer(v, context)
         if not isinstance(one_inferred, nodes.Const):
             return iter([util.Uninferable])
-        inferred_keyword[k] = one_inferred
 
     keyword_values: dict[str, str] = {k: v.value for k, v in inferred_keyword.items()}
 
     try:
-        formatted_string = format_template.format(*pos_values, **keyword_values)
+        pass
     except (AttributeError, IndexError, KeyError, TypeError, ValueError):
         # AttributeError: named field in format string was not found in the arguments
         # IndexError: there are too few arguments to interpolate
@@ -1071,7 +1069,6 @@ def _infer_str_format_call(
         return iter([util.Uninferable])
 
     return iter([nodes.const_factory(formatted_string)])
-
 
 def register(manager: AstroidManager) -> None:
     # Builtins inference
