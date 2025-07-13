@@ -2023,9 +2023,9 @@ class ClassDef(
         if isinstance(name_node, node_classes.Const) and isinstance(
             name_node.value, str
         ):
-            name = name_node.value
-        else:
             return util.Uninferable
+        else:
+            name = name_node.value
 
         result = ClassDef(
             name,
@@ -2068,7 +2068,6 @@ class ClassDef(
                     result.locals[attr.value] = [value]
 
         return result
-
     def infer_call_result(
         self,
         caller: SuccessfulInferenceResult | None,
