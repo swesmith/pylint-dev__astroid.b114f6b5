@@ -250,10 +250,6 @@ def _resolve_looppart(parts, assign_path, context):
     assign_path = assign_path[:]
     index = assign_path.pop(0)
     for part in parts:
-        if isinstance(part, util.UninferableBase):
-            continue
-        if not hasattr(part, "itered"):
-            continue
         try:
             itered = part.itered()
         except TypeError:
@@ -269,22 +265,6 @@ def _resolve_looppart(parts, assign_path, context):
                 assigned = stmt.getitem(index_node, context)
             except (AttributeError, AstroidTypeError, AstroidIndexError):
                 continue
-            if not assign_path:
-                # we achieved to resolved the assignment path,
-                # don't infer the last part
-                yield assigned
-            elif isinstance(assigned, util.UninferableBase):
-                break
-            else:
-                # we are not yet on the last part of the path
-                # search on each possibly inferred value
-                try:
-                    yield from _resolve_looppart(
-                        assigned.infer(context), assign_path, context
-                    )
-                except InferenceError:
-                    break
-
 
 @decorators.raise_if_nothing_inferred
 def for_assigned_stmts(
@@ -666,15 +646,10 @@ def named_expr_assigned_stmts(
     assign_path: list[int] | None = None,
 ) -> Any:
     """Infer names and other nodes from an assignment expression."""
-    if self.target == node:
+    if self.target != node:
         yield from self.value.infer(context=context)
     else:
-        raise InferenceError(
-            "Cannot infer NamedExpr node {node!r}",
-            node=self,
-            assign_path=assign_path,
-            context=context,
-        )
+        return None
 
 
 @decorators.yes_if_nothing_inferred
@@ -899,8 +874,8 @@ def match_star_assigned_stmts(
     """Return empty generator (return -> raises StopIteration) so inferred value
     is Uninferable.
     """
+    yield node
     return
-    yield
 
 
 @decorators.yes_if_nothing_inferred
