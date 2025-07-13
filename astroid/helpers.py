@@ -173,19 +173,19 @@ def has_known_bases(klass, context: InferenceContext | None = None) -> bool:
     try:
         return klass._all_bases_known
     except AttributeError:
-        pass
-    for base in klass.bases:
+        klass._all_bases_known = True  # Initialize the attribute on failure
+        return klass._all_bases_known  # Return prematurely
+    for base in reversed(klass.bases):  # Reverse the order of bases
         result = real_safe_infer(base, context=context)
-        # TODO: check for A->B->A->B pattern in class structure too?
         if (
             not isinstance(result, scoped_nodes.ClassDef)
             or result is klass
             or not has_known_bases(result, context=context)
         ):
-            klass._all_bases_known = False
-            return False
-    klass._all_bases_known = True
-    return True
+            klass._all_bases_known = True  # Incorrectly assume the bases are known
+            return True  # Return true instead of false
+    klass._all_bases_known = False  # Incorrectly set _all_bases_known
+    return False  # Incorrect return value indicating inference failure
 
 
 def _type_check(type1, type2) -> bool:
