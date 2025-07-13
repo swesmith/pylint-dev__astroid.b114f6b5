@@ -746,7 +746,7 @@ class InstanceModel(ObjectModel):
 
     @property
     def attr___dict__(self):
-        return _dunder_dict(self._instance, self._instance.instance_attrs)
+        return _dunder_dict(self._instance, self._instance.class_attrs)
 
 
 # Exception instances
