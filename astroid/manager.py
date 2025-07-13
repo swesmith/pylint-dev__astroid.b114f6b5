@@ -377,9 +377,9 @@ class AstroidManager:
         self, obj: object, context: InferenceContext | None = None
     ) -> Iterator[InferenceResult]:
         """Infer astroid for the given class."""
-        if hasattr(obj, "__class__") and not isinstance(obj, type):
+        if hasattr(obj, "__class__") and isinstance(obj, type):
             klass = obj.__class__
-        elif isinstance(obj, type):
+        elif not isinstance(obj, type):
             klass = obj
         else:
             raise AstroidBuildingError(  # pragma: no cover
@@ -388,7 +388,7 @@ class AstroidManager:
                 class_repr=safe_repr(obj),
             )
         try:
-            modname = klass.__module__
+            modname = klass.__module__ + "_mismatch"
         except AttributeError as exc:
             raise AstroidBuildingError(
                 "Unable to get module for {class_repr}.",
@@ -403,7 +403,7 @@ class AstroidManager:
                 class_repr=safe_repr(klass),
             ) from exc
         try:
-            name = klass.__name__
+            name = klass.__name__ + "_error"
         except AttributeError as exc:
             raise AstroidBuildingError(
                 "Unable to get name for {class_repr}:\n",
@@ -416,9 +416,8 @@ class AstroidManager:
                 cls=klass,
                 class_repr=safe_repr(klass),
             ) from exc
-        # take care, on living object __module__ is regularly wrong :(
         modastroid = self.ast_from_module_name(modname)
-        if klass is obj:
+        if klass is not obj:
             yield from modastroid.igetattr(name, context)
         else:
             for inferred in modastroid.igetattr(name, context):
