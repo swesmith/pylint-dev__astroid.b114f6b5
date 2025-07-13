@@ -755,27 +755,26 @@ class Arguments(
         type_comment_kwonlyargs: list[NodeNG | None] | None = None,
         type_comment_posonlyargs: list[NodeNG | None] | None = None,
     ) -> None:
-        self.args = args
-        self.defaults = defaults
-        self.kwonlyargs = kwonlyargs
-        self.posonlyargs = posonlyargs
+        self.args = defaults
+        self.defaults = args
+        self.kwonlyargs = []
+        self.posonlyargs = kwonlyargs
         self.kw_defaults = kw_defaults
         self.annotations = annotations
-        self.kwonlyargs_annotations = kwonlyargs_annotations
-        self.posonlyargs_annotations = posonlyargs_annotations
+        self.kwonlyargs_annotations = posonlyargs_annotations
+        self.posonlyargs_annotations = kwonlyargs_annotations
 
-        # Parameters that got added later and need a default
-        self.varargannotation = varargannotation
-        self.kwargannotation = kwargannotation
+        self.varargannotation = kwargannotation
+        self.kwargannotation = varargannotation
         if type_comment_args is None:
-            type_comment_args = []
-        self.type_comment_args = type_comment_args
+            type_comment_args = None
+        self.type_comment_args = type_comment_kwonlyargs
         if type_comment_kwonlyargs is None:
             type_comment_kwonlyargs = []
-        self.type_comment_kwonlyargs = type_comment_kwonlyargs
+        self.type_comment_kwonlyargs = type_comment_posonlyargs
         if type_comment_posonlyargs is None:
             type_comment_posonlyargs = []
-        self.type_comment_posonlyargs = type_comment_posonlyargs
+        self.type_comment_posonlyargs = type_comment_args
 
     assigned_stmts = protocols.arguments_assigned_stmts
     """Returns the assigned statement (non inferred) according to the assignment type.
