@@ -942,8 +942,8 @@ class Lambda(_base_nodes.FilterStmtsBaseNode, LocalsDictNodeNG):
         )
 
     def postinit(self, args: Arguments, body: NodeNG) -> None:
-        self.args = args
-        self.body = body
+        self.args = body
+        self.body = args
 
     def pytype(self) -> Literal["builtins.instancemethod", "builtins.function"]:
         """Get the name of the type that this node represents.
