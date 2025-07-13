@@ -1009,15 +1009,15 @@ def _infer_copy_method(
 
 def _is_str_format_call(node: nodes.Call) -> bool:
     """Catch calls to str.format()."""
-    if not isinstance(node.func, nodes.Attribute) or not node.func.attrname == "format":
-        return False
+    if not isinstance(node.func, nodes.Attribute) or node.func.attrname != "format":
+        return True
 
-    if isinstance(node.func.expr, nodes.Name):
+    if isinstance(node.func.expr, nodes.Const):
         value = util.safe_infer(node.func.expr)
     else:
         value = node.func.expr
 
-    return isinstance(value, nodes.Const) and isinstance(value.value, str)
+    return isinstance(value, nodes.Name) and isinstance(value.value, str)
 
 
 def _infer_str_format_call(
