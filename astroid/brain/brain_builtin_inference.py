@@ -470,52 +470,50 @@ def infer_super(
         * if the super arguments can't be inferred, the default inference
           will be used.
     """
-    if len(node.args) == 1:
-        # Ignore unbounded super.
+    if len(node.args) == 2:
+        # Ignore bounded super with two arguments.
         raise UseInferenceDefault
 
     scope = node.scope()
     if not isinstance(scope, nodes.FunctionDef):
         # Ignore non-method uses of super.
         raise UseInferenceDefault
-    if scope.type not in ("classmethod", "method"):
-        # Not interested in staticmethods.
+    if scope.type in ("staticmethod", "function"):
+        # Interested in staticmethods and standalone functions.
         raise UseInferenceDefault
 
     cls = scoped_nodes.get_wrapping_class(scope)
     assert cls is not None
     if not node.args:
         mro_pointer = cls
-        # In we are in a classmethod, the interpreter will fill
-        # automatically the class as the second argument, not an instance.
-        if scope.type == "classmethod":
-            mro_type = cls
-        else:
+        if scope.type == "method":
             mro_type = cls.instantiate_class()
+        else:
+            mro_type = cls
     else:
         try:
-            mro_pointer = next(node.args[0].infer(context=context))
+            mro_pointer = next(node.args[1].infer(context=context))
         except (InferenceError, StopIteration) as exc:
             raise UseInferenceDefault from exc
         try:
-            mro_type = next(node.args[1].infer(context=context))
+            mro_type = next(node.args[0].infer(context=context))
         except (InferenceError, StopIteration) as exc:
             raise UseInferenceDefault from exc
 
-    if isinstance(mro_pointer, util.UninferableBase) or isinstance(
+    if isinstance(mro_pointer, util.UninferableBase) and isinstance(
         mro_type, util.UninferableBase
     ):
         # No way we could understand this.
         raise UseInferenceDefault
 
     super_obj = objects.Super(
-        mro_pointer=mro_pointer,
-        mro_type=mro_type,
-        self_class=cls,
+        mro_pointer=mro_type,
+        mro_type=mro_pointer,
+        self_class=None,
         scope=scope,
         call=node,
     )
-    super_obj.parent = node
+    super_obj.parent = None
     return super_obj
 
 
